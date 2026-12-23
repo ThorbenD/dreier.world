@@ -1,6 +1,6 @@
 # dreier.world – 10 Design-System-Vorschauen
 
-Stand: 2026-12-23 · Status: zur Freigabe
+Stand: 2026-12-23 · Status: freigegeben (2026-12-23), ergänzt um Claude Design
 
 ## 1. Absicht und Warum
 
@@ -97,7 +97,9 @@ Die Ansichten dürfen als separate HTML-Dateien oder als Abschnitte einer Seite 
 
 **Review-Worker:** prüft jede Vorschau gegen Abschnitt 2 und 3 (Anti-Ziele, Unterschiedlichkeit, Kontrast, Responsivität, Umschalter, Konsole fehlerfrei) mit Screenshots bei 375/1440 px in hell und dunkel, und meldet Mängel. Mängel gehen an den jeweiligen Builder zurück.
 
-**Präsentation an Thorben:** lokal (Doppelklick auf `previews/index.html` oder `python3 -m http.server` im Ordner `previews/`) und zusätzlich als **eine private Claude-Artifact-Seite mit dem kompletten `previews/`-Ordner** (Übersicht plus alle 10 funktionierenden Vorschauen, Schriften, gemeinsamer Inhalt), damit er sie ohne Terminal per Link ansehen kann. Der Orchestrator veröffentlicht sie nach dem Review; der Review-Worker prüft vorher lokal per Server und `file://`, der Orchestrator nach der Veröffentlichung stichprobenartig im Artifact.
+**Präsentation an Thorben:** lokal (Doppelklick auf `previews/index.html` oder `python3 -m http.server` im Ordner `previews/`) und zusätzlich als **eine private Claude-Artifact-Seite mit dem kompletten `previews/`-Ordner** (Übersicht plus alle 10 funktionierenden Vorschauen, Schriften, gemeinsamer Inhalt), damit er sie ohne Terminal per Link ansehen kann. Der Review-/Galerie-Worker veröffentlicht sie nach dem Review; der Review-Worker prüft vorher lokal per Server und `file://`, der Orchestrator nach der Veröffentlichung stichprobenartig im Artifact.
+
+**Claude Design (Thorbens Wunsch, Ergänzung nach Freigabe):** Die Varianten werden zusätzlich in **Claude Design** (Design-Typ der claude-artifacts-Tools, `guide` mit `intent: design` → `create_from_type`) als Canvas präsentiert, auf dem die 10 Richtungen nebeneinander vergleichbar sind. Die HTML-Vorschauen im Repo bleiben die Quelle (sie werden später nach Astro übertragen); das Canvas ist die Vergleichs- und Entscheidungsansicht. Builder nutzen zusätzlich die Skills `frontend-design:frontend-design` und `design:design-system` (für das Datenblatt), der Review-Worker `design:design-critique` und `design:accessibility-review`.
 
 ## 6. Organisation (Orca)
 
@@ -139,7 +141,7 @@ Entschieden bzw. vorgeschlagen, damit die Vorschauen dazu passen:
 - Schriften lokal statt Google Fonts; keine externen Requests.
 - 4 Ansichten pro Vorschau inkl. Design-System-Blatt.
 - 5 Builder mit je 2 Richtungen; Übersichtsseite gehört dem Review-/Galerie-Worker.
-- Präsentation lokal + private Claude-Artifact-Seite mit allen Vorschauen, veröffentlicht durch den Orchestrator.
+- Präsentation lokal + private Claude-Artifact-Seite mit allen Vorschauen + Vergleichs-Canvas in Claude Design; Veröffentlichung durch den Review-/Galerie-Worker, Kontrolle durch den Orchestrator.
 - Gemeinsamer Inhalt als `content.js` (globales Objekt, per JS eingesetzt) statt JSON-`fetch` oder Handkopie: fair, funktioniert unter `file://` und im Artifact; Vorschauen setzen JS voraus.
 - Jeder Builder lädt seine Schriften selbst in den eigenen Ordner.
 - Gestrichene Richtungen werden ersetzt, bis 10 freigegeben sind, außer Thorben will weniger.
