@@ -1,6 +1,6 @@
 # dreier.world – 10 Design-System-Vorschauen
 
-Stand: 2026-12-23 · Status: Entwurf zur Freigabe
+Stand: 2026-12-23 · Status: zur Freigabe
 
 ## 1. Absicht und Warum
 
@@ -42,9 +42,10 @@ Thorben baut eine persönliche Website unter **dreier.world**. Vorbild für Aufb
 - **Hell/Dunkel:** jede Vorschau unterstützt beide Modi (Umschalter + `prefers-color-scheme`), aus einer zusammenhängenden Token-Palette, nicht zwei verschiedene Identitäten.
 - **Responsiv:** sauber bei 375 px, 768 px und 1440 px Breite.
 - **Barrierearmut:** Kontrast WCAG AA, sichtbarer Tastaturfokus, semantisches HTML, `prefers-reduced-motion` respektiert.
-- **Technik:** reines HTML/CSS, Vanilla-JS nur für Umschalter und kleine Interaktionen. Keine Frameworks, keine Build-Schritte, keine externen CDNs/Tracker. Schriften sind frei lizenziert (z. B. SIL OFL) und **lokal eingebunden** (woff2 im Repo), damit die Vorschau offline und in einer abgeschotteten Umgebung läuft und DSGVO-tauglich bleibt.
+- **Technik:** reines HTML/CSS, Vanilla-JS für das Einsetzen der Texte, die Umschalter und kleine Interaktionen. Keine Frameworks, keine Build-Schritte, keine externen CDNs/Tracker. Die Vorschauen setzen JavaScript voraus (für eine Auswahl-Vorschau akzeptabel). Sie müssen **sowohl per Doppelklick (`file://`) als auch über einen statischen Server und in der Claude-Artifact-Umgebung** funktionieren; daher nur relative Pfade und kein `fetch()`.
+- **Schriften:** frei lizenziert (z. B. SIL OFL, bezogen etwa über Fontsource oder die offiziellen Repos der Schrift), **lokal eingebunden** als woff2, damit die Vorschau offline läuft und DSGVO-tauglich bleibt. Die Worker haben Internetzugang zum Herunterladen. Jeder Builder lädt die Schriften seiner Richtungen selbst in `previews/NN-<slug>/fonts/` und legt die Lizenzdatei daneben. Stufe 1 wählt nur Schriften, die so frei beziehbar sind.
 - **Bilder:** kein Stockfoto, keine Fremdbilder mit unklarer Lizenz. Porträt und Projektbilder als gestaltete Platzhalter (z. B. Fläche/Illustration/Initialen), sichtbar als Platzhalter erkennbar.
-- **Inhalt:** Name „Thorben Dreier“. Alle anderen Texte sind realistische, aber klar als Beispiel gekennzeichnete Platzhalter aus seinen Themen (Kennzeichnung z. B. ein dezenter „Beispielinhalt / Sample content“-Hinweis pro Seite).
+- **Inhalt (Thorben: generisch):** Echt ist nur der Name „Thorben Dreier“ und die Fachthemen (Bitcoin, Digital Assets, AI, Software Engineering, Bankenumfeld). Rolle, Projekte, Werdegang und Texte sind realistisch erfunden und klar als Beispiel gekennzeichnet (z. B. ein dezenter „Beispielinhalt / Sample content“-Hinweis pro Seite). **Keine** Arbeitgebernamen, keine echten Projekte, keine Lebenslaufdaten, keine Kontaktdaten außer Platzhaltern.
 
 ## 4. Ansätze (betrachtet und entschieden)
 
@@ -71,7 +72,7 @@ Ergebnis:
    - ein charakteristisches Detail („Signature“), das sie unverwechselbar macht
    - Risiko: woran die Richtung kippen könnte (Richtung Anti-Ziel)
    - eine Übersichtstabelle, die zeigt, dass die 10 sich paarweise deutlich unterscheiden
-2. **`previews/shared/content.json`** (oder gleichwertig): der gemeinsame Beispielinhalt in EN und DE, den alle Vorschauen verwenden:
+2. **`previews/shared/content.js`**: der gemeinsame Beispielinhalt in EN und DE als JavaScript-Datei, die ein globales Objekt setzt (`window.SITE_CONTENT = { en: {...}, de: {...} }`). Jede Vorschau bindet sie per `<script src="../shared/content.js">` ein und setzt die Texte per JS in ihr eigenes Markup (so bleibt der Inhalt für alle gleich und funktioniert auch unter `file://`). Stufe 1 legt die Struktur fest und dokumentiert sie kurz in `previews/shared/README.md`. Inhalt:
    - Hero: Name, Rolle, 1–2 Sätze, Call-to-Actions (Projekte, Lebenslauf, Kontakt)
    - 3 Beispielprojekte (Titel, Kurzbeschreibung, Stack/Themen, Status, Links-Platzhalter) aus Bitcoin/Digital Assets, AI, Software Engineering
    - 5 Beispielartikel-Teaser (Titel, Datum, Lesezeit, Tags, Kurztext), Mischung aus Fach, Werdegang und Hobby
@@ -79,11 +80,11 @@ Ergebnis:
    - kurzer „Über mich“-Text und ein „Gerade beschäftigt mich“-Abschnitt
    - Navigation und Footer-Texte (inkl. Platzhalter-Links Impressum/Datenschutz)
 
-**Freigabe-Gate:** Thorben prüft die 10 Richtungen und streicht oder tauscht welche, bevor Stufe 2 beginnt. Der Design-Lead-Worker fragt ihn dafür direkt und arbeitet Änderungen ein.
+**Freigabe-Gate:** Thorben prüft die 10 Richtungen und streicht oder tauscht welche, bevor Stufe 2 beginnt. Der Design-Lead-Worker fragt ihn dafür direkt und arbeitet Änderungen ein. Gestrichene Richtungen ersetzt der Design-Lead durch neue Vorschläge, bis 10 freigegeben sind – es sei denn, Thorben sagt ausdrücklich, dass ihm weniger reichen. Dann gilt die freigegebene Anzahl für Aufteilung, Nummerierung und Abnahme.
 
 ### Stufe 2 – Vorschauen bauen (mehrere Builder-Worker parallel), dann Review
 
-Pro Richtung ein Ordner **`previews/NN-<slug>/`** (NN = 01–10), jeder in sich abgeschlossen (eigenes CSS/JS, Schriften unter `previews/NN-<slug>/fonts/` oder gemeinsam unter `previews/shared/fonts/`). Ansichten pro Vorschau:
+Pro Richtung ein Ordner **`previews/NN-<slug>/`** (NN = 01–10), jeder bis auf `../shared/content.js` in sich abgeschlossen (eigenes CSS/JS, eigene Schriften unter `previews/NN-<slug>/fonts/`). Ansichten pro Vorschau:
 
 1. **Startseite:** Hero (wer, was, warum ansprechen), ausgewählte Projekte, neueste Artikel, Kontakt-CTA, Header mit Navigation, DE/EN- und Hell/Dunkel-Umschalter, Footer.
 2. **Artikelansicht:** der vollständige Beispielartikel mit Datum, Lesezeit, Tags, Inhaltsverzeichnis, Codeblock, Zitat, Bild, Vor/Zurück-Navigation.
@@ -96,7 +97,7 @@ Die Ansichten dürfen als separate HTML-Dateien oder als Abschnitte einer Seite 
 
 **Review-Worker:** prüft jede Vorschau gegen Abschnitt 2 und 3 (Anti-Ziele, Unterschiedlichkeit, Kontrast, Responsivität, Umschalter, Konsole fehlerfrei) mit Screenshots bei 375/1440 px in hell und dunkel, und meldet Mängel. Mängel gehen an den jeweiligen Builder zurück.
 
-**Präsentation an Thorben:** lokal über einen einfachen statischen Server (z. B. `python3 -m http.server` im Ordner `previews/`) und zusätzlich als private Claude-Artifact-Seite mit Link, damit er sie ohne Terminal ansehen kann.
+**Präsentation an Thorben:** lokal (Doppelklick auf `previews/index.html` oder `python3 -m http.server` im Ordner `previews/`) und zusätzlich als **eine private Claude-Artifact-Seite mit dem kompletten `previews/`-Ordner** (Übersicht plus alle 10 funktionierenden Vorschauen, Schriften, gemeinsamer Inhalt), damit er sie ohne Terminal per Link ansehen kann. Der Orchestrator veröffentlicht sie nach dem Review; der Review-Worker prüft vorher lokal per Server und `file://`, der Orchestrator nach der Veröffentlichung stichprobenartig im Artifact.
 
 ## 6. Organisation (Orca)
 
@@ -109,7 +110,7 @@ Die Ansichten dürfen als separate HTML-Dateien oder als Abschnitte einer Seite 
 ## 7. Abnahmekriterien
 
 - `DIRECTIONS.md` mit 10 freigegebenen Richtungen und gemeinsamer Inhalt in EN/DE liegen vor.
-- 10 Vorschauordner, jeder mit den 4 Ansichten, funktionierendem DE/EN- und Hell/Dunkel-Umschalter, lokal eingebundenen Schriften, ohne externe Requests und ohne Konsolenfehler.
+- Ein Vorschauordner je freigegebener Richtung (Standard 10), jeder mit den 4 Ansichten, funktionierendem DE/EN- und Hell/Dunkel-Umschalter, lokal eingebundenen Schriften samt Lizenzdateien, ohne externe Requests und ohne Konsolenfehler, lauffähig unter `file://` und über einen statischen Server.
 - Kontrast AA und sichtbarer Fokus in beiden Modi; kein horizontales Scrollen bei 375 px.
 - Übersichtsseite verlinkt alle 10.
 - Review-Bericht mit Screenshots liegt vor, offene Mängel sind behoben oder begründet.
@@ -130,13 +131,15 @@ Entschieden bzw. vorgeschlagen, damit die Vorschauen dazu passen:
 - Dateistruktur innerhalb eines Vorschauordners, ein- oder mehrseitige Umsetzung der 4 Ansichten.
 - Wie Platzhalterbilder gestaltet sind.
 - Ob und welche kleinen Interaktionen/Animationen eine Richtung trägt.
-- Format des gemeinsamen Inhalts (JSON oder gleichwertig), solange alle Builder ihn verwenden.
+- Die genaue Objektstruktur in `content.js` (Stufe 1), solange sie dokumentiert ist und alle Builder sie verwenden.
 
 ## Vom Orchestrator getroffene Entscheidungen (bitte prüfen)
 
-- Platzhalterinhalte statt echter Projekte, sichtbar gekennzeichnet.
 - URL-Schema EN-Root / `/de/`.
 - Schriften lokal statt Google Fonts; keine externen Requests.
 - 4 Ansichten pro Vorschau inkl. Design-System-Blatt.
 - 5 Builder mit je 2 Richtungen; Übersichtsseite gehört dem Review-/Galerie-Worker.
-- Präsentation lokal + private Claude-Artifact-Seite.
+- Präsentation lokal + private Claude-Artifact-Seite mit allen Vorschauen, veröffentlicht durch den Orchestrator.
+- Gemeinsamer Inhalt als `content.js` (globales Objekt, per JS eingesetzt) statt JSON-`fetch` oder Handkopie: fair, funktioniert unter `file://` und im Artifact; Vorschauen setzen JS voraus.
+- Jeder Builder lädt seine Schriften selbst in den eigenen Ordner.
+- Gestrichene Richtungen werden ersetzt, bis 10 freigegeben sind, außer Thorben will weniger.
