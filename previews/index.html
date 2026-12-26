@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dreier.world Design-Richtungen</title>
+<meta name="claude:search" content="Übersicht über zehn klickbare Design-Vorschauen für eine persönliche Website. Jede Richtung erscheint als Karte mit Desktop- und Handy-Ansicht, Leitidee und Position auf einer Skala von Bank bis Tech. Die Vorschauen lassen sich in Englisch oder Deutsch und hell oder dunkel öffnen. Eine Art Moodboard oder Styleguide-Galerie.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--surface:light-dark(#f3f3f1,#1d1e22);--ink:light-dark(#17181b,#ececee);--muted:light-dark(#55575d,#a9abb2);--rule:light-dark(#d9d9d5,#33353a);--accent:light-dark(#1f4fd1,#93adff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:clamp(28px,5vw,56px) 0 20px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+.lead{max-width:62ch;margin:0;color:var(--muted)}
+.notice{font-size:14px;color:var(--muted);margin:14px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:22px}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+legend{float:left;margin-right:8px;font-size:14px;color:var(--muted)}
+@media(max-width:600px){legend{width:100%;margin:0 0 2px}.controls{gap:12px}}
+.seg{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:22px;cursor:pointer}
+.seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scale{margin:28px 0 8px}
+.scale h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.track{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.track a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px 2px;text-decoration:none;color:var(--ink);background:var(--surface);border-radius:6px;font-size:13px;text-align:center;line-height:1.2}
+.track a b{font-size:17px}
+.track a:hover{background:var(--rule)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:6px}
+.track span{display:none}
+@media(min-width:900px){.track span{display:block}}
+main{padding:28px 0 56px}
+.sub{font-size:15px;font-weight:600;margin:0 0 16px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px 24px;list-style:none;margin:0;padding:0}
+.card{display:flex;flex-direction:column;gap:10px}
+.shots{position:relative;display:block;border-radius:8px;overflow:hidden;background:var(--surface);aspect-ratio:16/10;border:1px solid var(--rule)}
+.shots img{display:block;width:100%;height:auto}
+.shots .phone{position:absolute;right:10px;bottom:-40%;width:24%;border-radius:8px;border:3px solid var(--ink);box-shadow:0 4px 18px rgb(0 0 0/.25)}
+.shots:hover{border-color:var(--ink)}
+.card h3{font-size:22px;line-height:1.15;margin:4px 0 0}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.pos{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.bar{flex:1;max-width:140px;height:6px;background:var(--surface);border-radius:3px;position:relative}
+.bar i{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-left:-6px}
+.card p{margin:0}
+.meta{font-size:14px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+.links a{display:inline-block;padding:10px 0}
+footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.shots img{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Zehn Richtungen für dreier.world</h1>
+    <p class="lead">Jede Karte führt zu einer klickbaren Vorschau mit Startseite, Artikel, Projekten und Design-System-Blatt. Alle zehn zeigen denselben Beispielinhalt, damit der Vergleich fair bleibt.</p>
+    <p class="notice">Beispielinhalt: Texte, Projekte und Daten in den Vorschauen sind erfunden.</p>
+    <div class="controls">
+      <fieldset id="f-lang"><legend>Vorschauen in</legend>
+        <button class="seg" type="button" id="lang-en" data-lang="en" aria-pressed="true">Englisch</button>
+        <button class="seg" type="button" id="lang-de" data-lang="de" aria-pressed="false">Deutsch</button>
+      </fieldset>
+      <fieldset id="f-theme"><legend>Modus</legend>
+        <button class="seg" type="button" id="theme-light" data-theme-choice="light" aria-pressed="false">Hell</button>
+        <button class="seg" type="button" id="theme-dark" data-theme-choice="dark" aria-pressed="false">Dunkel</button>
+      </fieldset>
+    </div>
+    <nav class="scale" aria-labelledby="scale-h">
+      <h2 id="scale-h">Position auf der Skala Bank ↔ Tech</h2>
+      <ol class="track" id="track"></ol>
+      <div class="ends" aria-hidden="true"><span>Bank: Vertrauen, Präzision</span><span>Tech: Tiefe, Experimentierfreude</span></div>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h2 class="sub">Startseiten im Vergleich, Desktop und Handy</h2>
+    <ul class="grid" id="grid"></ul>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Lokal ohne externe Anfragen: Schriften liegen in jedem Vorschauordner, der Inhalt kommt aus <code>shared/content.js</code>. Prüfbericht: <a href="REVIEW.md">REVIEW.md</a>.</div>
+</footer>
+<script>
+{
+  const dirs = [
+    ['01','ledger','Ledger','Die Seite als sorgfältig geführtes Kontobuch: jeder Beitrag eine Buchungszeile, kommentiert in roter Tinte am Rand.','Libre Caslon, Source Serif 4','Rote Doppellinie, „Balance“ im Hero'],
+    ['02','correspondence','Correspondence','Jede Seite liest sich wie ein persönlicher Brief auf gutem Briefpapier, diskret wie Private Banking und doch nahbar.','Bodoni Moda, Newsreader','Blindgeprägtes Monogramm, Unterschrift'],
+    ['03','drawing-sheet','Drawing Sheet','Die Seite als technische Zeichnung mit Rahmen, Rasterfeldern und einem Schriftfeld, das zugleich Navigation ist.','Barlow Condensed, Barlow','Schriftfeld, Blaupause im Dunkelmodus'],
+    ['04','intaglio','Intaglio','Die Ästhetik von Banknoten und Sicherheitsdruck, mit Guilloché-Linien als Brücke zwischen Bankhandwerk und Bitcoin-Mathematik.','Gloock, Spectral','Guilloché-Rosette, Mikroschrift-Rahmen'],
+    ['05','collection','Collection','Ein kleines Museum seiner Arbeit: jedes Projekt ein Objekt an der Wand, mit Museumsschild und persönlichem Wandtext.','Familjen Grotesk, Petrona','Museumsschild mit Inventarnummer'],
+    ['06','working-paper','Working Paper','Die Seite als Forschungs-Preprint mit Abstract, nummerierten Abbildungen und Randnotizen, in denen Neugier und Humor stecken.','STIX Two Text, Source Sans 3','Randnotizen, eine markierte Zeile'],
+    ['07','whiteboard','Whiteboard','Thorben erklärt am Whiteboard: sauber gesetzter Inhalt mit handgezeichneten Pfeilen, Kreisen und Notizen in drei Markerfarben.','Figtree, Caveat','Handgezeichnete SVG-Anmerkungen'],
+    ['08','commit-graph','Commit Graph','Arbeit und Werdegang als Versionsgeschichte: Beiträge und Projekte sind Commits auf Branches, die in main zurückfließen.','Bricolage Grotesque, Literata','Commit-Graph mit HEAD-Knoten'],
+    ['09','hash-patterns','Hash Patterns','Jeder Eintrag bekommt ein eigenes, aus seiner ID berechnetes Muster, wie ein Hash als Fingerabdruck.','Recursive','Generierte Muster pro ID'],
+    ['10','node-map','Node Map','Die Startseite als Karte verbundener Themen, mit Projekten und Beiträgen als Knoten und einer Listenansicht daneben.','Geologica','Interaktiver Themengraph']
+  ];
+  const root = document.documentElement;
+  const sys = matchMedia('(prefers-color-scheme: dark)');
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem('overview-choice') || '{}'); } catch (e) {}
+  const state = { lang: st.lang === 'de' ? 'de' : 'en', theme: st.theme === 'dark' || st.theme === 'light' ? st.theme : null };
+  const theme = () => state.theme || root.dataset.theme || (sys.matches ? 'dark' : 'light');
+  const href = (d, page) => `${d[0]}-${d[1]}/${page}.html?lang=${state.lang}&theme=${theme()}`;
+
+  document.getElementById('track').innerHTML = dirs.map(d =>
+    `<li><a href="#d${d[0]}"><b>${+d[0]}</b><span>${d[2]}</span></a></li>`).join('');
+
+  const render = () => {
+    const t = theme();
+    document.getElementById('grid').innerHTML = dirs.map(d => {
+      const id = `${d[0]}-${d[1]}`;
+      return `<li class="card" id="d${d[0]}">
+        <a class="shots" href="${href(d, 'index')}" tabindex="-1" aria-hidden="true">
+          <img src="assets/thumbs/${id}-desk-${t}.jpg" alt="" width="800" height="500" loading="lazy">
+          <img class="phone" src="assets/thumbs/${id}-phone-${t}.jpg" alt="" width="250" height="541" loading="lazy">
+        </a>
+        <h3><a href="${href(d, 'index')}">${d[0]} ${d[2]}</a></h3>
+        <div class="pos"><span>Skala ${+d[0]} von 10</span><span class="bar" aria-hidden="true"><i style="left:${(+d[0] - 1) / 9 * 100}%"></i></span></div>
+        <p>${d[3]}</p>
+        <p class="meta">Schrift: ${d[4]}. Signatur: ${d[5]}.</p>
+        <div class="links">
+          <a href="${href(d, 'index')}">Startseite</a>
+          <a href="${href(d, 'article')}">Artikel</a>
+          <a href="${href(d, 'projects')}">Projekte</a>
+          <a href="${href(d, 'system')}">Design-System</a>
+        </div>
+      </li>`;
+    }).join('');
+    for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
+    for (const b of document.querySelectorAll('[data-theme-choice]')) b.setAttribute('aria-pressed', String(b.dataset.themeChoice === t));
+  };
+  const save = () => { try { localStorage.setItem('overview-choice', JSON.stringify(state)); } catch (e) {} };
+
+  document.getElementById('f-lang').addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]'); if (!b) return;
+    state.lang = b.dataset.lang; save(); render();
+  });
+  document.getElementById('f-theme').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme-choice]'); if (!b) return;
+    state.theme = b.dataset.themeChoice; root.dataset.theme = state.theme; save(); render();
+  });
+  if (state.theme) root.dataset.theme = state.theme;
+  sys.addEventListener('change', render);
+  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  render();
+}
+</script>
+</body>
+</html>
