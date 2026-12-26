@@ -1,0 +1,48 @@
+/* Minimal fixture styles for the preview check tooling. Not a design direction. */
+@font-face {
+  font-family: 'Fixture Sans';
+  src: url('fonts/source-sans-3-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root,
+[data-theme='light'] {
+  --bg: #ffffff;
+  --fg: #1d1d1f;
+  --muted: #555555;
+  --accent: #0b5cad;
+  --surface: #f2f2f2;
+}
+
+[data-theme='dark'] {
+  --bg: #121212;
+  --fg: #f0f0f0;
+  --muted: #bdbdbd;
+  --accent: #8cc4ff;
+  --surface: #222222;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Fixture Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+}
+
+header, main, footer { padding: 1rem; max-width: 60rem; margin: 0 auto; }
+nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--muted); padding: 0.25rem 0.75rem; }
+.notice, .meta { color: var(--muted); }
+pre { background: var(--surface); padding: 0.75rem; overflow-x: auto; }
+.placeholder { background: var(--surface); padding: 2rem; text-align: center; }
+.wide { width: 600px; height: 1rem; background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

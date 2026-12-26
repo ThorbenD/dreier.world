@@ -3,3 +3,7 @@
 .claude/sdd/
 .superpowers
 .DS_Store
+
+# Preview check tooling
+node_modules/
+tools/previews/out/

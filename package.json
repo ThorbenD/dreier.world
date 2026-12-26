@@ -1,0 +1,18 @@
+{
+  "name": "dreier-world-previews",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Design previews for dreier.world and their check tooling",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check:content": "node tools/previews/check-content.mjs",
+    "check:preview": "node tools/previews/check-preview.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.66.1"
+  }
+}
