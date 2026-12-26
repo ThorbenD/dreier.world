@@ -53,7 +53,7 @@
       ]);
     } else if (kind === 'circle') {
       shape = svg('svg', { viewBox: '0 0 300 60', preserveAspectRatio: 'none', class: 'mark-svg' }, [
-        stroke('M24 34 C 22 10, 150 2, 268 10 C 300 14, 298 50, 236 55 C 150 62, 26 60, 10 40 C 4 28, 16 10, 54 4',
+        stroke('M60 5 C 150 1, 262 2, 290 14 C 300 24, 298 48, 250 55 C 180 60, 60 60, 18 52 C 2 46, 2 16, 26 8 C 50 2, 80 1, 104 3',
           { 'vector-effect': 'non-scaling-stroke' })
       ]);
     } else if (kind === 'check') {
