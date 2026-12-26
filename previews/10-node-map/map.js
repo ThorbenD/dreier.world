@@ -94,7 +94,7 @@
       w: 360, h: 820,
       hubs: { btc: [100, 150], da: [70, 330], ai: [240, 470], se: [130, 690], bank: [250, 290] },
       nodes: {
-        'reading-a-whitepaper-slowly': [180, 40, 'r'], 'custody-policy-engine': [20, 230, 'r'], 'keys-policies-patience': [160, 220, 'r'],
+        'reading-a-whitepaper-slowly': [180, 40, 'r'], 'custody-policy-engine': [20, 262, 'r'], 'keys-policies-patience': [170, 196, 'r'],
         'ai-that-cites-its-sources': [140, 400, 'r'], 'review-assistant': [190, 560, 'r'], 'from-tickets-to-architecture': [20, 610, 'r'],
         'ledger-replay': [220, 760, 'r'], 'sourdough-and-debugging': [20, 470, 'r']
       }
