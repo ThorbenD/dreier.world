@@ -101,7 +101,10 @@ main { max-width: var(--max); margin: 0 auto; padding: 40px 24px 72px; display: 
 .node-project { fill: var(--text); }
 .node-loose { stroke-dasharray: 2 2; }
 .node-ph { fill: var(--surface); stroke: var(--muted); }
-.off { opacity: 0.28; }
+/* Only shapes are dimmed; dimmed labels keep the muted text colour so they stay readable (WCAG 1.4.3). */
+.edge.off, .node.off, .hub.off { opacity: 0.28; }
+.node-item.off .node-title, .node-item.off .node-kind, .hub-label.off { color: var(--muted); }
+.node-item.off .node-title { font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .edge, .node, .node-item, .hub-label { transition: none; } }
 
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; background: var(--muted); }
