@@ -119,7 +119,7 @@ main { max-width: var(--wall); margin: 0 auto; padding: 0 var(--gutter); }
   font-size: 0.9375rem; line-height: 1.45;
 }
 .label > * + * { margin-top: var(--s1); }
-.label__title { font-family: var(--head); font-weight: 700; font-size: 1.0625rem; line-height: 1.25; }
+.label__title { hyphens: auto; font-family: var(--head); font-weight: 700; font-size: 1.0625rem; line-height: 1.25; }
 .label__title a { color: var(--text); text-decoration: none; }
 .label__title a:hover { color: var(--accent); text-decoration: underline; }
 .label__year, .label__inv { font: 500 0.8125rem/1.4 var(--head); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -134,7 +134,7 @@ main { max-width: var(--wall); margin: 0 auto; padding: 0 var(--gutter); }
 
 /* a piece = object + label, label offset to the lower right */
 .piece { position: relative; }
-.piece > .label { position: relative; margin: -2.5rem 0 0 auto; width: 82%; }
+.piece > .label { position: relative; margin: -2.5rem 0 0 auto; width: 82%; min-width: min(16.5rem, 100%); }
 
 /* ---- home: entrance hall ------------------------------------------------ */
 .hall, .wall, .sheets, .room--note, .desk__cards, .gallery, .essay, .specimens, .typerow, .pager { grid-template-columns: minmax(0, 1fr); }
@@ -247,9 +247,10 @@ main { max-width: var(--wall); margin: 0 auto; padding: 0 var(--gutter); }
 @media (min-width: 48rem) {
   .hall { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; padding-top: var(--s7); }
   .piece--portrait { justify-self: end; margin-top: var(--s5); width: 100%; }
+  .hall .piece--portrait > .label { margin-right: 0; }
   .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
-  .piece--2 { margin-top: var(--s7); }
-  .piece--3 { grid-column: 1 / span 2; width: 62%; margin-left: 18%; }
+  .wall .piece--2 { margin-top: var(--s7); }
+  .wall .piece--3 { grid-column: 1 / span 2; width: 62%; margin-left: 18%; }
   .piece > .label { margin-right: -1.25rem; width: 78%; }
   .sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
   .sheet--2, .sheet--4 { margin-top: var(--s6); }
@@ -258,6 +259,7 @@ main { max-width: var(--wall); margin: 0 auto; padding: 0 var(--gutter); }
   .desk__cards .label:last-child { margin-top: var(--s5); }
   .gallery .piece { width: 72%; }
   .gallery .piece:nth-child(2) { margin-left: auto; }
+  .gallery .piece:nth-child(2) > .label { margin-right: 0; }
   .gallery .piece:nth-child(3) { margin-left: 12%; }
   .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s6); }
   .typerow { grid-template-columns: 14rem minmax(0, 1fr); align-items: baseline; }
@@ -271,11 +273,11 @@ main { max-width: var(--wall); margin: 0 auto; padding: 0 var(--gutter); }
 
 @media (min-width: 75rem) {
   .wall { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s4); align-items: start; }
-  .piece--1 { grid-column: 1 / span 5; }
-  .piece--2 { grid-column: 7 / span 3; margin-top: 11rem; }
-  .piece--3 { grid-column: 10 / span 3; width: auto; margin-left: 0; margin-top: var(--s5); }
-  .piece--2 > .label { width: 108%; }
-  .piece--3 > .label { width: 100%; margin-right: 0; }
+  .wall .piece--1 { grid-column: 1 / span 5; }
+  .wall .piece--2 { grid-column: 7 / span 3; margin-top: 11rem; }
+  .wall .piece--3 { grid-column: 10 / span 3; width: auto; margin-left: 0; margin-top: var(--s5); }
+  .wall .piece--2 > .label { width: 108%; }
+  .wall .piece--3 > .label { width: 100%; margin-right: 0; }
   .sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); }
   .sheet--1 { grid-column: 1 / span 2; grid-row: 1; }
   .sheet--1 .label { max-width: 30rem; }
