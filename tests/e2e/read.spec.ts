@@ -66,10 +66,13 @@ test.describe('favicon', () => {
 test.describe('reading mode, 375 px', () => {
   phoneOnly();
 
-  test('the header leaves the title within the first screen', async ({ page }) => {
+  test('the header is compact, so the title starts early', async ({ page }) => {
     await page.goto('/read/');
-    const h1 = await page.locator('h1').boundingBox();
-    expect(h1!.y).toBeLessThan(200);
+    const header = (await page.locator('.read-header').boundingBox())!;
+    expect(header.height).toBeLessThanOrEqual(160);
+    // Every visible nav link stays reachable on one screen width.
+    const navRight = await page.locator('.read-nav a').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
+    expect(navRight).toBeLessThanOrEqual(375);
     // Nav, language switch and back-to-terminal stay in the header.
     await expect(page.locator('.read-header nav a').first()).toBeVisible();
     await expect(page.locator('.read-header a[hreflang]')).toBeVisible();
@@ -150,12 +153,20 @@ test.describe('icon buttons', () => {
     ['/', 'a.term-readmode'],
     ['/read/', '.read-terminal-link'],
   ] as const) {
-    test(`${sel} keeps a gap between icon and label`, async ({ page }) => {
+    test(`${sel} keeps a visible gap between icon and label`, async ({ page }) => {
       await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      // Nerd Font icons draw past their advance width, so measure the ink.
       const gap = await page.locator(sel).first().evaluate((el) => {
         const icon = getComputedStyle(el, '::before');
-        const size = parseFloat(getComputedStyle(el).fontSize);
-        return parseFloat(getComputedStyle(el).columnGap) / size + (parseFloat(icon.marginRight) || 0) / size;
+        const glyph = JSON.parse(icon.content) as string;
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = `${icon.fontWeight} ${icon.fontSize} ${icon.fontFamily}`;
+        const m = ctx.measureText(glyph);
+        const overflow = Math.max(0, m.actualBoundingBoxRight - m.width);
+        const size = parseFloat(icon.fontSize);
+        const space = parseFloat(getComputedStyle(el).columnGap) + (parseFloat(icon.marginRight) || 0) + (parseFloat(icon.width) - m.width || 0);
+        return (space - overflow) / size;
       });
       expect(gap).toBeGreaterThanOrEqual(0.35);
     });

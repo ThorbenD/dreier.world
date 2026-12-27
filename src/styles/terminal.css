@@ -68,6 +68,8 @@ body:has(.term-mounted) {
   white-space: nowrap;
 }
 .term-readmode::before {
+  /* The Nerd Font icon draws ~0.37em past its advance; keep ~0.4em of air. */
+  margin-inline-end: 0.3em;
   content: '\f405';
   font-family: var(--font-mono);
   font-weight: 400;
