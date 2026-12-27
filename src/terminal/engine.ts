@@ -43,6 +43,8 @@ function commonPrefix(items: string[]): string {
   return p;
 }
 
+let instances = 0;
+
 export function createTerminal(root: HTMLElement, opts: TerminalOptions): Terminal {
   const { index, lang } = opts;
   const t = strings[lang];
@@ -115,6 +117,14 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   completions.hidden = true;
   completions.setAttribute('role', 'listbox');
   completions.setAttribute('aria-label', t.completions);
+  completions.id = `term-completions-${++instances}`;
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-controls', completions.id);
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-autocomplete', 'list');
+  // Screen readers hear the number of candidates and the one selected.
+  const completionStatus = el('div', 'term-completion-status');
+  completionStatus.setAttribute('role', 'status');
 
   const pager = new Pager({
     strings: t.pager,
@@ -136,9 +146,9 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   keys.setAttribute('role', 'toolbar');
   keys.setAttribute('aria-label', t.keysLabel);
 
-  screen.append(form, completions, suggest);
+  screen.append(form, completions, completionStatus, suggest);
   term.append(pager.el, keys);
-  created.push(form, completions, suggest, pager.el, keys);
+  created.push(form, completions, completionStatus, suggest, pager.el, keys);
   root.classList.add('term-mounted');
 
   const commands: Command[] = [];
@@ -223,6 +233,18 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
 
   function visibleNames(): string[] {
     return commands.filter((c) => !c.hidden).map((c) => c.name);
+  }
+
+  /**
+   * First words for a typed prefix, like zsh completing every executable on PATH: all commands, their
+   * aliases and the shell aliases, hidden ones included. An empty prompt lists only the visible commands,
+   * so the easter eggs stay secret. An alias is left out when its command's own name is offered too.
+   */
+  function commandWords(prefix: string): string[] {
+    if (!prefix) return visibleNames().sort();
+    const p = prefix.toLowerCase();
+    const words = new Set([...commands.flatMap((c) => [c.name, ...(c.aliases ?? [])]), ...Object.keys(ALIASES)].filter((w) => w.startsWith(p)));
+    return [...words].filter((w) => w in ALIASES || !words.has(find(w)!.name) || find(w)!.name === w).sort();
   }
 
   function refreshPrompt() {
@@ -577,7 +599,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     paint(before, v, cls, 0, pos);
     cursor.textContent = v.slice(pos, pos + 1) || ' ';
     paint(after, v, cls, pos + 1, v.length);
-    ghost.textContent = search ? '' : suggestion(v);
+    ghost.textContent = search || menu ? '' : suggestion(v);
     lastValue = v;
   }
 
@@ -595,6 +617,9 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     menu = null;
     completions.hidden = true;
     completions.replaceChildren();
+    completionStatus.textContent = '';
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
   }
 
   function showCompletions(head: string, items: string[]) {
@@ -609,19 +634,23 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
         const b = el('button', 'term-candidate' + (c.endsWith('/') ? ' term-ls-dir' : ''));
         const name = el('span', 'term-cand-name', display(c));
         b.append(name);
-        const summary = described ? find(c)?.summary[lang] : undefined;
+        const summary = !described ? undefined : c in ALIASES ? t.aliasFor(ALIASES[c]) : find(c)?.summary[lang];
         if (summary) {
           name.style.minWidth = `${width}ch`;
           b.append(el('span', 'term-cand-desc', `-- ${summary}`));
         }
         b.type = 'button';
         b.dataset.candidate = String(i);
+        b.id = `${completions.id}-${i}`;
         b.setAttribute('role', 'option');
         b.tabIndex = -1;
         return b;
       }),
     );
     completions.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    completionStatus.textContent = t.completionCount(items.length);
+    updateView();
   }
 
   function display(c: string): string {
@@ -636,12 +665,15 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     const c = m.items[m.sel];
     setValue(m.head + c + (c.endsWith('/') ? '' : ' '));
     menu = m; // setValue does not reset it; input events from typing do
+    input.setAttribute('aria-activedescendant', `${completions.id}-${m.sel}`);
+    completionStatus.textContent = t.completionAt(display(c), m.sel + 1, m.items.length);
+    updateView();
   }
 
   function candidatesFor(value: string): { head: string; partial: string; items: string[] } {
     const spaced = value.lastIndexOf(' ');
     if (spaced < 0) {
-      return { head: '', partial: value, items: visibleNames().filter((n) => n.startsWith(value.toLowerCase())).sort() };
+      return { head: '', partial: value, items: commandWords(value) };
     }
     const words = tokenize(value.slice(0, spaced));
     const partial = value.slice(spaced + 1);
