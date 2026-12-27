@@ -366,10 +366,29 @@ h3 {
   gap: var(--space-3);
 }
 .card {
+  position: relative;
   padding: var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: calc(var(--radius) * 1.6);
+}
+/* The title link covers the whole card; hover and focus mark the card. */
+.card :is(h2, h3) a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card:has(:is(h2, h3) a:hover) {
+  border-color: var(--color-accent);
+}
+.card :is(h2, h3) a:focus-visible {
+  outline: none;
+  text-decoration: underline;
+}
+.card :is(h2, h3) a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .card h2 {
   font-size: var(--step-1);
