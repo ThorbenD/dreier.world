@@ -13,7 +13,7 @@ const noResults = lang === 'de' ? 'Keine Treffer.' : 'No results.';
 
 <ReadLayout lang={lang} title={`${ui.search} · ${site.name}`} description={ui.searchLabel} alternates={{ en: readUrl('en', 'search'), de: readUrl('de', 'search') }} switchHref={readUrl(otherLang(lang), 'search')}>
   <h1>{ui.search}</h1>
-  <form class="search" role="search" data-search data-no-results={noResults} action="" onsubmit="return false">
+  <form class="search" role="search" data-search data-no-results={noResults}>
     <label for="search-input">{ui.searchLabel}</label>
     <input id="search-input" type="search" name="q" autocomplete="off" disabled />
   </form>
@@ -35,6 +35,8 @@ const noResults = lang === 'de' ? 'Keine Treffer.' : 'No results.';
   const status = document.querySelector<HTMLElement>('[data-search-status]');
 
   if (form && input && list && status) {
+    // Results update while typing; Enter must not reload the page.
+    form.addEventListener('submit', (e) => e.preventDefault());
     const bundle = '/pagefind/pagefind.js';
     const pagefind = (await import(/* @vite-ignore */ bundle)) as Pagefind;
     await pagefind.init();

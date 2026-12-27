@@ -184,3 +184,9 @@ describe('placeholders', () => {
     expect(html('de/read/index.html').textContent).toMatch(/Beispielinhalt|Platzhalter/);
   });
 });
+
+describe('content security policy', () => {
+  it.each(htmlFiles())('%s has no inline event handler attributes (blocked by the CSP)', (file) => {
+    expect(read(file)).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
+  });
+});
