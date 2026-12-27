@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Serves dist/ (with public/.htaccess) through a local Apache httpd on HTTP and
+# Serves a copy of dist/ (with public/.htaccess) through a local Apache httpd on HTTP and
 # HTTPS (self-signed) and asserts the redirect, 404, caching and header rules.
 # Usage: npm run build && bash tests/htaccess/run.sh
 # Env: HTTPD (default: httpd), MODDIR (default: /usr/libexec/apache2).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-DIST="$ROOT/dist"
+SRC="$ROOT/dist"
 HTTPD="${HTTPD:-httpd}"
 MODDIR="${MODDIR:-/usr/libexec/apache2}"
 HTTP_PORT="${HTTP_PORT:-18080}"
@@ -14,7 +14,10 @@ HTTPS_PORT="${HTTPS_PORT:-18443}"
 WORK="$(mktemp -d)"
 trap 'kill "$(cat "$WORK/httpd.pid" 2>/dev/null)" 2>/dev/null; rm -rf "$WORK"' EXIT
 
-[ -f "$DIST/index.html" ] || { echo "dist/ missing: run npm run build first"; exit 2; }
+[ -f "$SRC/index.html" ] || { echo "dist/ missing: run npm run build first"; exit 2; }
+# Work on a copy so dist/ (and its hashed .htaccess) stays as CI uploads it.
+DIST="$WORK/site"
+cp -R "$SRC" "$DIST"
 SLUG="$(ls "$DIST/read/blog" | grep -v index.html | head -1)"
 
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=dreier.world' \
@@ -101,6 +104,5 @@ for (const m of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/
 done
 expect "nosniff"                       "$r" '^x-content-type-options: nosniff'
 
-rm -f "$DIST/.htaccess"
 echo "failures: $fails"
 [ "$fails" -eq 0 ]

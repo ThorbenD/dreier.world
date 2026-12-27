@@ -27,14 +27,16 @@ jobs:
       - name: Add CSP hashes for inline scripts
         run: node tools/deploy/csp-hashes.mjs dist
       - run: npm test
-      - name: E2E tests
-        run: npm run test:e2e --if-present
+      - name: E2E tests (built site)
+        run: npm run test:e2e
       - name: Apache .htaccess tests
         run: |
           sudo apt-get update -q && sudo apt-get install -yq apache2
           HTTPD=/usr/sbin/apache2 MODDIR=/usr/lib/apache2/modules bash tests/htaccess/run.sh
       - name: Deploy script tests
         run: bash tests/deploy/dry-run.sh
+      - name: Artifact keeps the hashed .htaccess
+        run: test -f dist/.htaccess && grep -q sha256- dist/.htaccess
       - uses: actions/upload-artifact@v4
         with:
           name: site
