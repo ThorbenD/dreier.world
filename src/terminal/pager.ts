@@ -30,6 +30,8 @@ export class Pager {
   private pattern: RegExp | null = null;
   private onQuit: (() => void) | undefined;
   private search: HTMLInputElement | null = null;
+  /** Lines actually on screen after the last render. */
+  private shown = LINE_FALLBACK;
 
   constructor(private host: PagerHost) {
     this.el.hidden = true;
@@ -42,7 +44,7 @@ export class Pager {
       if ((e.target as Element).closest('a, button')) return;
       const r = this.body.getBoundingClientRect();
       if (!r.height) return;
-      this.move(e.clientY < r.top + r.height / 2 ? -this.rows() : this.rows());
+      this.move(e.clientY < r.top + r.height / 2 ? -this.shown : this.shown);
     });
   }
 
@@ -69,6 +71,7 @@ export class Pager {
     this.lines = lines;
     this.name = name;
     this.top = 0;
+    this.shown = this.rows();
     this.pattern = null;
     this.onQuit = onQuit;
     this.el.hidden = false;
@@ -96,7 +99,7 @@ export class Pager {
   }
 
   private maxTop(): number {
-    return Math.max(0, this.lines.length - this.rows());
+    return Math.max(0, this.lines.length - this.shown);
   }
 
   move(delta: number): void {
@@ -108,8 +111,15 @@ export class Pager {
     const rows = this.rows();
     this.body.replaceChildren(...this.lines.slice(this.top, this.top + rows));
     // The first render measures with fallback rows; re-slice once line heights are known.
-    const real = this.rows();
+    let real = this.rows();
     if (real !== rows) this.body.replaceChildren(...this.lines.slice(this.top, this.top + real));
+    // Never show a cut-off last line (a line may still wrap on a narrow screen).
+    const bottom = this.body.getBoundingClientRect().bottom;
+    while (real > 1 && bottom && (this.body.lastElementChild?.getBoundingClientRect().bottom ?? 0) > bottom + 0.5) {
+      this.body.lastElementChild!.remove();
+      real--;
+    }
+    this.shown = real;
     this.el.dataset.top = String(this.top);
     if (this.search) return;
     const atEnd = this.top >= this.maxTop();
@@ -177,7 +187,7 @@ export class Pager {
 
   /** Handles a key; returns true when it was a pager key. Also used by the extra-keys row. */
   key(k: string): boolean {
-    const rows = this.rows();
+    const rows = this.shown;
     switch (k) {
       case 'q': case 'Q': case 'Escape': this.quit(); break;
       case ' ': case 'f': case 'PageDown': case 'z': this.move(rows); break;

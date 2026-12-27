@@ -180,13 +180,16 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       current.append(renderLine({ parts: [], columns: items }));
     },
     page(content, o) {
+      const cols = typeof content === 'string' ? pager.cols() : 0;
       const lines =
         typeof content === 'string'
-          ? wrap(content, pager.cols()).map((l) => {
-              const d = el('div', 'term-out' + (/^#{1,3} /.test(l) ? ' term-heading' : ''));
-              appendLinkified(d, l);
-              return d;
-            })
+          ? content.split('\n').flatMap((raw) =>
+              wrap(raw, cols).map((l) => {
+                const d = el('div', 'term-out' + (/^#{1,3} /.test(raw) ? ' term-heading' : ''));
+                appendLinkified(d, l);
+                return d;
+              }),
+            )
           : content;
       if (!tty) {
         current.append(...lines);
