@@ -23,7 +23,7 @@
 ```sh
 npm run build && node tools/deploy/csp-hashes.mjs dist
 npm run test:e2e                  # Playwright against dist/ (astro preview); needs `npx playwright install chromium`
-bash tests/htaccess/run.sh        # works on a copy of dist/; macOS Apache; Linux: HTTPD=/usr/sbin/apache2 MODDIR=/usr/lib/apache2/modules        # macOS Apache; Linux: HTTPD=/usr/sbin/apache2 MODDIR=/usr/lib/apache2/modules
+bash tests/htaccess/run.sh        # works on a copy of dist/; macOS Apache; Linux: HTTPD=/usr/sbin/apache2 MODDIR=/usr/lib/apache2/modules
 bash tests/deploy/dry-run.sh
 DEPLOY_HOST=<host> DEPLOY_USER=<user> DEPLOY_PATH=/dreier-world DRY_RUN=1 bash .github/scripts/deploy.sh
 ```
