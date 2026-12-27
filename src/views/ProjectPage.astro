@@ -2,7 +2,9 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ReadLayout from '../layouts/ReadLayout.astro';
 import type { Lang } from '../lib/content-index/types';
-import { siteFor } from '../lib/content';
+import { projectsFor, siteFor } from '../lib/content';
+import Pager from '../components/read/Pager.astro';
+import { neighbours } from '../lib/read-nav';
 import { t } from '../lib/i18n';
 import { otherLang, readUrl } from '../lib/urls';
 
@@ -15,9 +17,13 @@ const translated = (await getCollection('projects')).some((e) => e.id === `${oth
 const alternates = translated ? { en: readUrl('en', path), de: readUrl('de', path) } : { [lang]: readUrl(lang, path) };
 const data = project.entry.data;
 const { Content } = await render(project.entry);
+const list = await projectsFor(lang);
+const { newer: prev, older: next } = neighbours(list, project.slug, (p) => p.slug);
+const link = (p: (typeof list)[number] | undefined) => p && { href: readUrl(lang, `projects/${p.slug}`), title: p.entry.data.title };
+const crumbs = { items: [{ label: ui.home, href: readUrl(lang) }, { label: ui.projects, href: readUrl(lang, 'projects') }], current: data.title };
 ---
 
-<ReadLayout lang={lang} title={`${data.title} · ${site.name}`} description={data.summary} alternates={alternates} switchHref={translated ? readUrl(other, path) : undefined}>
+<ReadLayout lang={lang} title={`${data.title} · ${site.name}`} description={data.summary} alternates={alternates} switchHref={translated ? readUrl(other, path) : undefined} crumbs={crumbs}>
   <article class="prose" data-pagefind-body>
     <h1>{data.title}</h1>
     <dl class="facts">
@@ -55,5 +61,6 @@ const { Content } = await render(project.entry);
         </>
       )
     }
+    <Pager label={ui.projectPager} older={link(prev)} newer={link(next)} olderLabel={ui.prevProject} newerLabel={ui.nextProject} />
   </article>
 </ReadLayout>

@@ -6,6 +6,8 @@ import type { ResolvedPost } from '../lib/content-index/build';
 import { allPosts, postsFor, siteFor, type Post } from '../lib/content';
 import { formatDate, t } from '../lib/i18n';
 import { homeUrl, otherLang, readUrl } from '../lib/urls';
+import Pager from '../components/read/Pager.astro';
+import { neighbours, tagSlug } from '../lib/read-nav';
 
 const { lang, post } = Astro.props as { lang: Lang; post: ResolvedPost<Post> };
 const ui = t(lang);
@@ -17,7 +19,13 @@ const alternates = post.fallback ? { [post.lang]: readUrl(post.lang, path) } : t
 const original = readUrl(post.lang, path);
 const { Content, headings } = await render(post.entry);
 const toc = headings.filter((h) => h.depth === 2);
-const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !== post.slug).slice(0, 3);
+const list = await postsFor(lang);
+// "More writing": posts sharing a tag first, then the newest others.
+const shared = (p: (typeof list)[number]) => p.tags.filter((x) => post.tags.includes(x)).length;
+const more = post.fallback ? [] : list.filter((p) => p.slug !== post.slug).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+const { newer, older } = neighbours(list, post.slug, (p) => p.slug);
+const link = (p: (typeof list)[number] | undefined) => p && { href: readUrl(lang, `blog/${p.slug}`), title: p.title, lang: p.fallback ? p.lang : undefined };
+const crumbs = { items: [{ label: ui.home, href: readUrl(lang) }, { label: ui.blog, href: readUrl(lang, 'blog') }], current: post.title };
 ---
 
 {
@@ -35,7 +43,7 @@ const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !=
       </section>
     </ReadLayout>
   ) : (
-    <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} ogType="article" switchHref={translated ? readUrl(other, path) : undefined}>
+    <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} ogType="article" switchHref={translated ? readUrl(other, path) : undefined} crumbs={crumbs}>
       <div class="post-layout">
         <article class="prose" data-pagefind-body>
           <header>
@@ -51,7 +59,9 @@ const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !=
             {post.tags.length > 0 && (
               <ul class="tags" aria-label="Tags">
                 {post.tags.map((tag) => (
-                  <li>{tag}</li>
+                  <li>
+                    <a href={readUrl(lang, `blog/tags/${tagSlug(tag)}`)}>{tag}</a>
+                  </li>
                 ))}
               </ul>
             )}
@@ -71,6 +81,7 @@ const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !=
           <div class="post-body">
             <Content />
           </div>
+          <Pager label={ui.postPager} older={link(older)} newer={link(newer)} olderLabel={ui.olderPost} newerLabel={ui.newerPost} />
           <p class="term-hint-line">
             <a href={`${homeUrl(lang)}`}>{ui.backToTerminal}</a> <code>read {post.slug}</code>
           </p>

@@ -67,31 +67,7 @@ test.describe('favicon', () => {
 test.describe('reading mode, 375 px', () => {
   phoneOnly();
 
-  test('the header is compact, so the title starts early', async ({ page }) => {
-    await page.goto('/read/');
-    const header = (await page.locator('.read-header').boundingBox())!;
-    expect(header.height).toBeLessThanOrEqual(185); // was ~215 with the inline switcher
-    // Every visible nav link stays reachable on one screen width.
-    const navRight = await page.locator('.read-nav a').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
-    expect(navRight).toBeLessThanOrEqual(375);
-    // Nav, language switch and back-to-terminal stay in the header.
-    await expect(page.locator('.read-header nav a').first()).toBeVisible();
-    await expect(page.locator('.read-header a[hreflang]')).toBeVisible();
-    await expect(page.locator('.read-header .read-terminal-link')).toBeVisible();
-  });
-
-  test('the colour switcher sits behind one button and still persists', async ({ page }) => {
-    await page.goto('/read/');
-    const toggle = page.getByRole('button', { name: 'Colours' });
-    await expect(toggle).toBeVisible();
-    await expect(page.locator('.read-header [data-palette-btn="salbei"]')).toBeHidden();
-    await toggle.tap();
-    await page.locator('.read-header [data-palette-btn="salbei"]').tap();
-    await expect(page.locator('html')).toHaveAttribute('data-palette', 'salbei');
-    await page.goto('/read/blog/');
-    await expect(page.locator('html')).toHaveAttribute('data-palette', 'salbei');
-  });
-
+  // Header height, menu and colours on the phone: see read-nav.spec.ts.
   test('a post shows title, date and tags before the table of contents', async ({ page }) => {
     await page.goto(POST);
     const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
@@ -111,11 +87,6 @@ test.describe('reading mode, 375 px', () => {
 
 test.describe('reading mode, desktop', () => {
   desktopOnly();
-
-  test('the colour switcher stays inline in the header', async ({ page }) => {
-    await page.goto('/read/');
-    await expect(page.locator('.read-header [data-palette-btn="salbei"]')).toBeVisible();
-  });
 
   test('the post keeps its side table of contents', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -160,7 +131,8 @@ test.describe('reading mode, desktop', () => {
 
   test('home project cards are clickable as a whole', async ({ page }) => {
     await page.goto('/read/');
-    const card = page.locator('.read-home__projects .card').first();
+    const card = page.locator('.home2__projects .card').first();
+    await card.scrollIntoViewIfNeeded();
     const box = (await card.boundingBox())!;
     await page.mouse.click(box.x + box.width - 12, box.y + box.height - 12);
     await expect(page).toHaveURL(/\/read\/projects\/[^/]+\/$/);
@@ -168,7 +140,7 @@ test.describe('reading mode, desktop', () => {
 });
 
 test.describe('icon buttons', () => {
-  for (const [path, sel] of [['/read/', '.read-terminal-link']] as const) {
+  for (const [path, sel] of [['/read/', '.site-header .site-terminal']] as const) {
     test(`${sel} keeps a visible gap between icon and label`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -193,9 +165,15 @@ test.describe('reading mode accessibility, 375 px', () => {
   phoneOnly();
 
   for (const path of ['/read/', '/de/read/', POST, '/read/projects/']) {
-    test(`${path} has no WCAG 2.1 AA axe violations, colours open`, async ({ page }) => {
+    test(`${path} has no WCAG 2.1 AA axe violations`, async ({ page }) => {
       await page.goto(path);
-      await page.locator('[data-colours-toggle]').tap();
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+    });
+
+    test(`${path} has no WCAG 2.1 AA axe violations with the menu open`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator('[data-menu-open]').tap();
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     });

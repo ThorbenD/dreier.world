@@ -1,0 +1,163 @@
+---
+/*
+ * Global reading-mode header: brand, main nav, search, colours, language,
+ * back to the terminal. Below the wide breakpoint the nav moves into a modal
+ * menu (<dialog>); without JavaScript the nav stays a plain wrapped list.
+ */
+import type { Lang } from '../../lib/content-index/types';
+import ThemeSwitcher from '../ThemeSwitcher.astro';
+import { siteFor } from '../../lib/content';
+import { t } from '../../lib/i18n';
+import { currentState } from '../../lib/read-nav';
+import { READ_VARIANT } from '../../lib/read-variant';
+import { homeUrl, otherLang, readUrl } from '../../lib/urls';
+
+const { lang, switchHref } = Astro.props as { lang: Lang; switchHref?: string | undefined };
+const ui = t(lang);
+const site = await siteFor(lang);
+const other = otherLang(lang);
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const home = readUrl(lang);
+const search = readUrl(lang, 'search');
+const nav = [
+  { label: ui.blog, href: readUrl(lang, 'blog'), cmd: 'blog' },
+  { label: ui.projects, href: readUrl(lang, 'projects'), cmd: 'projects' },
+  { label: ui.journey, href: readUrl(lang, 'journey'), cmd: 'journey' },
+  { label: ui.cv, href: readUrl(lang, 'cv'), cmd: 'cv' },
+  { label: ui.about, href: readUrl(lang, 'about'), cmd: 'about' },
+  { label: ui.contact, href: `${readUrl(lang, 'about')}#contact`, cmd: 'contact' },
+];
+const langHref = switchHref ?? readUrl(other);
+const a = READ_VARIANT === 'a';
+---
+
+<header class="site-header" data-variant={READ_VARIANT}>
+  <div class="site-header__bar">
+    <a class="site-brand" href={home} data-brand aria-current={path === home ? 'page' : undefined}>
+      {a ? (<><span class="site-brand__glyph" aria-hidden="true">❯_</span><span>{site.name}</span></>) : site.name}
+    </a>
+    <nav class="site-nav" aria-label={ui.mainNav} data-site-nav>
+      <ul>
+        {
+          nav.map((n) => (
+            <li>
+              <a href={n.href} aria-current={currentState(path, n.href)}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="site-tools">
+      <a class="site-tool site-tool--search" href={search} aria-current={path === search ? 'page' : undefined}>
+        <span class="site-tool__icon" aria-hidden="true"></span><span class="site-tool__label">{ui.search}</span>
+      </a>
+      <div class="site-colours" data-colours>
+        <button type="button" class="site-tool site-colours__toggle" aria-expanded="false" aria-controls="site-colours-panel" data-colours-toggle hidden>
+          <span class="site-tool__icon site-tool__icon--colours" aria-hidden="true"></span><span class="site-tool__label">{ui.themeLabel}</span>
+        </button>
+        <div class="site-colours__panel" id="site-colours-panel" hidden>
+          <ThemeSwitcher lang={lang} />
+        </div>
+      </div>
+      <a class="site-tool site-tool--lang" href={langHref} hreflang={other} lang={other}>
+        <span class="site-tool__label">{a ? other.toUpperCase() : ui.otherLanguage}</span>
+      </a>
+      <a class="site-terminal" href={homeUrl(lang)}>{a ? 'terminal' : ui.terminal}</a>
+      <button type="button" class="site-menu-button" aria-controls="site-menu" aria-haspopup="dialog" data-menu-open hidden>
+        {ui.menu}
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="site-menu" class="site-menu" aria-label={ui.menu} data-variant={READ_VARIANT}>
+  <div class="site-menu__head">
+    <span class="site-menu__title">{a ? `~/read` : ui.menu}</span>
+    <button type="button" class="site-menu__close" data-menu-close>{ui.closeMenu}</button>
+  </div>
+  <nav aria-label={`${ui.mainNav} (${ui.menu})`}>
+    <ul class="site-menu__list">
+      <li><a href={home} aria-current={path === home ? 'page' : undefined}>{ui.home}</a></li>
+      {
+        nav.map((n) => (
+          <li>
+            <a href={n.href} aria-current={currentState(path, n.href)}>
+              {n.label}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href={search} aria-current={path === search ? 'page' : undefined}>{ui.search}</a></li>
+    </ul>
+  </nav>
+  <div class="site-menu__tools">
+    <ThemeSwitcher lang={lang} />
+    <a class="site-menu__lang" href={langHref} hreflang={other} lang={other}>{ui.otherLanguage}</a>
+    <a class="site-terminal" href={homeUrl(lang)}>{ui.backToTerminal}</a>
+  </div>
+</dialog>
+
+<script>
+  /* Menu: modal dialog with focus kept inside, Esc closes, focus returns to the button. */
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const menu = document.getElementById('site-menu') as HTMLDialogElement | null;
+  if (openBtn && menu) {
+    openBtn.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'false');
+    const focusables = () => [...menu.querySelectorAll<HTMLElement>('a[href], button:not([hidden])')].filter((el) => el.offsetParent !== null);
+    openBtn.addEventListener('click', () => {
+      menu.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+      (menu.querySelector<HTMLElement>('[aria-current]') ?? focusables()[0])?.focus();
+    });
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    menu.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+    // A click on the backdrop (outside the panel) closes the menu.
+    menu.addEventListener('click', (e) => {
+      if (e.target === menu) menu.close();
+    });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    // Leaving the narrow layout closes an open menu.
+    matchMedia('(min-width: 1100px)').addEventListener('change', (m) => m.matches && menu.open && menu.close());
+  }
+
+  /* Colours: disclosure popover; Esc or a click outside closes it. */
+  const root = document.querySelector<HTMLElement>('[data-colours]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-colours-toggle]');
+  const panel = document.getElementById('site-colours-panel');
+  if (root && toggle && panel) {
+    toggle.hidden = false;
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+    toggle.addEventListener('click', () => set(panel.hidden));
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !root.contains(e.target as Node)) set(false);
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        set(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

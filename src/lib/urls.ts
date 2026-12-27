@@ -20,6 +20,9 @@ export function readUrl(lang: Lang, path = ''): string {
 export const IMPRINT_URL = '/read/imprint/';
 export const PRIVACY_URL = '/read/privacy/';
 
+/** Public repository of this site. */
+export const SOURCE_URL = 'https://github.com/ThorbenD/dreier.world';
+
 export function feedUrl(lang: Lang): string {
   return `${prefix(lang)}/rss.xml`;
 }

@@ -1,0 +1,8 @@
+---
+import BlogIndex from '../../../../views/BlogIndex.astro';
+import { tagPaths } from '../../../../lib/paths';
+
+export const getStaticPaths = () => tagPaths('en');
+---
+
+<BlogIndex {...Astro.props} />

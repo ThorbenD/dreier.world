@@ -65,7 +65,8 @@ describe('hreflang and canonical', () => {
     expect(canonical.startsWith(ORIGIN + '/')).toBe(true);
   });
 
-  it.each(pages.filter((f) => !/read\/(imprint|privacy)\//.test(f) && !f.includes(EN_ONLY)))('%s has hreflang en and de alternates', (file) => {
+  // Tag pages are per language (tags are translated), so they have no alternate.
+  it.each(pages.filter((f) => !/read\/(imprint|privacy)\//.test(f) && !f.includes(EN_ONLY) && !f.includes('/blog/tags/')))('%s has hreflang en and de alternates', (file) => {
     const doc = html(file);
     const alt = (l: string) => doc.querySelector(`link[rel="alternate"][hreflang="${l}"]`)?.getAttribute('href') ?? '';
     expect(alt('en').startsWith(ORIGIN)).toBe(true);

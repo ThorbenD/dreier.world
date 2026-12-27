@@ -1,18 +1,95 @@
 ---
+/* Writing index and tag pages (/read/blog/tags/<tag>/): the same list, filtered. */
 import ReadLayout from '../layouts/ReadLayout.astro';
 import PostList from '../components/PostList.astro';
 import type { Lang } from '../lib/content-index/types';
 import { postsFor, siteFor } from '../lib/content';
 import { t } from '../lib/i18n';
-import { readUrl } from '../lib/urls';
+import { tagSlug } from '../lib/read-nav';
+import { otherLang, readUrl } from '../lib/urls';
 
-const { lang } = Astro.props as { lang: Lang };
+const { lang, tag } = Astro.props as { lang: Lang; tag?: string };
 const ui = t(lang);
 const site = await siteFor(lang);
-const posts = await postsFor(lang);
+const all = await postsFor(lang);
+const counts = new Map<string, { tag: string; n: number }>();
+for (const p of all) for (const x of p.tags) counts.set(tagSlug(x), { tag: x, n: (counts.get(tagSlug(x))?.n ?? 0) + 1 });
+const tags = [...counts].sort((a, b) => b[1].n - a[1].n || a[1].tag.localeCompare(b[1].tag));
+const current = tag ? tagSlug(tag) : undefined;
+const posts = current ? all.filter((p) => p.tags.some((x) => tagSlug(x) === current)) : all;
+const index = readUrl(lang, 'blog');
+const title = tag ? `${ui.blog}: ${tag}` : ui.blog;
+const self = tag ? readUrl(lang, `blog/tags/${current}`) : index;
+// Tags differ per language, so a tag page has no translation: the language link goes to the other writing index.
+const alternates = tag ? { [lang]: self } : { en: readUrl('en', 'blog'), de: readUrl('de', 'blog') };
+const crumbs = tag ? { items: [{ label: ui.home, href: readUrl(lang) }, { label: ui.blog, href: index }], current: `#${tag}` } : undefined;
 ---
 
-<ReadLayout lang={lang} title={`${ui.blog} · ${site.name}`} description={`${ui.blog}: ${site.role}`} alternates={{ en: readUrl('en', 'blog'), de: readUrl('de', 'blog') }} switchHref={readUrl(lang === 'en' ? 'de' : 'en', 'blog')}>
-  <h1>{ui.blog}</h1>
-  <PostList lang={lang} posts={posts} />
+<ReadLayout lang={lang} title={`${title} · ${site.name}`} description={`${title}: ${site.role}`} alternates={alternates} switchHref={readUrl(otherLang(lang), 'blog')} crumbs={crumbs}>
+  <div class="blog-index" data-blog-index data-base-title={ui.blog} data-site-name={site.name}>
+    <h1 data-blog-title>{title}</h1>
+    <nav class="tag-filter" aria-label={ui.filterByTag} data-tag-filter>
+      <ul>
+        <li>
+          <a href={index} aria-current={current ? undefined : 'page'} data-tag="">
+            {ui.allTags} <span class="tag-filter__n">{all.length}</span>
+          </a>
+        </li>
+        {
+          tags.map(([slug, { tag: label, n }]) => (
+            <li>
+              <a href={readUrl(lang, `blog/tags/${slug}`)} aria-current={slug === current ? 'page' : undefined} data-tag={slug} data-label={label}>
+                #{label} <span class="tag-filter__n">{n}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="blog-index__count" aria-live="polite" data-blog-count data-one={ui.postCount(1)} data-many={ui.postCount(0)}>{ui.postCount(posts.length)}</p>
+    {/* All posts are rendered; those outside the tag are hidden, so the in-place filter can show them again. */}
+    <PostList lang={lang} posts={all} level={2} hide={current ? all.filter((p) => !posts.includes(p)).map((p) => p.slug) : []} />
+  </div>
 </ReadLayout>
+
+<script>
+  /* With JS the filter applies in place (same result as the tag page) and keeps the url in step. */
+  const root = document.querySelector<HTMLElement>('[data-blog-index]');
+  if (root) {
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-tag-filter] a')];
+    const items = [...root.querySelectorAll<HTMLElement>('.post-list__item')];
+    const title = root.querySelector('[data-blog-title]')!;
+    const count = root.querySelector('[data-blog-count]')!;
+    const apply = (slug: string) => {
+      let n = 0;
+      for (const it of items) {
+        const show = !slug || (it.dataset.tags ?? '').split(' ').includes(slug);
+        it.hidden = !show;
+        if (show) n++;
+      }
+      for (const a of links) {
+        if (a.dataset.tag === slug) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+      const label = links.find((a) => a.dataset.tag === slug)?.dataset.label;
+      title.textContent = label ? `${root.dataset.baseTitle}: ${label}` : root.dataset.baseTitle!;
+      document.title = `${title.textContent} · ${root.dataset.siteName}`;
+      const el = count as HTMLElement;
+      el.textContent = n === 1 ? el.dataset.one! : el.dataset.many!.replace('0', String(n));
+    };
+    const initial = links.find((a) => a.getAttribute('aria-current') === 'page')?.dataset.tag ?? '';
+    apply(initial);
+    root.querySelector('[data-tag-filter]')!.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-tag]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      apply(a.dataset.tag ?? '');
+      try {
+        history.pushState({ tag: a.dataset.tag }, '', a.href);
+      } catch {
+        /* Sandboxed previews refuse pushState; the filter still works. */
+      }
+    });
+    addEventListener('popstate', (e) => apply((e.state as { tag?: string } | null)?.tag ?? initial));
+  }
+</script>

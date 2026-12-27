@@ -3,21 +3,24 @@ import type { Lang } from '../lib/content-index/types';
 import type { ResolvedPost } from '../lib/content-index/build';
 import type { Post } from '../lib/content';
 import { formatDate } from '../lib/i18n';
+import { tagSlug } from '../lib/read-nav';
 import { readUrl } from '../lib/urls';
 
-const { lang, posts } = Astro.props as { lang: Lang; posts: ResolvedPost<Post>[] };
+const { lang, posts, level = 3, hide = [] } = Astro.props as { lang: Lang; posts: ResolvedPost<Post>[]; level?: 2 | 3; hide?: string[] };
+const H = `h${level}` as 'h2' | 'h3';
 ---
 
 <ul class="post-list">
   {
     posts.map((p) => (
-      <li class="post-list__item">
-        <h3 lang={p.fallback ? p.lang : undefined}>
+      <li class="post-list__item" data-tags={p.tags.map(tagSlug).join(' ')} hidden={hide.includes(p.slug)}>
+        <H lang={p.fallback ? p.lang : undefined}>
           <a href={readUrl(lang, `blog/${p.slug}`)}>{p.title}</a>
-        </h3>
+        </H>
         <p class="meta">
           <time datetime={p.date.toISOString().slice(0, 10)}>{formatDate(p.date, lang)}</time>
           {p.fallback && <span class="badge">{p.lang.toUpperCase()}</span>}
+          {p.tags.length > 0 && <span class="post-list__tags">{p.tags.map((tag) => `#${tag}`).join(' ')}</span>}
         </p>
         <p lang={p.fallback ? p.lang : undefined}>{p.description}</p>
       </li>
