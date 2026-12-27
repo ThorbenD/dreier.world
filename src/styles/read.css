@@ -533,7 +533,8 @@ h3 {
 
 /* ==========================================================================
    Site chrome: header, menu, breadcrumbs, pager, tag filter, home, footer.
-   Two preview variants: [data-variant='a'] "Prompt", [data-variant='b'] "Ruhig".
+   Look "Prompt" (Thorben's choice, 2026-12-27): mono header like the terminal's
+   title bar, prompt marks for the current place, prompt lines on the home.
    ========================================================================== */
 .site-header__bar,
 .read-main,
@@ -1044,7 +1045,7 @@ html:not(.js) .site-colours {
   }
 }
 
-/* Terminal-like prompt line above a section (variant A only, decorative). */
+/* Terminal-like prompt line above a section (decorative). */
 .prompt-line {
   margin: 0 0 var(--space-2);
   color: var(--color-muted);
@@ -1107,240 +1108,89 @@ html:not(.js) .site-colours {
   border-top: 1px solid var(--color-border);
 }
 
-/* ==== Variant A: "Prompt" ===================================================== */
-[data-variant='a'] .site-header {
+/* ---- prompt details --------------------------------------------------------- */
+.site-header {
   background: var(--color-surface);
   font-family: var(--font-mono);
   font-size: 0.95rem;
 }
-[data-variant='a'] .site-brand__glyph {
+.site-brand__glyph {
   color: var(--color-accent);
 }
-[data-variant='a'] .site-nav a[aria-current] {
+.site-nav a[aria-current] {
   background: var(--color-code-bg);
   font-weight: 400;
 }
-[data-variant='a'] .site-nav a[aria-current]::before {
+.site-nav a[aria-current]::before {
   content: '❯';
   margin-inline-end: 0.45em;
   color: var(--color-accent);
 }
-[data-variant='a'] .site-terminal {
+.site-terminal {
   border-color: var(--color-accent);
   color: var(--color-accent);
   font-weight: 400;
 }
-[data-variant='a'] .site-terminal:hover {
+.site-terminal:hover {
   background: var(--color-accent);
   color: var(--color-accent-text);
 }
-[data-variant='a'] .crumbs {
+.crumbs {
   font-family: var(--font-mono);
 }
-[data-variant='a'] .crumbs ol::before {
+.crumbs ol::before {
   content: '❯';
   margin-inline-end: 0.2em;
   color: var(--color-accent);
 }
-[data-variant='a'] .pager__dir,
-[data-variant='a'] .tag-filter a,
-[data-variant='a'] .blog-index__count {
+.pager__dir,
+.tag-filter a,
+.blog-index__count {
   font-family: var(--font-mono);
   font-size: var(--step--1);
 }
-[data-variant='a'] .tag-filter a {
+.tag-filter a {
   border-radius: 6px;
 }
-[data-variant='a'] .home2__now {
+.home2__now {
   border-style: dashed;
   background: transparent;
 }
-[data-variant='a'] .home2__cta {
+.home2__cta {
   background: var(--color-surface);
   border-left: 3px solid var(--color-accent);
 }
-.site-menu[data-variant='a'] {
+.site-menu {
   width: 100vw;
   border: 0;
   font-family: var(--font-mono);
 }
-.site-menu[data-variant='a'] .site-menu__title {
+.site-menu .site-menu__title {
   color: var(--color-primary);
 }
-.site-menu[data-variant='a'] .site-menu__title::after {
+.site-menu .site-menu__title::after {
   content: ' ❯ ls';
   color: var(--color-muted);
   font-weight: 400;
 }
-.site-menu[data-variant='a'] .site-menu__list a {
+.site-menu .site-menu__list a {
   font-size: var(--step-0);
 }
-.site-menu[data-variant='a'] .site-menu__list a::after {
+.site-menu .site-menu__list a::after {
   content: '/';
   color: var(--color-muted);
 }
-.site-menu[data-variant='a'] .site-menu__list a[aria-current] {
+.site-menu .site-menu__list a[aria-current] {
   box-shadow: none;
 }
-.site-menu[data-variant='a'] .site-menu__list a[aria-current]::before {
+.site-menu .site-menu__list a[aria-current]::before {
   content: '❯';
   margin-inline-end: 0.6em;
   color: var(--color-accent);
 }
-
-/* ==== Variant B: "Ruhig" ======================================================= */
-[data-variant='b'] .site-header {
-  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-}
-[data-variant='b'] .site-brand {
-  font-size: var(--step-1);
-}
-[data-variant='b'] .site-nav a {
-  color: var(--color-text);
-  border-radius: var(--radius-pill);
-  padding: 0 0.95em;
-}
-[data-variant='b'] .site-nav a[aria-current] {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-}
-[data-variant='b'] .site-nav a[aria-current='page'] {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
-}
-[data-variant='b'] .site-tool,
-[data-variant='b'] .site-menu-button {
-  border-radius: var(--radius-pill);
-}
-[data-variant='b'] .crumbs li + li::before {
-  content: '›';
-}
-[data-variant='b'] .home2__intro h1 {
-  font-size: var(--step-3);
-}
-[data-variant='b'] .home2__cta {
-  text-align: center;
-  justify-items: center;
-}
-[data-variant='b'] .home2__cta p {
-  margin-inline: auto;
-}
-[data-variant='b'] .home2__cta .home2__actions {
-  justify-content: center;
-}
-
-/* Variant B: header with underline current state, filled terminal button. */
-[data-variant='b'] .site-nav a {
-  border-radius: 0;
-  padding: 0 0.8em;
-  min-height: calc(var(--header-h) - 2px);
-}
-[data-variant='b'] .site-nav a:hover {
-  background: none;
-  text-decoration: underline;
-}
-[data-variant='b'] .site-nav a[aria-current] {
-  background: none;
-  box-shadow: inset 0 -3px 0 var(--color-border);
-}
-[data-variant='b'] .site-nav a[aria-current='page'] {
-  box-shadow: inset 0 -3px 0 var(--color-accent);
-}
-[data-variant='b'] .site-header .site-terminal {
-  background: var(--color-text);
-  color: var(--color-bg);
-  border-color: var(--color-text);
-}
-[data-variant='b'] .site-header .site-terminal:hover {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-}
-/* Variant B home: statement intro, "at a glance" link list, then now. */
-[data-variant='b'] .home2__bio {
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-.home2__glance h2 {
-  font-size: var(--step-1);
-}
-.home2__glance ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-border);
-}
-.home2__glance a {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-2) var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text);
-  text-decoration: none;
-}
-.home2__glance a:hover {
-  background: var(--color-hover);
-}
-.home2__glance-label {
-  font-weight: 700;
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.home2__glance-desc {
-  color: var(--color-muted);
-  font-size: var(--step--1);
-}
-@media (min-width: 1000px) {
-  [data-variant='b'] .home2__now {
-    grid-column: 1 / -1;
-    order: 5;
-  }
-  [data-variant='b'] .home2__now-body ul {
-    columns: 2;
-    column-gap: var(--space-5);
-  }
-}
-/* Variant B menu: a bottom sheet with large tiles on phones. */
-@media (max-width: 699.98px) {
-  .site-menu[data-variant='b'] {
-    width: 100vw;
-    height: auto;
-    max-height: 88dvh;
-    margin: auto 0 0;
-    border: 0;
-    border-top: 1px solid var(--color-border);
-    border-radius: 16px 16px 0 0;
-  }
-  .site-menu[data-variant='b'] .site-menu__list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
-  }
-  .site-menu[data-variant='b'] .site-menu__list a {
-    min-height: 56px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    font-size: var(--step-0);
-  }
-  .site-menu[data-variant='b'] .site-menu__list a[aria-current] {
-    box-shadow: inset 0 0 0 2px var(--color-accent);
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 699.98px) {
-  .site-menu[data-variant='b'][open] {
-    animation-name: sheet-in;
-  }
-  @keyframes sheet-in {
-    from {
-      transform: translateY(24px);
-      opacity: 0;
-    }
-  }
-}
-@media (min-width: 1000px) {
-  [data-variant='b'] .home2__cta {
-    order: 6;
+/* Phones: the title follows right below, so the trail stops at the parent section. */
+@media (max-width: 599.98px) {
+  .crumbs li:last-child {
+    display: none;
   }
 }

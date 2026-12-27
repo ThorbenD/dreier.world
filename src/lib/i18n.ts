@@ -70,11 +70,6 @@ const strings = {
     openCv: 'Open the CV',
     getInTouch: 'Get in touch',
     nowTitle: 'Now',
-    atAGlance: 'At a glance',
-    descCv: 'Roles, skills and languages',
-    descProjects: 'What I have built',
-    descJourney: 'How I got here',
-    descContact: 'E-mail and profiles',
   },
   de: {
     readingMode: 'Lesemodus',
@@ -145,11 +140,6 @@ const strings = {
     openCv: 'Lebenslauf öffnen',
     getInTouch: 'Kontakt aufnehmen',
     nowTitle: 'Gerade',
-    atAGlance: 'Auf einen Blick',
-    descCv: 'Stationen, Kenntnisse und Sprachen',
-    descProjects: 'Was ich gebaut habe',
-    descJourney: 'Wie ich hierher kam',
-    descContact: 'E-Mail und Profile',
   },
 } as const;
 

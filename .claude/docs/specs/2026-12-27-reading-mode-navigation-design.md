@@ -1,6 +1,6 @@
 # Reading mode: navigation and overhaul
 
-Stand: 2026-12-27 · Status: Entwurf, Variantenwahl offen
+Stand: 2026-12-27 · Status: Variante A gewählt und umgesetzt, Abnahme durch Thorben offen
 Basis: `2026-12-27-dreier-world-site-design.md` (2.4, 2.5), `concepts/phase1/CHOICE.md` (Look B, Fjord/Salbei/Tresor), `docs/review-phase1.md`.
 
 Thorben (verbatim): „Mir fehlt in der Reading-Modus allerdings eine anständige Navigation, generell sollten wir den Reading-Modus nochmal verbessern."
@@ -41,4 +41,8 @@ See the preview artifact. **A "Prompt"**: header as a p10k-like prompt line, bre
 
 ## 4. Decision
 
-Open.
+Thorben (verbatim, 2026-12-27, relayed by the orchestrator): „A nehmen". No further complaints named.
+
+Implemented: variant A "Prompt". Variant B and the preview switch were removed. Change after the choice: on phones the breadcrumb trail stops at the parent section, because the title follows directly.
+
+Checks at implementation: `npm run check` 0 errors; `npm test` 889 passed; `npm run test:e2e` 96 passed, 38 skipped by design (phone-only/desktop-only); `tests/htaccess/run.sh` 0 failures, `dist/.htaccess` present; Lighthouse 13.9.1 mobile (gzip, production CSP) on `/read/`, `/read/blog/keys-policies-patience/`, `/read/cv/`: performance 100, accessibility 100, best practices 100, SEO 100.

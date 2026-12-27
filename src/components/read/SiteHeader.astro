@@ -9,7 +9,6 @@ import ThemeSwitcher from '../ThemeSwitcher.astro';
 import { siteFor } from '../../lib/content';
 import { t } from '../../lib/i18n';
 import { currentState } from '../../lib/read-nav';
-import { READ_VARIANT } from '../../lib/read-variant';
 import { homeUrl, otherLang, readUrl } from '../../lib/urls';
 
 const { lang, switchHref } = Astro.props as { lang: Lang; switchHref?: string | undefined };
@@ -28,13 +27,12 @@ const nav = [
   { label: ui.contact, href: `${readUrl(lang, 'about')}#contact`, cmd: 'contact' },
 ];
 const langHref = switchHref ?? readUrl(other);
-const a = READ_VARIANT === 'a';
 ---
 
-<header class="site-header" data-variant={READ_VARIANT}>
+<header class="site-header">
   <div class="site-header__bar">
     <a class="site-brand" href={home} data-brand aria-current={path === home ? 'page' : undefined}>
-      {a ? (<><span class="site-brand__glyph" aria-hidden="true">❯_</span><span>{site.name}</span></>) : site.name}
+      <span class="site-brand__glyph" aria-hidden="true">❯_</span><span>{site.name}</span>
     </a>
     <nav class="site-nav" aria-label={ui.mainNav} data-site-nav>
       <ul>
@@ -61,10 +59,10 @@ const a = READ_VARIANT === 'a';
           <ThemeSwitcher lang={lang} />
         </div>
       </div>
-      <a class="site-tool site-tool--lang" href={langHref} hreflang={other} lang={other}>
-        <span class="site-tool__label">{a ? other.toUpperCase() : ui.otherLanguage}</span>
+      <a class="site-tool site-tool--lang" href={langHref} hreflang={other} lang={other} title={ui.otherLanguage}>
+        <span class="site-tool__label">{other.toUpperCase()}</span>
       </a>
-      <a class="site-terminal" href={homeUrl(lang)}>{a ? 'terminal' : ui.terminal}</a>
+      <a class="site-terminal" href={homeUrl(lang)} aria-label={ui.backToTerminal}>terminal</a>
       <button type="button" class="site-menu-button" aria-controls="site-menu" aria-haspopup="dialog" data-menu-open hidden>
         {ui.menu}
       </button>
@@ -72,9 +70,9 @@ const a = READ_VARIANT === 'a';
   </div>
 </header>
 
-<dialog id="site-menu" class="site-menu" aria-label={ui.menu} data-variant={READ_VARIANT}>
+<dialog id="site-menu" class="site-menu" aria-label={ui.menu}>
   <div class="site-menu__head">
-    <span class="site-menu__title">{a ? `~/read` : ui.menu}</span>
+    <span class="site-menu__title">~/read</span>
     <button type="button" class="site-menu__close" data-menu-close>{ui.closeMenu}</button>
   </div>
   <nav aria-label={`${ui.mainNav} (${ui.menu})`}>
@@ -149,7 +147,7 @@ const a = READ_VARIANT === 'a';
       toggle.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
     };
-    toggle.addEventListener('click', () => set(panel.hidden));
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('click', (e) => {
       if (!panel.hidden && !root.contains(e.target as Node)) set(false);
     });
