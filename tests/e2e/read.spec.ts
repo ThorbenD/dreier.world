@@ -168,10 +168,7 @@ test.describe('reading mode, desktop', () => {
 });
 
 test.describe('icon buttons', () => {
-  for (const [path, sel] of [
-    ['/', 'a.term-readmode'],
-    ['/read/', '.read-terminal-link'],
-  ] as const) {
+  for (const [path, sel] of [['/read/', '.read-terminal-link']] as const) {
     test(`${sel} keeps a visible gap between icon and label`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);

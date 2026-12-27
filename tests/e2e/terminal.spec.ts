@@ -1,110 +1,208 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const out = (page: import('@playwright/test').Page) => page.locator('.term-output');
+const out = (page: Page) => page.locator('.term-output');
+const input = (page: Page) => page.locator('input.term-input');
+const key = (page: Page, k: string) => page.locator(`.term-keys button[data-key="${k}"]`);
+const axe = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
 
-test.describe('first load', () => {
-  test('shows prompt, greeting, reading-mode button and 3–4 suggestions', async ({ page }) => {
+test.describe('one terminal window', () => {
+  test('nothing on / lives outside the terminal window', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.term-prompt')).toBeVisible();
-    await expect(page.locator('input.term-input')).toBeVisible();
-    await expect(out(page)).toContainText("Hi, I'm Thorben Dreier.");
-    const read = page.getByRole('link', { name: 'Reading mode' }).first();
-    await expect(read).toBeVisible();
-    await expect(read).toHaveAttribute('href', '/read/');
-    const chips = page.locator('.term-chips button');
-    expect(await chips.count()).toBeGreaterThanOrEqual(3);
-    expect(await chips.count()).toBeLessThanOrEqual(4);
+    for (const sel of ['aside', '.term-aside', '.term-chips', '.intent', '.card', '.term-readmode', 'footer', 'header']) {
+      await expect(page.locator(sel), sel).toHaveCount(0);
+    }
+    const outside = await page.evaluate(() => {
+      const term = document.querySelector('.term')!;
+      return Array.from(document.body.querySelectorAll('*'))
+        .filter((e) => !term.contains(e) && !e.contains(term) && e.getClientRects().length > 0)
+        .map((e) => e.tagName.toLowerCase());
+    });
+    expect(outside).toEqual([]);
+    const box = (await page.locator('.term').boundingBox())!;
+    const vp = page.viewportSize()!;
+    expect(box.width).toBe(vp.width);
+    expect(Math.round(box.height)).toBe(vp.height);
   });
 
-  test('German home shows the Lesemodus button', async ({ page }) => {
+  test('MOTD names help, cv and web; German home too', async ({ page }) => {
+    await page.goto('/');
+    await expect(out(page)).toContainText('Tip: type help, cv, or web for the normal website.');
     await page.goto('/de/');
-    await expect(page.getByRole('link', { name: 'Lesemodus' }).first()).toBeVisible();
-    await expect(out(page)).toContainText('Hallo, ich bin Thorben Dreier.');
+    await expect(out(page)).toContainText('Tipp: help, cv, oder web für die normale Website.');
   });
 
-  test('without JavaScript the server-rendered content stays usable', async ({ browser }) => {
+  test('without JavaScript / shows the pre-rendered session with name, role and links', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Thorben Dreier');
-    await expect(page.locator('a[href^="/read/cv"]').first()).toBeVisible();
+    await expect(page.locator('.term .term-output h1')).toHaveText('Thorben Dreier');
+    await expect(page.locator('.term-output')).toContainText('Software engineer for Bitcoin, digital assets and AI in banking');
+    await expect(page.locator('.term-output')).toContainText('~ ❯ whoami');
+    await expect(page.locator('.term-output')).toContainText('~ ❯ ls');
+    for (const href of ['/read/cv/', '/read/projects/', '/read/blog/', '/read/', '/read/imprint/', '/read/privacy/']) {
+      await expect(page.locator(`.term-output a[href="${href}"]`).first(), href).toBeVisible();
+    }
+    await expect(page.locator('.term-output a[href^="mailto:"]').first()).toBeVisible();
+    await expect(page.locator('.term-static')).toBeVisible();
     await ctx.close();
+  });
+
+  test('JavaScript adopts the pre-rendered session without a second greeting', async ({ page }) => {
+    await page.goto('/');
+    await expect(input(page)).toBeAttached();
+    await expect(page.locator('.term-output h1')).toHaveCount(1);
+    await expect(page.locator('.term-static')).toHaveCount(0);
   });
 });
 
 test.describe('touch only, 375 px', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone project only');
 
-  test('reaches CV, projects, contact and reading mode by tapping', async ({ page }) => {
+  test('a recruiter reaches CV, projects, contact and the reading mode with the extra keys', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('input.term-input')).not.toBeFocused();
+    await expect(input(page)).not.toBeFocused();
+    await expect(key(page, 'cv')).toBeVisible();
 
-    await page.locator('.term-chips button[data-cmd="cv"]').tap();
-    await expect(out(page).locator('a[href="/read/cv/"]')).toBeVisible();
+    await key(page, 'cv').tap();
+    await expect(out(page).locator('a[href="/read/cv/"]').last()).toBeVisible();
 
-    await page.locator('.term-chips button[data-cmd="projects"]').tap();
-    await expect(out(page).locator('a[href="/read/projects/custody-policy-engine/"]')).toBeVisible();
+    await key(page, 'ls').tap();
+    await out(page).locator('.term-ls').last().locator('[data-cmd="ls ~/projects"]').tap();
+    await out(page).locator('.term-ls').last().locator('[data-cmd="cat ~/projects/custody-policy-engine.md"]').tap();
+    await expect(out(page).locator('a[href="/read/projects/custody-policy-engine/"]').last()).toBeVisible();
 
-    await page.locator('.term-chips button[data-cmd="contact"]').tap();
-    await expect(out(page).locator('a[href="mailto:hello@example.com"]')).toBeVisible();
-    await expect(page.locator('input.term-input')).not.toBeFocused();
+    await key(page, 'ls').tap();
+    await out(page).locator('.term-ls').last().locator('[data-cmd="cat ~/contact"]').tap();
+    await expect(out(page)).toContainText('hello@example.com');
 
-    const box = await page.locator('.term').boundingBox();
-    expect(box!.width).toBeLessThanOrEqual(375);
+    // Typing works too: tap into the terminal, type cv.
+    await page.locator('.term-line').tap();
+    await expect(input(page)).toBeFocused();
+    await page.keyboard.type('cv');
+    await page.keyboard.press('Enter');
+    await expect(out(page).locator('.term-echo').last()).toContainText('cv');
+
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
 
-    await page.locator('a.term-readmode').tap();
+    await key(page, 'web').tap();
+    await expect(page).toHaveURL(/\/read\/$/);
+  });
+
+  test('the pager is usable with the extra keys', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.term-line').tap();
+    await page.keyboard.type('read keys-policies-patience');
+    await page.keyboard.press('Enter');
+    const pager = page.locator('.term-pager');
+    await expect(pager).toBeVisible();
+    const top = await pager.getAttribute('data-top');
+    await key(page, 'PageDown').tap();
+    await expect(pager).not.toHaveAttribute('data-top', top!);
+    await key(page, 'q').tap();
+    await expect(pager).toBeHidden();
+    await expect(key(page, 'cv')).toBeVisible();
+  });
+});
+
+test.describe('keyboard only, desktop', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'desktop project only');
+
+  test('a full shell session by keyboard', async ({ page }) => {
+    await page.goto('/');
+    await expect(input(page)).toBeFocused();
+    await expect(page.locator('.term-keys')).toBeHidden();
+
+    await page.keyboard.type('hel');
+    await page.keyboard.press('Tab');
+    await expect(input(page)).toHaveValue('help ');
+    await page.keyboard.press('Enter');
+    await expect(out(page)).toContainText('dreier.world zsh, version 5.9');
+
+    await page.keyboard.type('c');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(5);
+    await page.keyboard.press('Control+u');
+
+    await page.keyboard.type('cat missing');
+    await page.keyboard.press('Enter');
+    await expect(out(page)).toContainText('cat: missing: No such file or directory');
+    await expect(page.locator('.term-seg-status')).toContainText('1');
+
+    await page.keyboard.type('foo');
+    await page.keyboard.press('Enter');
+    await expect(out(page)).toContainText('zsh: command not found: foo');
+
+    await page.keyboard.press('Control+r');
+    await page.keyboard.type('hel');
+    await expect(page.locator('.term-search-match')).toHaveText('help');
+    await page.keyboard.press('Enter');
+    await expect(out(page).locator('.term-echo').last()).toContainText('help');
+
+    await page.keyboard.type('read keys-policies-patience');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.term-pager')).toBeVisible();
+    await expect(page.locator('.term-pager')).toBeFocused();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('q');
+    await expect(page.locator('.term-pager')).toBeHidden();
+    await expect(input(page)).toBeFocused();
+    await expect(out(page).locator('a[href="/read/blog/keys-policies-patience/"]').last()).toBeVisible();
+
+    await page.keyboard.type('ls | grep pro');
+    await page.keyboard.press('Enter');
+    await expect(out(page).locator('.term-block').last()).toHaveText('projects');
+
+    await page.keyboard.press('Control+l');
+    await expect(out(page)).toHaveText('');
+
+    await page.keyboard.type('cv');
+    await page.keyboard.press('Enter');
+    await expect(out(page).locator('a[href="/read/cv/"]')).toBeVisible();
+
+    // Links in the output are reachable with Shift+Tab and open with Enter.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.term-output a:focus, .term-output button:focus')).toHaveCount(1);
+
+    await input(page).focus();
+    await page.keyboard.type('web');
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/read\/$/);
   });
 });
 
-test.describe('keyboard only', () => {
-  test.skip(({ isMobile }) => !!isMobile, 'desktop project only');
-
-  test('type, complete, run, history and reach a suggestion by Tab', async ({ page }) => {
-    await page.goto('/');
-    const input = page.locator('input.term-input');
-    await expect(input).toBeFocused();
-    await page.keyboard.type('hel');
-    await page.keyboard.press('Tab');
-    await expect(input).toHaveValue('help ');
-    await page.keyboard.press('Enter');
-    await expect(out(page)).toContainText('Available commands:');
-    await page.keyboard.press('ArrowUp');
-    await expect(input).toHaveValue('help');
-    await page.keyboard.press('Control+c');
-    await expect(input).toHaveValue('');
-
-    await page.keyboard.press('Tab');
-    const chip = page.locator('.term-chips button').first();
-    await expect(chip).toBeFocused();
-    const cmd = await chip.getAttribute('data-cmd');
-    await page.keyboard.press('Enter');
-    await expect(out(page).locator('.term-echo').last()).toContainText(cmd!);
-
-    await input.focus();
-    await page.keyboard.type('read keys-policies-patience');
-    await page.keyboard.press('Enter');
-    const link = out(page).locator('a[href="/read/blog/keys-policies-patience/"]');
-    await expect(link).toBeVisible();
-  });
-});
-
 test.describe('accessibility', () => {
-  for (const path of ['/', '/de/']) {
-    test(`axe finds no violations on ${path}`, async ({ page }) => {
-      await page.goto(path);
+  const THEMES = ['fjord', 'salbei', 'tresor'].flatMap((p) => (['light', 'dark'] as const).map((s) => [p, s] as const));
+  for (const [palette, scheme] of THEMES) {
+    test(`axe finds no violations on / (${palette}, ${scheme}) after commands and in the pager`, async ({ browser, isMobile, viewport, hasTouch }) => {
+      const ctx = await browser.newContext({ colorScheme: scheme, isMobile, viewport, hasTouch });
+      await ctx.addInitScript((p) => localStorage.setItem('dw-palette', p), palette);
+      const page = await ctx.newPage();
+      await page.goto('/');
       await expect(out(page)).toContainText('Thorben Dreier');
-      await page.locator('input.term-input').fill('help');
-      await page.locator('input.term-input').press('Enter');
-      await page.locator('input.term-input').fill('cv');
-      await page.locator('input.term-input').press('Enter');
-      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      for (const cmd of ['help', 'cv', 'cat missing', 'ls -la']) {
+        await input(page).fill(cmd);
+        await input(page).press('Enter');
+      }
+      await input(page).fill('c');
+      await input(page).press('Tab');
+      expect((await axe(page)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      await input(page).fill('man ls');
+      await input(page).press('Enter');
+      await expect(page.locator('.term-pager')).toBeVisible();
+      expect((await axe(page)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      await ctx.close();
     });
   }
+
+  test('axe finds no violations on /de/', async ({ page }) => {
+    await page.goto('/de/');
+    await input(page).fill('help');
+    await input(page).press('Enter');
+    expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
+  });
 });
 
 test.describe('motion', () => {

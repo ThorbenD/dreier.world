@@ -38,14 +38,22 @@ export function setup(lang: Lang = 'en') {
     return Array.from(output().children).slice(before);
   }
   function key(k: string, init: KeyboardEventInit = {}) {
-    input().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
+    const target = (root.querySelector('.term-pager:not([hidden])') as HTMLElement | null) ?? input();
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
   }
   function type(text: string) {
     input().value = text;
     input().dispatchEvent(new Event('input', { bubbles: true }));
   }
-  const chips = () => Array.from(root.querySelectorAll('.term-chips button')).map((b) => b.textContent?.trim());
+  /** Prompt status segment: ok flag and its text (exit code when non-zero). */
+  const status = () => {
+    const seg = root.querySelector('.term-seg-status')!;
+    return { ok: seg.classList.contains('term-seg-ok'), text: seg.textContent ?? '' };
+  };
+  const pager = () => root.querySelector<HTMLElement>('.term-pager:not([hidden])');
+  const pagerTop = () => Number(pager()?.dataset.top ?? -1);
+  const completions = () => Array.from(root.querySelectorAll('.term-completions [data-candidate]')).map((e) => e.textContent?.trim().replace(/\/$/, ''));
   const links = (els: Element[]) =>
     els.flatMap((el) => Array.from(el.querySelectorAll('a'))).map((a) => a.getAttribute('href'));
-  return { root, term, navigations, output, input, run, runEls, key, type, chips, links };
+  return { root, term, navigations, output, input, run, runEls, key, type, links, status, pager, pagerTop, completions };
 }

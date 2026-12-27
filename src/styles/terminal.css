@@ -1,163 +1,143 @@
 /*
  * Look slot: terminal, look B ("Morgen"). Colours and fonts come from tokens.css.
- * Lean p10k prompt with a frame, friendly proportional greeting, pill chips.
- * Wide screens: the terminal uses the width and gains a side panel (.term-aside).
+ * One full-window terminal: a slim title bar, the scrolling screen with the
+ * lean p10k prompt, an alternate screen for the pager, and on touch screens
+ * a Termux-style row of extra keys above the keyboard.
  */
-body:has(.term-mounted) {
+html:has(#terminal-root),
+html:has(#terminal-root) body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
   background: var(--color-bg);
 }
 
-.home-shell {
-  max-width: var(--page-max);
-  margin-inline: auto;
-}
-.has-terminal .home-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
+#terminal-root {
+  display: contents;
 }
 
 .term {
+  position: fixed;
+  inset: var(--vvt, 0) 0 auto 0;
+  height: var(--vvh, 100dvh);
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
-  box-sizing: border-box;
-  padding: 0 var(--gutter) var(--space-3);
   background: var(--color-bg);
   color: var(--color-text);
-  font: var(--term-size) / 1.6 var(--font-mono);
-}
-.home.term-mounted {
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  font: var(--term-size) / 1.55 var(--font-mono);
 }
 
 .term-bar {
+  flex: none;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: var(--space-3) 0;
-  background: var(--color-bg);
+  justify-content: center;
+  padding: 0.35rem var(--gutter);
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-family: var(--font-body);
+  font-size: var(--step--1);
 }
 .term-title {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.term-readmode {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  padding: 0 1.1em;
-  border: 2px solid var(--color-text);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  font-weight: 700;
-  font-size: var(--step-0);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.term-readmode::before {
-  /* The Nerd Font icon draws ~0.37em past its advance; keep ~0.4em of air. */
-  margin-inline-end: 0.3em;
-  content: '\f405';
-  font-family: var(--font-mono);
-  font-weight: 400;
-}
-.term-readmode:hover {
-  background: var(--color-text);
-  color: var(--color-bg);
-}
 
-.term-output {
-  padding-top: var(--space-3);
+.term-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--gutter) var(--space-4);
   overflow-wrap: anywhere;
 }
+.term-screen[hidden] {
+  display: none;
+}
+
 .term-output > * {
   max-width: 110ch;
 }
 .term-out {
+  margin: 0;
+  min-height: 1.55em;
   white-space: pre-wrap;
-  min-height: 1.6em;
+  font: inherit;
 }
 .term-echo {
-  margin-top: var(--space-3);
+  margin-top: 0.6em;
   color: var(--color-muted);
 }
-.term-heading {
-  font-weight: 700;
+.term-name,
+.term-heading,
+.term-strong {
+  font-weight: var(--term-boot-bold, 700);
 }
-.term-accent {
+.term-name {
   color: var(--color-primary);
 }
-.term-dim,
-.term-boot {
+.term-accent,
+.term-notice {
+  color: var(--color-primary);
+}
+.term-dim {
   color: var(--color-muted);
 }
 .term-error {
   color: var(--color-error);
 }
-.term-notice {
-  color: var(--color-primary);
-}
 .term-hint {
   color: var(--color-muted);
   font-style: italic;
-  margin-top: var(--space-2);
 }
-.term-link {
-  color: var(--color-link);
-  text-underline-offset: 3px;
-}
+
+/* Links in output, like OSC 8 hyperlinks: underlined, clickable, keyboard reachable. */
+.term-link,
 .term-cmd {
-  all: unset;
-  cursor: pointer;
-  white-space: pre-wrap;
   color: var(--color-link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-link) 45%, transparent);
   text-underline-offset: 3px;
 }
+.term-cmd {
+  all: unset;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: pre-wrap;
+}
+.term-link:hover,
 .term-cmd:hover {
   text-decoration-color: currentColor;
 }
-.term-dir .term-cmd {
-  color: var(--color-primary);
-  font-weight: 700;
+.term-kbd {
+  font-weight: var(--term-boot-bold, 700);
+}
+.term-help-name {
+  font-weight: var(--term-boot-bold, 700);
+}
+.term-match {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
-/* Greeting: the first boot lines speak like a person, in the reading face. */
-.term-output > .term-heading:nth-child(2) {
-  margin-top: var(--space-4);
-  font-family: var(--font-body);
-  font-size: var(--step-4);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  white-space: normal;
+/* ls in columns, as wide as the longest name. */
+.term-ls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--col, 14ch), max-content));
+  column-gap: 0;
 }
-.term-output > .term-accent:nth-child(3) {
-  margin-top: var(--space-2);
-  font-family: var(--font-body);
-  font-size: var(--step-1);
-  white-space: normal;
+.term-ls > * {
+  justify-self: start;
 }
-.term-output > .term-out:nth-child(4) {
-  margin-block: var(--space-2) var(--space-3);
-  max-width: 62ch;
-  font-family: var(--font-body);
-  font-size: var(--step-1);
-  line-height: 1.5;
-  white-space: normal;
+.term-ls-dir {
+  color: var(--color-primary);
+  font-weight: var(--term-boot-bold, 700);
+}
+.term-ls .term-link.term-ls-file,
+.term-ls .term-cmd.term-ls-file {
+  color: var(--color-text);
 }
 
 /* Lean prompt: ╭─ dir on git ········· status time ─╮ / ╰─❯ input */
@@ -165,7 +145,7 @@ body:has(.term-mounted) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-top: var(--space-3);
+  margin-top: 0.6em;
 }
 .term-prompt {
   display: flex;
@@ -206,164 +186,213 @@ body:has(.term-mounted) {
 }
 .term-seg-err {
   color: var(--color-error);
+  font-weight: var(--term-boot-bold, 700);
 }
 
 .term-field {
   position: relative;
   flex: 1 0 100%;
   order: 3;
-  min-width: 8rem;
+  min-height: 1.55em;
   padding-left: 4ch;
 }
 .term-field::before {
   content: '╰─❯';
   position: absolute;
   left: 0;
-  top: 0.2rem;
+  top: 0;
   color: var(--color-frame);
   font-weight: var(--term-boot-bold, 700);
   white-space: pre;
 }
-.term-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.2rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  caret-color: var(--color-caret);
-}
-.term-input:focus {
-  outline: none;
-}
-.term-line:focus-within .term-field::before {
+.term.is-focused .term-field::before {
   color: var(--color-accent);
 }
-.term-line:focus-within {
-  box-shadow: inset 0 -2px 0 var(--color-focus);
+.term-line.is-searching .term-field {
+  padding-left: 0;
 }
-.term-ghost-wrap {
-  position: absolute;
-  inset: 0 0 0 4ch;
-  padding: 0.2rem 0;
-  pointer-events: none;
-  white-space: pre;
-  overflow: hidden;
+.term-line.is-searching .term-field::before {
+  content: none;
 }
-.term-mirror {
-  visibility: hidden;
+.term-search {
+  color: var(--color-muted);
+  white-space: pre-wrap;
+}
+.term-search-query {
+  color: var(--color-text);
+}
+.term-search-match {
+  color: var(--color-text);
+}
+.term-line.is-searching .term-view {
+  display: none;
+}
+
+/* The visible line with a block cursor; the real input lies on top, transparent. */
+.term-view {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.term-cursor {
+  background: color-mix(in srgb, var(--color-caret) 85%, transparent);
+  color: var(--color-bg);
+  animation: term-blink 1.06s steps(1, end) infinite;
+}
+.term:not(.is-focused) .term-cursor {
+  background: transparent;
+  outline: 1px solid var(--color-caret);
+  outline-offset: -1px;
+  color: inherit;
+  animation: none;
+}
+@keyframes term-blink {
+  50% { background: transparent; color: inherit; }
 }
 .term-ghost {
   color: var(--color-ghost);
 }
+.term-input {
+  position: absolute;
+  inset: 0 0 0 4ch;
+  width: calc(100% - 4ch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  /* 16 px keeps iOS from zooming in on focus; the text itself is not shown. */
+  font-size: max(16px, 1em);
+  opacity: 0.01;
+}
+.term-line.is-searching .term-input {
+  inset: auto;
+  width: 1px;
+  height: 1px;
+}
+.term-input:focus {
+  outline: none;
+}
+.term:has(.term-input:focus-visible) .term-line {
+  box-shadow: inset 0 -2px 0 var(--color-focus);
+}
 
-.term-chips {
+/* zsh-style candidate list under the prompt. */
+.term-completions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--col, 14ch), max-content));
+  padding-left: 4ch;
+}
+.term-completions[hidden] {
+  display: none;
+}
+.term-candidate {
+  all: unset;
+  cursor: pointer;
+  white-space: pre;
+}
+.term-candidate[aria-selected='true'] {
+  background: var(--color-primary);
+  color: var(--color-bg);
+}
+
+/* Pager: the alternate screen. */
+.term-pager {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.term-pager[hidden] {
+  display: none;
+}
+.term-pager-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-3) var(--gutter) 0;
+}
+.term-pager-body > .term-out {
+  max-width: 110ch;
+}
+.term-pager-status {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
+  justify-content: space-between;
+  gap: 0 2ch;
+  padding: 0.15rem var(--gutter);
+  white-space: pre;
 }
-.term-chip {
+.term-pager-mode {
+  background: var(--color-text);
+  color: var(--color-bg);
+  padding-inline: 0.5ch;
+}
+.term-pager-help {
+  color: var(--color-muted);
+}
+.term-pager-search {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: max(16px, 1em);
+  caret-color: var(--color-caret);
+}
+.term-pager-search:focus {
+  outline: none;
+}
+
+/* Extra keys (touch screens only), like Termux. */
+.term-keys {
+  display: none;
+}
+@media (pointer: coarse) {
+  .term-keys {
+    flex: none;
+    display: flex;
+    gap: 1px;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-border);
+  }
+  .term-pager-help {
+    display: none;
+  }
+}
+.term-key {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 44px;
-  padding: 0 1.1em;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  padding: 0 0.2rem;
+  border: 0;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  cursor: pointer;
+  font-size: var(--step--1);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.term-chip:hover {
-  border-color: var(--color-accent);
+.term-key:active,
+.term-key[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-bg);
 }
-.term-chip:focus-visible,
-.term-readmode:focus-visible,
-.term-link:focus-visible,
-.term-cmd:focus-visible,
-.intent:focus-visible,
-.aside-post:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.term-key-cmd {
+  color: var(--color-link);
+  font-weight: var(--term-boot-bold, 700);
 }
 
-/* Side panel next to the terminal on wide screens; only with a running terminal. */
-.term-aside {
-  display: none;
-}
-@media (min-width: 1100px) {
-  .has-terminal .home-shell {
-    grid-template-columns: minmax(0, 1fr) clamp(19rem, 26vw, 27rem);
-    column-gap: var(--space-5);
-    padding-right: var(--gutter);
-  }
-  .has-terminal .term-aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    align-self: start;
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
-    overflow-y: auto;
-    padding-block: calc(var(--space-3) + 44px + var(--space-4)) var(--space-4);
-    font-family: var(--font-body);
-  }
-}
-.term-aside h2 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-0);
-  font-weight: 400;
-  color: var(--color-muted);
-}
-.intents,
-.aside-posts {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.intent,
-.aside-post {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-chip-bg);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--step-0);
-  text-align: left;
-  cursor: pointer;
-}
-.intent:hover,
-.aside-post:hover {
-  background: var(--color-hover);
-}
-.intent__cmd {
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  white-space: nowrap;
-}
-.intent__runs {
-  color: var(--color-muted);
-}
-.intent__cmd code {
-  font: inherit;
-}
-.aside-post {
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.aside-post time {
-  color: var(--color-muted);
-  font-size: var(--step--1);
+.term-link:focus-visible,
+.term-cmd:focus-visible,
+.term-key:focus-visible,
+.term-candidate:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Bold prompt segments wait for the bold mono face (src/views/Home.astro). */
@@ -371,9 +400,10 @@ body:has(.term-mounted) {
   --term-boot-bold: 400;
 }
 
+/* Boot: the session appears line by line, like output arriving. */
 .term-anim {
-  animation: term-in 220ms steps(24, end) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
+  animation: term-in 200ms steps(20, end) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
 }
 /* Reveal like typed output; no opacity change, so colour contrast stays intact at every frame. */
 @keyframes term-in {
@@ -381,15 +411,23 @@ body:has(.term-mounted) {
   to { clip-path: inset(0 0 0 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .term-anim { animation: none; }
+  .term-anim,
+  .term-cursor {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .term-rprompt,
-  .term-prompt::after {
+  .term-prompt::after,
+  .term-seg-on,
+  .term-seg-time,
+  .term-rprompt .term-seg-frame {
     display: none;
   }
-  .term-seg-on {
-    display: none;
+  .term-prompt {
+    flex: 0 1 auto;
+  }
+  .term-rprompt {
+    margin-left: auto;
   }
 }

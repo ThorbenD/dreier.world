@@ -43,17 +43,8 @@ const strings = {
     themeLight: 'Light',
     themeDark: 'Dark',
     themeAuto: 'System',
-    intentsTitle: 'What brings you here?',
-    runs: 'runs',
-    intents: [
-      { label: "I'm hiring: show me the CV", cmd: 'cv' },
-      { label: 'What have you built?', cmd: 'projects' },
-      { label: 'Latest writing', cmd: 'blog' },
-      { label: 'How do I reach you?', cmd: 'contact' },
-    ],
     onThisPage: 'On this page',
     morePosts: 'More writing',
-    atAGlance: 'At a glance',
   },
   de: {
     readingMode: 'Lesemodus',
@@ -97,17 +88,8 @@ const strings = {
     themeLight: 'Hell',
     themeDark: 'Dunkel',
     themeAuto: 'System',
-    intentsTitle: 'Was führt dich her?',
-    runs: 'tippt',
-    intents: [
-      { label: 'Ich stelle ein: zeig mir den Lebenslauf', cmd: 'cv' },
-      { label: 'Was hast du gebaut?', cmd: 'projects' },
-      { label: 'Neueste Artikel', cmd: 'blog' },
-      { label: 'Wie erreiche ich dich?', cmd: 'contact' },
-    ],
     onThisPage: 'Auf dieser Seite',
     morePosts: 'Weitere Artikel',
-    atAGlance: 'Auf einen Blick',
   },
 } as const;
 

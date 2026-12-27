@@ -33,13 +33,6 @@ export function mountTerminal(doc: Document = document, extra: Partial<TerminalO
   applyTheme(readTheme());
   const term = createTerminal(root, { index, lang, ...extra });
   registerCoreCommands(term);
-  // Buttons outside the terminal (e.g. the home side panel) run commands too.
-  doc.addEventListener('click', (e) => {
-    const b = (e.target as Element | null)?.closest?.<HTMLElement>('[data-term-cmd]');
-    if (!b) return;
-    e.preventDefault();
-    void term.exec(b.dataset.termCmd!);
-  });
   doc.documentElement.classList.add('has-terminal');
   return term;
 }

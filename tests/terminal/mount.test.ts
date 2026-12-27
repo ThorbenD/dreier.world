@@ -16,8 +16,8 @@ describe('mount', () => {
     expect(term).not.toBeNull();
     const root = document.getElementById('terminal-root')!;
     expect(root.querySelector('input.term-input')).not.toBeNull();
-    expect(root.querySelector('a.term-readmode')?.textContent).toContain('Lesemodus');
-    expect(root.querySelector('.term-ssr')?.hasAttribute('hidden')).toBe(true);
+    expect(root.querySelector('.term-output')?.textContent).toContain('Tipp:');
+    expect(root.querySelector('h1')?.textContent).toBe('Thorben Dreier');
   });
 
   it('leaves the server-rendered page alone when the index is broken', () => {

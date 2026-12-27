@@ -38,7 +38,7 @@ describe('virtual file system commands', () => {
   it('ls entries are clickable and open the file', async () => {
     const t = setup('en');
     const els = await t.runEls('ls ~/projects');
-    const button = els.flatMap((e) => Array.from(e.querySelectorAll('button'))).find((b) => b.textContent?.includes('ledger-replay'));
+    const button = els.flatMap((e) => Array.from(e.querySelectorAll<HTMLElement>('[data-cmd]'))).find((b) => b.textContent?.includes('ledger-replay'));
     expect(button).toBeTruthy();
     button!.click();
     await new Promise((r) => setTimeout(r, 0));
@@ -54,10 +54,10 @@ describe('virtual file system commands', () => {
   it('cd changes directory and relative cat works', async () => {
     const t = setup('en');
     await t.run('cd blog');
-    expect(await t.run('pwd')).toContain('~/blog');
+    expect(await t.run('pwd')).toContain('/home/guest/blog');
     expect(await t.run('cat ai-that-cites-its-sources.md')).toContain('AI that cites its sources');
     await t.run('cd ..');
-    expect(await t.run('pwd')).toMatch(/~\s*$/);
+    expect(await t.run('pwd')).toMatch(/\/home\/guest$/);
   });
 
   it('reports missing files kindly', async () => {
@@ -88,10 +88,12 @@ describe('content commands', () => {
     expect(t.links(els)).toEqual(expect.arrayContaining(['mailto:hello@example.com', 'https://github.com/example']));
   });
 
-  it('read <slug> prints the post and a link to its page', async () => {
+  it('read <slug> pages the post and links its page', async () => {
     const t = setup('en');
-    const els = await t.runEls('read keys-policies-patience');
-    const text = els.map((e) => e.textContent).join('\n');
+    await t.run('read keys-policies-patience');
+    const text = t.pager()!.textContent ?? '';
+    t.key('q');
+    const els = Array.from(t.output().children);
     expect(text).toContain('Keys, policies and patience');
     expect(text).toContain('A private key is just a number.');
     expect(t.links(els)).toContain('/read/blog/keys-policies-patience/');

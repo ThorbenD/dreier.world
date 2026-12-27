@@ -3,6 +3,10 @@ import type { VirtualFS } from './vfs';
 
 export type { ContentIndex, Lang, VirtualFS };
 
+import type { Part } from './session';
+
+export type { Part };
+
 export interface TerminalContext {
   index: ContentIndex;
   lang: Lang;
@@ -10,7 +14,16 @@ export interface TerminalContext {
   printLink(label: string, href: string): void;
   /** Additive extension: a clickable output entry that runs `line` (file names, list items). */
   printCommand(label: string, line: string, opts?: { style?: string }): void;
+  /** Kept for the Phase 1 contract; the shell shows no suggestion chips any more (no-op). */
   printSuggestions(cmds: string[]): void;
+  /** A line made of text, links and command parts. */
+  printParts(parts: Part[], opts?: { style?: string }): void;
+  /** Names in columns (ls); one per line when the output goes into a pipe. */
+  printColumns(items: Part[]): void;
+  /** Opens the pager (less) on text or prepared lines; returns at once, onQuit runs after `q`. */
+  page(content: string | HTMLElement[], opts: { name: string; onQuit?: () => void }): void;
+  /** false while the output goes into a pipe (`cmd | grep x`). */
+  tty: boolean;
   clear(): void;
   navigate(href: string): void;
   fs: VirtualFS;
@@ -24,8 +37,13 @@ export interface Command {
   aliases?: string[];
   summary: Record<Lang, string>;
   hidden?: boolean;
+  /** Synopsis for man, e.g. `ls [-al] [path]`. */
+  usage?: string;
+  /** Longer description for man. */
+  man?: Record<Lang, string>;
   complete?(args: string[], ctx: TerminalContext): string[];
-  run(args: string[], ctx: TerminalContext): void | Promise<void>;
+  /** Returns the exit code (nothing = 0), shown in the prompt's status segment. */
+  run(args: string[], ctx: TerminalContext): void | number | Promise<void | number>;
 }
 
 export interface TerminalOptions {

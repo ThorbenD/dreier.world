@@ -22,3 +22,23 @@ export function tokenize(line: string): string[] {
   if (has || cur) out.push(cur);
   return out;
 }
+
+/** Splits a command line at unquoted `|` into pipe stages (trimmed, empty stages dropped). */
+export function splitPipes(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let quote: string | null = null;
+  for (const ch of line) {
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '|') {
+      out.push(cur.trim());
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}

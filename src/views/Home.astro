@@ -1,129 +1,73 @@
 ---
 /**
- * Server-rendered home page per language. Works without JavaScript; the
- * terminal (src/terminal/mount.ts, Task 2) mounts over #terminal-root and
- * reads the inline #content-index.
+ * Home page per language: one full-window terminal. The server renders a
+ * terminal session (MOTD, `whoami`, `ls`; src/terminal/session.ts) so
+ * crawlers and visitors without JavaScript see real content and links; the
+ * terminal (src/terminal/mount.ts) adopts that session and adds the prompt.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import type { Lang } from '../lib/content-index/types';
 import { contentIndex, siteFor } from '../lib/content';
-import { formatDate, t } from '../lib/i18n';
-import { homeUrl, otherLang, readUrl } from '../lib/urls';
-import '../styles/read.css';
+import { homeUrl, readUrl } from '../lib/urls';
+import { lineClass, sessionLines, type Part } from '../terminal/session';
+import { ICON } from '../terminal/prompt';
+import '../styles/terminal.css';
 
 const { lang } = Astro.props as { lang: Lang };
-const ui = t(lang);
-const other = otherLang(lang);
 const site = await siteFor(lang);
 const index = await contentIndex(lang);
 const json = JSON.stringify(index).replace(/</g, '\\u003c');
-const posts = index.posts.slice(0, 3);
-const projects = index.projects.slice(0, 3);
+const lines = sessionLines(index, lang, site.sampleNotice);
+const text = (p: Part) => (typeof p === 'string' ? p : p.text);
+const colWidth = (cols: Part[]) => `--col:${Math.max(...cols.map((c) => text(c).length)) + 2}ch`;
+const noJs = lang === 'de' ? 'JavaScript ist aus: Die Links oben funktionieren trotzdem, oder öffne den ' : 'JavaScript is off: the links above still work, or open the ';
+const readingMode = lang === 'de' ? 'Lesemodus' : 'reading mode';
 ---
 
 <BaseLayout lang={lang} title={`${site.name} · ${site.role}`} description={site.bio} alternates={{ en: homeUrl('en'), de: homeUrl('de') }} ogType="profile">
   {/* The terminal's first paint uses the regular mono weight only (bold follows, see below); fetch it with the CSS, not after the script mounts. */}
   <link slot="head" rel="preload" href="/fonts/atkynsonmono-nf-400.woff2" as="font" type="font/woff2" crossorigin />
-  <div class="home-shell">
-  <main id="terminal-root" class="home" data-lang={lang}>
-    <header class="home__intro">
-      <h1>{site.name}</h1>
-      <p class="home__role">{site.role}</p>
-      <p class="home__bio">{site.bio}</p>
-      {site.sampleNotice && <p class="sample-notice" role="note">{site.sampleNotice}</p>}
-      <p class="home__cta">
-        <a class="button" href={readUrl(lang)}>{ui.readingMode}</a>
-        <a href={homeUrl(other)} hreflang={other} lang={other}>{ui.otherLanguage}</a>
-      </p>
-    </header>
-    <nav class="home__nav" aria-label={ui.readingMode}>
-      <ul>
-        <li><a href={readUrl(lang, 'cv')}>{ui.cv}</a></li>
-        <li><a href={readUrl(lang, 'projects')}>{ui.projects}</a></li>
-        <li><a href={readUrl(lang, 'blog')}>{ui.blog}</a></li>
-        <li><a href={readUrl(lang, 'journey')}>{ui.journey}</a></li>
-        <li><a href={readUrl(lang, 'about')}>{ui.about}</a></li>
-        <li><a href={`${readUrl(lang, 'about')}#contact`}>{ui.contact}</a></li>
-      </ul>
-    </nav>
-    <section aria-labelledby="home-projects">
-      <h2 id="home-projects">{ui.featuredProjects}</h2>
-      <ul class="home__list">
-        {
-          projects.map((p) => (
-            <li>
-              <a href={p.url}>{p.title}</a> – {p.summary}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-    <section aria-labelledby="home-posts">
-      <h2 id="home-posts">{ui.latestPosts}</h2>
-      <ul class="home__list">
-        {
-          posts.map((p) => (
-            <li>
-              <a href={p.url} hreflang={p.lang}>{p.title}</a> <time datetime={p.date}>{formatDate(new Date(p.date), lang)}</time>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-    <section id="contact" aria-labelledby="home-contact">
-      <h2 id="home-contact">{ui.contact}</h2>
-      <ul class="home__list">
-        {
-          [...site.contact, ...site.social].map((c) => (
-            <li>
-              <a href={c.href}>{c.label}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+  <main id="terminal-root" data-lang={lang}>
+    <div class="term">
+      <div class="term-bar"><span class="term-title" aria-hidden="true">guest@dreier.world: ~ — zsh</span></div>
+      <div class="term-screen">
+        <div class="term-output" data-term-session role="log" aria-label={lang === 'de' ? 'Terminal-Ausgabe' : 'Terminal output'}>
+          {
+            lines.map((line, i) => {
+              const Tag = line.tag ?? 'div';
+              const parts = line.columns ?? line.parts;
+              return (
+                <Tag class={`${lineClass(line)} term-anim`} style={`--i:${i}${line.columns ? `;${colWidth(line.columns)}` : ''}`}>
+                  {parts.map((p) =>
+                    typeof p === 'string' ? (
+                      p
+                    ) : p.href ? (
+                      <a class={['term-link', p.cls].filter(Boolean).join(' ')} href={p.href} data-cmd={p.cmd} lang={p.lang} hreflang={p.lang}>
+                        {p.text}
+                      </a>
+                    ) : p.cmd ? (
+                      <button type="button" class={['term-cmd', p.cls].filter(Boolean).join(' ')} data-cmd={p.cmd}>
+                        {p.text}
+                      </button>
+                    ) : (
+                      <span class={p.cls}>{p.text}</span>
+                    ),
+                  )}
+                </Tag>
+              );
+            })
+          }
+        </div>
+        <div class="term-line term-static" aria-hidden="true">
+          <span class="term-prompt"><span class="term-seg term-seg-frame">╭─</span><span class="term-seg term-seg-dir">{`${ICON.home} ~`}</span><span class="term-seg term-seg-on">on</span><span class="term-seg term-seg-git">{`${ICON.branch} main`}</span></span>
+          <span class="term-field"><span class="term-view"><span class="term-cursor"> </span></span></span>
+        </div>
+        <noscript>
+          <p class="term-out term-dim">{noJs}<a class="term-link" href={readUrl(lang)}>{readingMode}</a>.</p>
+        </noscript>
+      </div>
+    </div>
   </main>
-  <aside class="term-aside" aria-label={ui.atAGlance}>
-    <section class="term-aside__block" aria-labelledby="aside-intents">
-      <h2 id="aside-intents">{ui.intentsTitle}</h2>
-      <ul class="intents">
-        {
-          ui.intents.map((i) => (
-            <li>
-              <button type="button" class="intent" data-term-cmd={i.cmd}>
-                <span class="intent__label">{i.label}</span>
-                <span class="intent__cmd">
-                  <span class="intent__runs">{ui.runs}</span> <code>{i.cmd}</code>
-                </span>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-    <section class="term-aside__block">
-      <ThemeSwitcher lang={lang} />
-    </section>
-    <section class="term-aside__block" aria-labelledby="aside-posts">
-      <h2 id="aside-posts">{ui.latestPosts}</h2>
-      <ul class="aside-posts">
-        {
-          posts.map((p) => (
-            <li>
-              <button type="button" class="aside-post" data-term-cmd={`read ${p.slug}`}>
-                <span class="aside-post__title" lang={p.lang !== lang ? p.lang : undefined}>{p.title}</span>
-                <time datetime={p.date}>{formatDate(new Date(p.date), lang)}</time>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </aside>
-  </div>
-  <SiteFooter lang={lang} />
   <script type="application/json" id="content-index" set:html={json} />
   <script>
     // Mounts the terminal over #terminal-root, reading the inline #content-index (plan, Task 2).
@@ -134,7 +78,7 @@ const projects = index.projects.slice(0, 3);
     // font file instead of two. Fetch it once the boot animation is done.
     const bold = () => void document.fonts.load('700 1em "Atkynson Mono NF"').finally(() => document.documentElement.classList.add('mono-bold'));
     const afterBoot = () => {
-      const boot = document.getElementById('terminal-root')?.getAnimations({ subtree: true }) ?? [];
+      const boot = (document.getElementById('terminal-root')?.getAnimations({ subtree: true }) ?? []).filter((a) => (a as CSSAnimation).animationName === 'term-in');
       void Promise.allSettled(boot.map((a) => a.finished)).then(() => ('requestIdleCallback' in window ? requestIdleCallback(bold, { timeout: 1000 }) : setTimeout(bold, 100)));
     };
     if (document.readyState === 'complete') afterBoot();

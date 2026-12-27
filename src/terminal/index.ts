@@ -6,6 +6,11 @@
  *   that runs `line` when activated (file names in `ls`, list items, help rows).
  * - TerminalContext.commands(): all registered commands (used by `help`).
  * - TerminalContext.history(): executed command lines (used by `history`).
+ * - TerminalContext.printParts / printColumns / page / tty (zsh rework,
+ *   spec addendum 2026-12-28): mixed text+link lines, ls columns, the less
+ *   pager, and whether output goes into a pipe. printSuggestions is a no-op.
+ * - Command.run may return an exit code (shown in the prompt's status
+ *   segment); Command.usage and Command.man feed `man <cmd>`.
  * - createTerminal options `navigate(href)` (default: location.assign) and
  *   `reducedMotion` (default: prefers-reduced-motion media query), mainly for tests.
  *

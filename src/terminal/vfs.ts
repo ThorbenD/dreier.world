@@ -8,6 +8,8 @@ export interface VNode {
   content?: string;
   /** Reading-mode page for this node. */
   url?: string;
+  /** ISO date (posts), shown by ls -l. */
+  date?: string;
 }
 
 export interface VirtualFS {
@@ -44,7 +46,7 @@ export function buildFS(index: ContentIndex): VirtualFS {
   const read = index.lang === 'de' ? '/de/read/' : '/read/';
   const blog = dir(
     'blog',
-    index.posts.map((p) => file(`${p.slug}.md`, `# ${p.title}\n${p.date} · ${p.tags.join(', ')}\n\n${p.body}`, p.url)),
+    index.posts.map((p) => ({ ...file(`${p.slug}.md`, `# ${p.title}\n${p.date} · ${p.tags.join(', ')}\n\n${p.body}`, p.url), date: p.date })),
     `${read}blog/`,
   );
   const projects = dir(
@@ -52,6 +54,7 @@ export function buildFS(index: ContentIndex): VirtualFS {
     index.projects.map((p) =>
       file(`${p.slug}.md`, `# ${p.title}\n${p.status} · ${p.stack.join(', ')}\n\n${p.summary}`, p.url),
     ),
+    `${read}projects/`,
   );
   const journey = dir(
     'journey',
@@ -73,6 +76,7 @@ export function buildFS(index: ContentIndex): VirtualFS {
   const contact = file(
     'contact',
     [...index.site.contact, ...index.site.social].map((c) => `${c.label}: ${c.href.replace(/^mailto:/, '')}`).join('\n'),
+    `${read}about/#contact`,
   );
   const root = dir('~', [
     blog,

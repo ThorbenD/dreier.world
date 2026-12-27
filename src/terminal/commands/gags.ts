@@ -1,6 +1,7 @@
 import type { Command, TerminalContext } from '../types';
 import { HINTS } from '../hints';
 import { readHome } from '../i18n';
+import { cat, cd, clear, help, ls, pwd } from './core';
 
 const L = (ctx: TerminalContext, en: string, de: string) => (ctx.lang === 'de' ? de : en);
 const isRmRfRoot = (args: string[]) => args.some((a) => /^-[a-z]*r[a-z]*f|^-[a-z]*f[a-z]*r/i.test(a)) && args.some((a) => a === '/' || a === '/*' || a === '~');
@@ -27,7 +28,6 @@ export const rm: Command = {
     if (isRmRfRoot(args)) {
       ctx.print(L(ctx, 'Deleting / … 3% … 41% … 99% …', 'Lösche / … 3 % … 41 % … 99 % …'), { style: 'dim' });
       ctx.print(L(ctx, 'Just kidding. Everything is still here. Try ls.', 'Nur Spaß. Alles noch da. Probier ls.'));
-      ctx.printSuggestions(['ls', 'help']);
       return;
     }
     ctx.print(L(ctx, 'rm: this file system is read-only. Your files are safe with me.', 'rm: dieses Dateisystem ist schreibgeschützt. Deine Dateien sind bei mir sicher.'));
@@ -66,6 +66,19 @@ export const echo: Command = {
   },
 };
 
+export const seq: Command = {
+  name: 'seq',
+  hidden: true,
+  usage: 'seq [first] last',
+  summary: { en: 'Print a sequence of numbers', de: 'Gibt eine Zahlenfolge aus' },
+  run(args, ctx) {
+    const nums = args.map(Number).filter((n) => Number.isFinite(n));
+    const [from, to] = nums.length > 1 ? nums : [1, nums[0] ?? 10];
+    if (to - from > 10_000) return 1;
+    for (let i = from; i <= to; i++) ctx.print(String(i));
+  },
+};
+
 let hintIndex = 0;
 export const hint: Command = {
   name: 'hint',
@@ -76,3 +89,53 @@ export const hint: Command = {
     ctx.print(list[hintIndex++ % list.length], { style: 'hint' });
   },
 };
+
+/* PowerShell and cmd habits: a wink, then the zsh equivalent runs. */
+const ps = (name: string, aliases: string[], target: Command, zsh: string, opts: { after?: boolean } = {}): Command => ({
+  name,
+  aliases,
+  hidden: true,
+  summary: { en: `PowerShell/cmd habit, runs ${zsh}`, de: `PowerShell-/cmd-Gewohnheit, startet ${zsh}` },
+  async run(args, ctx) {
+    const joke = L(ctx, `PowerShell detected. Cute. This is zsh, so I ran: ${zsh}`, `PowerShell erkannt. Süß. Das hier ist zsh, also lief: ${zsh}`);
+    if (!opts.after) ctx.print(joke, { style: 'dim' });
+    const code = await target.run(args, ctx);
+    if (opts.after) ctx.print(L(ctx, `cls? Old habits. This is zsh: clear or Ctrl+L.`, `cls? Alte Gewohnheit. Das hier ist zsh: clear oder Strg+L.`), { style: 'dim' });
+    return code;
+  },
+});
+
+export const powershell: Command[] = [
+  ps('get-childitem', ['gci', 'dir'], ls, 'ls'),
+  ps('get-content', ['gc'], cat, 'cat'),
+  ps('set-location', ['sl'], cd, 'cd'),
+  ps('get-location', ['gl'], pwd, 'pwd'),
+  ps('get-help', [], help, 'help'),
+  ps('cls', ['clear-host'], clear, 'clear', { after: true }),
+  {
+    name: 'cd..',
+    hidden: true,
+    summary: { en: 'cmd habit, runs cd ..', de: 'cmd-Gewohnheit, startet cd ..' },
+    run(_args, ctx) {
+      ctx.print(L(ctx, 'cd.. works in cmd. Here it is cd .. (with a space), but I know what you meant.', 'cd.. geht in cmd. Hier heißt es cd .. (mit Leerzeichen), aber ich weiß, was du meinst.'), { style: 'dim' });
+      return cd.run(['..'], ctx);
+    },
+  },
+  {
+    name: 'ipconfig',
+    hidden: true,
+    summary: { en: 'Network settings (Windows habit)', de: 'Netzwerkeinstellungen (Windows-Gewohnheit)' },
+    run(_args, ctx) {
+      ctx.print(L(ctx, 'zsh would say ifconfig. Either way: 127.0.0.1, there is no place like home.', 'zsh würde ifconfig sagen. So oder so: 127.0.0.1, there is no place like home.'));
+    },
+  },
+  {
+    name: 'powershell',
+    aliases: ['pwsh', 'cmd', 'cmd.exe'],
+    hidden: true,
+    summary: { en: 'Switch shells (not really)', de: 'Shell wechseln (nicht wirklich)' },
+    run(_args, ctx) {
+      ctx.print(L(ctx, 'Nice try. This terminal speaks zsh. Get-ChildItem and cls still work, out of kindness.', 'Netter Versuch. Dieses Terminal spricht zsh. Get-ChildItem und cls gehen trotzdem, aus Freundlichkeit.'));
+    },
+  },
+];

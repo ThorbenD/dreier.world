@@ -37,9 +37,7 @@ describe('tab completion', () => {
     const t = setup('en');
     t.type('c');
     t.key('Tab');
-    const text = t.output().textContent ?? '';
-    expect(text).toContain('cat');
-    expect(text).toContain('cv');
+    expect(t.completions()).toEqual(expect.arrayContaining(['cat', 'cv']));
     expect(t.input().value).toBe('c');
   });
 
@@ -98,7 +96,7 @@ describe('autosuggestions', () => {
   });
 });
 
-describe('keys and suggestion chips', () => {
+describe('keys and greeting', () => {
   it('Enter runs the typed command and echoes it', async () => {
     const t = setup('en');
     t.type('whoami');
@@ -122,23 +120,6 @@ describe('keys and suggestion chips', () => {
     t.key('c', { ctrlKey: true });
     expect(t.input().value).toBe('');
     expect(t.output().textContent).toContain('^C');
-  });
-
-  it('shows start suggestions and runs a chip on click', async () => {
-    const t = setup('en');
-    expect(t.chips().length).toBeGreaterThanOrEqual(3);
-    expect(t.chips().length).toBeLessThanOrEqual(4);
-    const cv = Array.from(t.root.querySelectorAll<HTMLButtonElement>('.term-chips button')).find((b) => b.dataset.cmd === 'cv');
-    cv!.click();
-    await tick();
-    expect(t.output().textContent).toContain('Software engineer (placeholder)');
-  });
-
-  it('shows a visible reading-mode link in the active language', () => {
-    expect(setup('en').root.querySelector('a.term-readmode')?.getAttribute('href')).toBe('/read/');
-    const de = setup('de').root.querySelector('a.term-readmode');
-    expect(de?.getAttribute('href')).toBe('/de/read/');
-    expect(de?.textContent).toContain('Lesemodus');
   });
 
   it('greets with name, role and bio on load', () => {

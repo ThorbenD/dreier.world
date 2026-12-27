@@ -1,5 +1,6 @@
 import type { Command, TerminalContext } from '../types';
 import { readHome } from '../i18n';
+import { whoamiLines } from '../session';
 
 const L = (ctx: TerminalContext, en: string, de: string) => (ctx.lang === 'de' ? de : en);
 const more = (ctx: TerminalContext) => L(ctx, '→ open in reading mode', '→ im Lesemodus öffnen');
@@ -8,11 +9,7 @@ export const whoami: Command = {
   name: 'whoami',
   summary: { en: 'Who is this?', de: 'Wer ist das?' },
   run(_args, ctx) {
-    const s = ctx.index.site;
-    ctx.print(s.name, { style: 'heading' });
-    ctx.print(s.role, { style: 'accent' });
-    ctx.print(s.bio);
-    ctx.printSuggestions(['about', 'cv', 'projects', 'contact']);
+    for (const l of whoamiLines(ctx.index)) ctx.printParts(l.parts, { style: l.style === 'name' ? 'heading' : l.style });
   },
 };
 
@@ -23,7 +20,6 @@ export const about: Command = {
   run(_args, ctx) {
     ctx.print(ctx.index.pages.about.body, { style: 'file' });
     ctx.printLink(more(ctx), ctx.index.pages.about.url);
-    ctx.printSuggestions(['cv', 'projects', 'now', 'contact']);
   },
 };
 
@@ -48,7 +44,6 @@ export const projects: Command = {
       for (const l of p.links) ctx.printLink(l.label, l.href);
       ctx.printLink(more(ctx), p.url);
     }
-    ctx.printSuggestions(['cv', 'blog', 'contact', 'journey']);
   },
 };
 
@@ -66,18 +61,18 @@ export const blog: Command = {
       ctx.print(p.description, { style: 'dim' });
     }
     const first = ctx.index.posts[0];
-    ctx.printSuggestions([...(first ? [`read ${first.slug}`] : []), 'projects', 'cv', 'contact']);
   },
 };
 
 export const read: Command = {
   name: 'read',
   aliases: ['lesen'],
-  summary: { en: 'read <article> shows an article; read alone opens the reading mode', de: 'read <artikel> zeigt einen Artikel; read allein öffnet den Lesemodus' },
+  usage: 'read [article]',
+  summary: { en: 'read <article> opens an article in less; read alone opens the reading mode', de: 'read <artikel> öffnet einen Artikel in less; read allein öffnet den Lesemodus' },
   complete: (_args, ctx) => ctx.index.posts.map((p) => p.slug),
   run(args, ctx) {
     if (!args.length) {
-      ctx.print(L(ctx, 'Opening the reading mode…', 'Öffne den Lesemodus …'), { style: 'dim' });
+      ctx.printParts([L(ctx, 'Opening the reading mode: ', 'Öffne den Lesemodus: '), { text: readHome(ctx.lang), href: readHome(ctx.lang) }], { style: 'dim' });
       ctx.navigate(readHome(ctx.lang));
       return;
     }
@@ -86,8 +81,8 @@ export const read: Command = {
     if (!post) {
       ctx.print(`read: ${L(ctx, 'article not found', 'Artikel nicht gefunden')}: ${slug.slice(0, 80)}`, { style: 'error' });
       ctx.print(L(ctx, 'Available articles:', 'Verfügbare Artikel:'), { style: 'dim' });
-      for (const p of ctx.index.posts) ctx.printCommand(p.slug, `read ${p.slug}`);
-      return;
+      ctx.printColumns(ctx.index.posts.map((p) => ({ text: p.slug, cmd: `read ${p.slug}` })));
+      return 1;
     }
     if (post.lang && post.lang !== ctx.lang) {
       ctx.print(
@@ -97,11 +92,12 @@ export const read: Command = {
       ctx.printLink(post.title, post.url);
       return;
     }
-    ctx.print(post.title, { style: 'heading' });
-    ctx.print(`${post.date} · ${post.tags.join(', ')}`, { style: 'dim' });
-    ctx.print(post.body, { style: 'file' });
-    ctx.printLink(more(ctx), post.url);
-    ctx.printSuggestions(['blog', 'projects', 'cv', 'contact']);
+    const link = () => ctx.printLink(`${more(ctx)}: ${post.title}`, post.url);
+    ctx.page(`# ${post.title}\n${post.date} · ${post.tags.join(', ')}\n\n${post.body}\n\n${more(ctx)}: ${post.url}`, {
+      name: `${post.slug}.md`,
+      onQuit: link,
+    });
+    if (!ctx.tty) link();
   },
 };
 
@@ -121,7 +117,6 @@ export const cv: Command = {
     }
     ctx.printLink(L(ctx, '→ full CV in reading mode', '→ ganzer Lebenslauf im Lesemodus'), ctx.index.cv.url);
     if (ctx.index.cv.pdf) ctx.printLink(L(ctx, '↓ download PDF', '↓ PDF herunterladen'), ctx.index.cv.pdf);
-    ctx.printSuggestions(['projects', 'contact', 'journey', 'blog']);
   },
 };
 
@@ -136,7 +131,6 @@ export const journey: Command = {
       if (j.url) ctx.printLink(more(ctx), j.url);
     }
     ctx.printLink(L(ctx, '→ timeline in reading mode', '→ Zeitleiste im Lesemodus'), `${readHome(ctx.lang)}journey/`);
-    ctx.printSuggestions(['cv', 'projects', 'contact']);
   },
 };
 
@@ -147,7 +141,6 @@ export const contact: Command = {
   run(_args, ctx) {
     const s = ctx.index.site;
     for (const c of [...s.contact, ...s.social]) ctx.printLink(`${c.label}: ${c.href.replace(/^mailto:/, '')}`, c.href);
-    ctx.printSuggestions(['cv', 'projects', 'blog']);
   },
 };
 
