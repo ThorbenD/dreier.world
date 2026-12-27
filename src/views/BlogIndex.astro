@@ -1,0 +1,18 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import PostList from '../components/PostList.astro';
+import type { Lang } from '../lib/content-index/types';
+import { postsFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const posts = await postsFor(lang);
+---
+
+<ReadLayout lang={lang} title={`${ui.blog} · ${site.name}`} description={`${ui.blog}: ${site.role}`} alternates={{ en: readUrl('en', 'blog'), de: readUrl('de', 'blog') }} switchHref={readUrl(lang === 'en' ? 'de' : 'en', 'blog')}>
+  <h1>{ui.blog}</h1>
+  <PostList lang={lang} posts={posts} />
+</ReadLayout>

@@ -1,0 +1,46 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import PostList from '../components/PostList.astro';
+import type { Lang } from '../lib/content-index/types';
+import { postsFor, projectsFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const posts = (await postsFor(lang)).slice(0, 3);
+const projects = (await projectsFor(lang)).filter((p) => p.entry.data.featured);
+---
+
+<ReadLayout lang={lang} title={`${ui.readingMode} · ${site.name}`} description={site.bio} alternates={{ en: readUrl('en'), de: readUrl('de') }}>
+  <section class="read-hero">
+    <h1>{site.name}</h1>
+    <p class="read-hero__role">{site.role}</p>
+    <p>{site.bio}</p>
+    <ul class="read-hero__links">
+      <li><a href={readUrl(lang, 'cv')}>{ui.cv}</a></li>
+      <li><a href={readUrl(lang, 'projects')}>{ui.projects}</a></li>
+      <li><a href={`${readUrl(lang, 'about')}#contact`}>{ui.contact}</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="latest">
+    <h2 id="latest">{ui.latestPosts}</h2>
+    <PostList lang={lang} posts={posts} />
+    <p><a href={readUrl(lang, 'blog')}>{ui.allPosts}</a></p>
+  </section>
+  <section aria-labelledby="featured">
+    <h2 id="featured">{ui.featuredProjects}</h2>
+    <ul class="card-list">
+      {
+        projects.map((p) => (
+          <li class="card">
+            <h3><a href={readUrl(lang, `projects/${p.slug}`)}>{p.entry.data.title}</a></h3>
+            <p>{p.entry.data.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a href={readUrl(lang, 'projects')}>{ui.allProjects}</a></p>
+  </section>
+</ReadLayout>

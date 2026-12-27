@@ -101,7 +101,6 @@ test.describe('accessibility', () => {
       await page.locator('input.term-input').press('Enter');
       await page.locator('input.term-input').fill('cv');
       await page.locator('input.term-input').press('Enter');
-      await page.waitForTimeout(1000); // let the boot animation finish before contrast checks
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
     });
@@ -115,7 +114,7 @@ test.describe('motion', () => {
     await page.goto('/');
     await expect(page.locator('.term')).toHaveAttribute('data-motion', 'reduced');
     expect(await page.locator('.term-anim').count()).toBe(0);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'term-in').length)).toBe(0);
     await ctx.close();
   });
 

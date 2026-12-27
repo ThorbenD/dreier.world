@@ -1,0 +1,59 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import { siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang, project } = Astro.props as { lang: Lang; project: { entry: CollectionEntry<'projects'>; slug: string } };
+const ui = t(lang);
+const site = await siteFor(lang);
+const other = otherLang(lang);
+const path = `projects/${project.slug}`;
+const translated = (await getCollection('projects')).some((e) => e.id === `${other}/${project.slug}`);
+const alternates = translated ? { en: readUrl('en', path), de: readUrl('de', path) } : { [lang]: readUrl(lang, path) };
+const data = project.entry.data;
+const { Content } = await render(project.entry);
+---
+
+<ReadLayout lang={lang} title={`${data.title} · ${site.name}`} description={data.summary} alternates={alternates} switchHref={translated ? readUrl(other, path) : undefined}>
+  <article class="prose" data-pagefind-body>
+    <h1>{data.title}</h1>
+    <dl class="facts">
+      <dt>{ui.status}</dt>
+      <dd>{data.status}</dd>
+      {
+        data.period && (
+          <>
+            <dt>{ui.period}</dt>
+            <dd>{data.period}</dd>
+          </>
+        )
+      }
+      {
+        data.stack.length > 0 && (
+          <>
+            <dt>{ui.stack}</dt>
+            <dd>{data.stack.join(', ')}</dd>
+          </>
+        )
+      }
+    </dl>
+    <Content />
+    {
+      data.links.length > 0 && (
+        <>
+          <h2>{ui.links}</h2>
+          <ul>
+            {data.links.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </article>
+</ReadLayout>
