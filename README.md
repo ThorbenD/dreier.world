@@ -36,5 +36,5 @@ CI runs on every branch push and pull request. A push to `main` builds, tests an
 
 ## Credits
 
-- Fonts: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Braille Institute of America, OFL 1.1), icon glyphs from Nerd Fonts and GitHub Octicons (MIT). Details in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
+- Fonts: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Braille Institute of America, OFL 1.1), icon glyphs from Nerd Fonts, Powerline and GitHub Octicons (MIT: [`MIT-nerd-fonts.txt`](public/fonts/MIT-nerd-fonts.txt), [`MIT-powerline.txt`](public/fonts/MIT-powerline.txt), [`MIT-octicons.txt`](public/fonts/MIT-octicons.txt)). Details in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
 - The structure and feature set were inspired by [steipete.me](https://steipete.me); no code or content was copied from it.

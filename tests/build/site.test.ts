@@ -230,3 +230,18 @@ describe('share images and icons', () => {
     expect(pngSize('apple-touch-icon.png')).toEqual([180, 180]);
   });
 });
+
+describe('font licences', () => {
+  it.each([
+    ['MIT-nerd-fonts.txt', 'Ryan L McIntyre'],
+    ['MIT-octicons.txt', 'GitHub Inc.'],
+    ['MIT-powerline.txt', 'Kim Silkebækken'],
+  ])('ships %s with its copyright line next to the fonts', (file, holder) => {
+    const text = read(`fonts/${file}`);
+    expect(text).toContain('Permission is hereby granted, free of charge');
+    expect(text).toContain(`Copyright (c)`);
+    expect(text).toContain(holder);
+    expect(read('fonts/LICENSES.md')).toContain(file);
+    expect(fs.readFileSync('README.md', 'utf8')).toContain(file);
+  });
+});
