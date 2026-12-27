@@ -4,26 +4,72 @@ import AxeBuilder from '@axe-core/playwright';
 const out = (page: Page) => page.locator('.term-output');
 const input = (page: Page) => page.locator('input.term-input');
 const key = (page: Page, k: string) => page.locator(`.term-keys button[data-key="${k}"]`);
+const chip = (page: Page, cmd: string) => page.locator(`.term .term-suggest [data-cmd="${cmd}"]`);
+const chips = (page: Page) => page.locator('.term .term-suggest [data-cmd]').evaluateAll((els) => els.map((e) => e.getAttribute('data-cmd')));
 const axe = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
 
 test.describe('one terminal window', () => {
-  test('nothing on / lives outside the terminal window', async ({ page }) => {
+  test('only the window and its cheat sheet are on /, nothing else (no header, cards or chips outside)', async ({ page, isMobile }) => {
     await page.goto('/');
     await expect(page.locator('.term-prompt')).toBeVisible();
-    for (const sel of ['aside', '.term-aside', '.term-chips', '.intent', '.card', '.term-readmode', 'footer', 'header']) {
+    for (const sel of ['.term-aside', '.term-chips', '.card', '.term-readmode', 'footer', 'header', '.desk-bar']) {
       await expect(page.locator(sel), sel).toHaveCount(0);
     }
     const outside = await page.evaluate(() => {
-      const term = document.querySelector('.term')!;
+      const keep = [document.querySelector('.term')!, document.querySelector('.cheat')!];
       return Array.from(document.body.querySelectorAll('*'))
-        .filter((e) => !term.contains(e) && !e.contains(term) && e.getClientRects().length > 0)
+        .filter((e) => !keep.some((k) => k.contains(e) || e.contains(k)) && e.getClientRects().length > 0)
         .map((e) => e.tagName.toLowerCase());
     });
     expect(outside).toEqual([]);
-    const box = (await page.locator('.term').boundingBox())!;
-    const vp = page.viewportSize()!;
-    expect(box.width).toBe(vp.width);
-    expect(Math.round(box.height)).toBe(vp.height);
+    await expect(page.locator('.cheat')).toBeVisible({ visible: !isMobile });
+  });
+
+  for (const [w, h] of [[1920, 1080], [2560, 1440]]) {
+    test(`at ${w} px the window is bounded and the composition centred`, async ({ browser, isMobile }) => {
+      test.skip(!!isMobile, 'desktop project only');
+      const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      const term = (await page.locator('.term').boundingBox())!;
+      const cheat = (await page.locator('.cheat').boundingBox())!;
+      expect(term.width).toBeLessThanOrEqual(1200);
+      expect(term.height).toBeLessThanOrEqual(860);
+      expect(cheat.x).toBeGreaterThan(term.x + term.width);
+      const left = term.x;
+      const right = w - (cheat.x + cheat.width);
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(4);
+      const top = term.y;
+      expect(Math.abs(top - (h - term.y - term.height))).toBeLessThanOrEqual(4);
+      await ctx.close();
+    });
+  }
+
+  test('command buttons inside the window type and run their command; contextual ones follow cv', async ({ page }) => {
+    await page.goto('/');
+    await expect(chip(page, 'help')).toBeVisible();
+    await chip(page, 'help').click();
+    await expect(out(page).locator('.term-echo').last()).toContainText('help');
+    await expect(out(page)).toContainText('dreier.world zsh, version 5.9');
+    await input(page).fill('cv');
+    await input(page).press('Enter');
+    await expect.poll(() => chips(page)).toEqual(['projects', 'contact', 'web']);
+  });
+
+  test('the cheat sheet runs its commands in the terminal and changes settings', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'the cheat sheet is for large screens');
+    await page.goto('/');
+    await page.locator('.cheat [data-cmd="projects"]').click();
+    await expect(out(page).locator('.term-echo').last()).toContainText('projects');
+    const before = (await page.locator('.term').boundingBox())!.width;
+    await page.locator('.cheat [data-cmd="config font-size -1"]').click();
+    await expect(out(page)).toContainText('font-size 15');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('style', /--term-size: 15px/);
+    await input(page).fill('config font-size 12');
+    await input(page).press('Enter');
+    await expect(out(page)).toContainText('font-size 12');
+    expect((await page.locator('.term').boundingBox())!.width).toBeLessThanOrEqual(before);
   });
 
   test('MOTD names help, cv and web; German home too', async ({ page }) => {
@@ -44,6 +90,8 @@ test.describe('one terminal window', () => {
     for (const href of ['/read/cv/', '/read/projects/', '/read/blog/', '/read/', '/read/imprint/', '/read/privacy/']) {
       await expect(page.locator(`.term-output a[href="${href}"]`).first(), href).toBeVisible();
     }
+    // The intent rows (phones) or the cheat sheet (large screens) link into the reading mode.
+    await expect(page.locator('.term-output a.term-intent[href="/read/cv/"]:visible, .cheat a[href="/read/cv/"]:visible').first()).toBeVisible();
     await expect(page.locator('.term-output a[href^="mailto:"]').first()).toBeVisible();
     await expect(page.locator('.term-static')).toBeVisible();
     await ctx.close();
@@ -60,22 +108,21 @@ test.describe('one terminal window', () => {
 test.describe('touch only, 375 px', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone project only');
 
-  test('a recruiter reaches CV, projects, contact and the reading mode with the extra keys', async ({ page }) => {
+  test('a recruiter reaches CV, projects, contact and the reading mode by tapping only', async ({ page }) => {
     await page.goto('/');
     await expect(input(page)).not.toBeFocused();
-    await expect(key(page, 'cv')).toBeVisible();
+    await expect(page.locator('.cheat')).toBeHidden();
+    await expect(page.locator('.term-keys [data-key]')).toHaveCount(3);
 
-    await key(page, 'cv').tap();
+    await out(page).locator('.term-intent[data-cmd="cv"]').tap();
     await expect(out(page).locator('a[href="/read/cv/"]').last()).toBeVisible();
 
-    await key(page, 'ls').tap();
-    await out(page).locator('.term-ls').last().locator('[data-cmd="ls ~/projects"]').tap();
-    await out(page).locator('.term-ls').last().locator('[data-cmd="cat ~/projects/custody-policy-engine.md"]').tap();
-    await expect(out(page).locator('a[href="/read/projects/custody-policy-engine/"]').last()).toBeVisible();
+    await chip(page, 'projects').tap();
+    await expect(out(page).locator('[data-cmd^="cat ~/projects/"]').first()).toBeVisible();
 
-    await key(page, 'ls').tap();
-    await out(page).locator('.term-ls').last().locator('[data-cmd="cat ~/contact"]').tap();
-    await expect(out(page)).toContainText('hello@example.com');
+    await chip(page, 'contact').tap();
+    await expect(out(page).locator('.term-echo').last()).toContainText('contact');
+    await expect(out(page).locator('.term-block').last()).toContainText('hello@example.com');
 
     // Typing works too: tap into the terminal, type cv.
     await page.locator('.term-line').tap();
@@ -87,7 +134,7 @@ test.describe('touch only, 375 px', () => {
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
 
-    await key(page, 'web').tap();
+    await chip(page, 'web').tap();
     await expect(page).toHaveURL(/\/read\/$/);
   });
 
@@ -103,7 +150,7 @@ test.describe('touch only, 375 px', () => {
     await expect(pager).not.toHaveAttribute('data-top', top!);
     await key(page, 'q').tap();
     await expect(pager).toBeHidden();
-    await expect(key(page, 'cv')).toBeVisible();
+    await expect(key(page, 'tab')).toBeVisible();
   });
 });
 
@@ -123,7 +170,8 @@ test.describe('keyboard only, desktop', () => {
 
     await page.keyboard.type('c');
     await page.keyboard.press('Tab');
-    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(5);
+    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(6);
+    await expect(page.locator('.term-completions')).toContainText('-- My CV');
     await page.keyboard.press('Control+u');
 
     await page.keyboard.type('cat missing');
@@ -150,6 +198,13 @@ test.describe('keyboard only, desktop', () => {
     await expect(page.locator('.term-pager')).toBeHidden();
     await expect(input(page)).toBeFocused();
     await expect(out(page).locator('a[href="/read/blog/keys-policies-patience/"]').last()).toBeVisible();
+
+    await page.keyboard.type('foo');
+    await expect(page.locator('.term-view .term-hl-bad')).toHaveText('foo');
+    await page.keyboard.press('Control+u');
+    await page.keyboard.type('ll');
+    await page.keyboard.press('Enter');
+    await expect(out(page).locator('.term-block').last()).toContainText('total');
 
     await page.keyboard.type('ls | grep pro');
     await page.keyboard.press('Enter');
@@ -213,6 +268,24 @@ test.describe('motion', () => {
     await expect(page.locator('.term')).toHaveAttribute('data-motion', 'reduced');
     expect(await page.locator('.term-anim').count()).toBe(0);
     expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'term-in').length)).toBe(0);
+    // Output appears at once, without streaming.
+    await page.locator('input.term-input').fill('cv');
+    await page.locator('input.term-input').press('Enter');
+    expect(await page.locator('.term-stream-wait').count()).toBe(0);
+    await expect(out(page)).toContainText('full CV in reading mode');
+    await ctx.close();
+  });
+
+  test('full motion streams long output, and a key shows it all', async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.locator('input.term-input').fill('cv');
+    await page.locator('input.term-input').press('Enter');
+    await expect(out(page)).toHaveAttribute('aria-busy', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(out(page)).toHaveAttribute('aria-busy', 'false');
+    await expect(out(page)).toContainText('full CV in reading mode');
     await ctx.close();
   });
 

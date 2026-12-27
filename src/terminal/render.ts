@@ -53,6 +53,16 @@ export function renderLine(line: Line): HTMLElement {
     const width = Math.max(1, ...line.columns.map((c) => (typeof c === 'string' ? c : c.text).length)) + 2;
     d.style.setProperty('--col', `${width}ch`);
     for (const c of line.columns) d.append(renderPart(c));
+  } else if (line.intents) {
+    for (const i of line.intents) {
+      const a = el('a', 'term-intent');
+      a.href = i.href;
+      a.dataset.cmd = i.cmd;
+      const cmd = el('span', 'term-intent-cmd');
+      cmd.append(el('span', 'term-intent-runs', i.runs), ` ${i.cmd}`);
+      a.append(el('span', 'term-intent-label', i.label), cmd);
+      d.append(a);
+    }
   } else for (const p of line.parts) d.append(renderPart(p));
   return d;
 }

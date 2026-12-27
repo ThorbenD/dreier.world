@@ -357,26 +357,21 @@ describe('clickable links', () => {
   });
 });
 
-describe('extra keys row', () => {
-  it('has Tab, arrows, Esc, Ctrl and the common commands', () => {
+describe('extra keys row (slim: Esc, Tab, ↑; commands live in the buttons)', () => {
+  it('has Esc, Tab and ↑ only', () => {
     const t = setup('en');
     const keys = Array.from(t.root.querySelectorAll('.term-keys button')).map((b) => b.textContent?.trim());
-    expect(keys).toEqual(expect.arrayContaining(['Esc', 'Tab', 'Ctrl', '↑', '↓', 'help', 'cv', 'ls', 'web']));
+    expect(keys).toEqual(['Esc', 'Tab', '↑']);
   });
 
-  it('the cv key runs cv', async () => {
+  it('Tab completes and ↑ recalls the previous command', async () => {
     const t = setup('en');
-    t.root.querySelector<HTMLButtonElement>('.term-keys button[data-key="cv"]')!.click();
-    await tick();
-    expect(t.output().textContent).toContain('Software engineer (placeholder)');
-  });
-
-  it('Ctrl then c on the soft keyboard acts as Ctrl+C', () => {
-    const t = setup('en');
-    t.type('abc');
-    t.root.querySelector<HTMLButtonElement>('.term-keys button[data-key="ctrl"]')!.click();
-    t.type('abcc');
-    expect(t.input().value).toBe('');
-    expect(t.output().textContent).toContain('abc^C');
+    t.type('hel');
+    t.root.querySelector<HTMLButtonElement>('.term-keys button[data-key="tab"]')!.click();
+    expect(t.input().value).toBe('help ');
+    t.type('');
+    await t.run('cv');
+    t.root.querySelector<HTMLButtonElement>('.term-keys button[data-key="up"]')!.click();
+    expect(t.input().value).toBe('cv');
   });
 });

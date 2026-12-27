@@ -8,23 +8,20 @@ import { HintSystem } from './hints';
 import { sessionLines, type Part } from './session';
 import { appendLinkified, el, escapeRe, highlight, renderLine, renderPart, wrap } from './render';
 import { Pager } from './pager';
+import { DEFAULT_SUGGESTIONS, followUps } from './suggest';
+import { ALIASES } from './aliases';
+import { nudgeFont, readSettings } from './settings';
 
 const MAX_LINES_PER_EXEC = 20;
 const MAX_ECHO = 300;
-/** Kept for compatibility; the shell no longer shows suggestion chips. */
+/** Kept for compatibility; the command buttons come from suggest.ts. */
 export const DEFAULT_CHIPS: string[] = [];
 
 /** Termux-style extra keys for touch screens. */
 const KEYS: { key: string; label: string; aria?: Record<'en' | 'de', string> }[] = [
   { key: 'esc', label: 'Esc', aria: { en: 'Escape', de: 'Escape' } },
   { key: 'tab', label: 'Tab', aria: { en: 'Tab: complete', de: 'Tab: vervollständigen' } },
-  { key: 'ctrl', label: 'Ctrl', aria: { en: 'Control', de: 'Steuerung' } },
   { key: 'up', label: '↑', aria: { en: 'Previous command', de: 'Vorheriger Befehl' } },
-  { key: 'down', label: '↓', aria: { en: 'Next command', de: 'Nächster Befehl' } },
-  { key: 'help', label: 'help' },
-  { key: 'cv', label: 'cv' },
-  { key: 'ls', label: 'ls' },
-  { key: 'web', label: 'web' },
 ];
 const PAGER_KEYS: { key: string; label: string; aria: Record<'en' | 'de', string> }[] = [
   { key: 'q', label: 'q', aria: { en: 'Quit pager', de: 'Pager beenden' } },
@@ -52,6 +49,8 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   const reduced =
     opts.reducedMotion ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const navigate = opts.navigate ?? ((href: string) => location.assign(href));
+  // Output streams in like an AI coding CLI; off with reduced motion or ?stream=0.
+  const streamOn = !reduced && (opts.stream ?? !(typeof location !== 'undefined' && /[?&]stream=0\b/.test(location.search)));
 
   // ---- window: adopt the server-rendered session, or build it ------------
 
@@ -128,13 +127,18 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     },
   });
 
+  // Command buttons under the prompt: the next useful steps, as in concept B.
+  const suggest = el('div', 'term-suggest');
+  suggest.setAttribute('role', 'group');
+  suggest.setAttribute('aria-label', t.suggestLabel);
+
   const keys = el('div', 'term-keys');
   keys.setAttribute('role', 'toolbar');
   keys.setAttribute('aria-label', t.keysLabel);
 
-  screen.append(form, completions);
+  screen.append(form, completions, suggest);
   term.append(pager.el, keys);
-  created.push(form, completions, pager.el, keys);
+  created.push(form, completions, suggest, pager.el, keys);
   root.classList.add('term-mounted');
 
   const commands: Command[] = [];
@@ -144,6 +148,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   let status = 0;
   let current: HTMLElement = output;
   let tty = true;
+  let last: { name: string; args: string[] } | null = null;
   const hints = new HintSystem(lang);
   const fs = buildFS(index);
 
@@ -239,10 +244,14 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   }
 
   /** Runs one command; output goes to `current`. Returns its exit code. */
-  async function runCommand(words: string[]): Promise<number> {
+  async function runCommand(input: string[]): Promise<number> {
+    const alias = ALIASES[input[0] ?? ''];
+    const words = alias ? [...tokenize(alias), ...input.slice(1)] : input;
     const [name = '', ...args] = words;
     let cmd = find(name);
     if (!cmd && name.startsWith('/')) cmd = find(name.slice(1));
+    // auto_cd: a directory typed as a command changes into it.
+    if (!cmd && !args.length && fs.resolve(name)?.type === 'dir' && find('cd')) return runCommand(['cd', name]);
     if (!cmd) {
       ctx.print(t.notFound(clip(name, 60)), { style: 'error' });
       const near = nearest(name.toLowerCase(), commands.filter((c) => !c.hidden).flatMap((c) => [c.name, ...(c.aliases ?? [])]));
@@ -252,6 +261,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       } else ctx.printParts([t.tryHelp[0], { text: 'help', cmd: 'help' }, t.tryHelp[1]], { style: 'dim' });
       return 127;
     }
+    if (tty) last = { name: cmd.name, args };
     try {
       const code = await cmd.run(args, ctx);
       return typeof code === 'number' ? code : 0;
@@ -309,19 +319,20 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     return hit === undefined ? null : hit + restOf;
   }
 
-  async function runOne(raw: string) {
+  async function runOne(raw: string): Promise<HTMLElement | null> {
     echo(raw);
     let trimmed = raw.trim();
-    if (!trimmed) return;
+    if (!trimmed) return null;
     const block = el('div', 'term-block');
     output.append(block);
     current = block;
+    last = null;
     try {
       const expanded = expandHistory(trimmed);
       if (expanded === null) {
         ctx.print(t.noEvent(clip(trimmed, 60)), { style: 'error' });
         status = 1;
-        return;
+        return block;
       }
       if (expanded !== trimmed) {
         ctx.print(expanded, { style: 'dim' });
@@ -332,14 +343,14 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       const stages = splitPipes(trimmed).map(tokenize);
       if (stages.length === 1) {
         status = await runCommand(stages[0]);
-        return;
+        return block;
       }
       for (const s of stages.slice(1)) {
         const n = (s[0] ?? '').toLowerCase();
         if (!FILTERS.includes(n)) {
           ctx.print(t.notFound(clip(s[0] ?? '', 60)), { style: 'error' });
           status = 127;
-          return;
+          return block;
         }
       }
       const capture = el('div');
@@ -354,7 +365,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
         if ((name === 'less' || name === 'more') && i === stages.length - 2) {
           ctx.page(lines, { name: 'less' });
           status = code;
-          return;
+          return block;
         }
         const r = filter([name, ...s.slice(1)], lines, block);
         lines = r.lines;
@@ -362,6 +373,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       }
       block.append(...lines);
       status = code;
+      return block;
     } finally {
       tty = true;
       current = output;
@@ -374,29 +386,197 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     hideCompletions();
     const lines = text.split(/\r?\n|\r/);
     const runnable = lines.length > 1 ? lines.filter((l) => l.trim()) : lines;
-    for (const l of runnable.slice(0, MAX_LINES_PER_EXEC)) await runOne(l);
+    for (const l of runnable.slice(0, MAX_LINES_PER_EXEC)) {
+      const block = await runOne(l);
+      if (block?.isConnected && !pager.open) await stream(block);
+    }
     if (runnable.length > MAX_LINES_PER_EXEC) ctx.print(t.truncated(runnable.length - MAX_LINES_PER_EXEC), { style: 'dim' });
+    renderSuggestions();
     refreshPrompt();
     scroll();
+  }
+
+  // ---- streamed output -------------------------------------------------
+
+  let streaming: { finish(): void; abort(): void } | null = null;
+  const SPIN = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+
+  /** Reveals a block's lines one after another, as if written; a key shows all, Ctrl+C stops. */
+  async function stream(block: HTMLElement) {
+    const lines = Array.from(block.children) as HTMLElement[];
+    const speed = readSettings().stream;
+    if (!streamOn || speed === 'off' || !lines.length) return;
+    let wake: () => void = () => {};
+    let stopped = false;
+    let aborted = false;
+    const sleep = (ms: number) => new Promise<void>((r) => {
+      const id = setTimeout(r, ms);
+      wake = () => {
+        clearTimeout(id);
+        r();
+      };
+    });
+    const reveal = (l: HTMLElement) => l.classList.remove('term-stream-wait');
+    for (const l of lines) l.classList.add('term-stream-wait');
+    output.setAttribute('aria-busy', 'true');
+    term.classList.add('is-busy');
+    streaming = {
+      finish() {
+        stopped = true;
+        lines.forEach(reveal);
+        wake();
+      },
+      abort() {
+        stopped = aborted = true;
+        for (const l of lines) if (l.classList.contains('term-stream-wait')) l.remove();
+        wake();
+      },
+    };
+    try {
+      // Longer answers get a short spinner first, like an AI CLI thinking.
+      if (lines.length > 6 && speed === 'normal') {
+        const spin = el('div', 'term-out term-spinner', `${SPIN[0]} ${t.working}`);
+        spin.setAttribute('aria-hidden', 'true');
+        block.prepend(spin);
+        for (let i = 1; i < 4 && !stopped; i++) {
+          await sleep(70);
+          spin.textContent = `${SPIN[i]} ${t.working}`;
+        }
+        spin.remove();
+      }
+      const per = Math.min(90, 1100 / lines.length) * (speed === 'fast' ? 0.4 : 1);
+      for (const l of lines) {
+        if (stopped) break;
+        reveal(l);
+        l.classList.add('term-typed');
+        scroll();
+        await sleep(per);
+      }
+      if (aborted) {
+        block.append(el('div', 'term-out', '^C'));
+        status = 130;
+      }
+    } finally {
+      lines.forEach((l) => l.isConnected && reveal(l));
+      streaming = null;
+      output.setAttribute('aria-busy', 'false');
+      term.classList.remove('is-busy');
+    }
+  }
+
+  // Any key or click shows the rest at once; Ctrl+C stops it (capture phase, before the line editor).
+  function onStreamKey(e: KeyboardEvent) {
+    if (typing) {
+      // Finish the button's typing first, so the visitor's keys never mix into it.
+      typing = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (!streaming) return;
+    if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      e.stopPropagation();
+      streaming.abort();
+    } else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) streaming.finish();
+  }
+  const onStreamPointer = () => streaming?.finish();
+  term.addEventListener('keydown', onStreamKey, true);
+  const doc = term.ownerDocument;
+  doc.addEventListener('pointerdown', onStreamPointer, true);
+
+  function renderSuggestions() {
+    const list = last && status === 0 ? followUps(last.name, last.args, index) : DEFAULT_SUGGESTIONS;
+    suggest.replaceChildren(
+      ...list.map((c) => {
+        const b = el('button', 'term-chip', c);
+        b.type = 'button';
+        b.dataset.cmd = c;
+        return b;
+      }),
+    );
+  }
+
+  /** Types `line` into the prompt, then runs it, as if the visitor had typed it. Clicks queue up. */
+  let queue: Promise<void> = Promise.resolve();
+  function typeAndRun(line: string): Promise<void> {
+    queue = queue.then(() => typeNow(line), () => typeNow(line));
+    return queue;
+  }
+  let typing = false;
+  async function typeNow(line: string) {
+    if (search) endSearch('none');
+    hideCompletions();
+    // The command types itself into the prompt; a key press of the visitor skips the rest.
+    typing = !reduced;
+    const step = Math.min(28, 320 / line.length);
+    for (let i = 1; typing && i <= line.length; i++) {
+      setValue(line.slice(0, i));
+      await new Promise((r) => setTimeout(r, step));
+    }
+    typing = false;
+    histPos = -1;
+    setValue('');
+    await exec(line);
+    if (!coarse()) focusInput();
   }
 
   // ---- the input line ---------------------------------------------------
 
   let lastValue = '';
   function suggestion(value: string): string {
-    if (!value || input.selectionStart !== value.length) return '';
+    if (!value || input.selectionStart !== value.length || readSettings().suggestions === 'off') return '';
     for (let i = history.length - 1; i >= 0; i--) {
       if (history[i].startsWith(value) && history[i] !== value) return history[i].slice(value.length);
     }
-    return '';
+    // No history match: the first completion (strategy "history completion").
+    const { partial, items } = candidatesFor(value);
+    const c = items[0];
+    return c && c.length > partial.length && c.startsWith(partial) ? c.slice(partial.length).replace(/\/$/, '/') : '';
+  }
+
+  /** Splits the line into coloured runs, like zsh-syntax-highlighting. */
+  function paintClasses(v: string): string[] {
+    const cls: string[] = new Array(v.length).fill('');
+    let expectCmd = true;
+    for (const m of v.matchAll(/"[^"]*"?|'[^']*'?|\|{1,2}|&&|;|[^\s|;&]+/g)) {
+      const w = m[0];
+      const at = m.index!;
+      let c = '';
+      if (/^(\|{1,2}|&&|;)$/.test(w)) {
+        c = 'term-hl-op';
+        expectCmd = true;
+      } else if (expectCmd) {
+        const known = !!find(w) || w in ALIASES || FILTERS.includes(w.toLowerCase()) || w.startsWith('!') || fs.resolve(w)?.type === 'dir' || (w.startsWith('/') && !!find(w.slice(1)));
+        c = known ? 'term-hl-cmd' : 'term-hl-bad';
+        expectCmd = false;
+      } else if (/^["']/.test(w)) c = 'term-hl-str';
+      else if (!w.startsWith('-') && fs.resolve(w)) c = 'term-hl-path';
+      for (let i = at; i < at + w.length; i++) cls[i] = c;
+    }
+    return cls;
+  }
+
+  /** Fills `target` with v[from, to), one span per run of equal colour. */
+  function paint(target: HTMLElement, v: string, cls: string[], from: number, to: number) {
+    target.replaceChildren();
+    let i = from;
+    while (i < to) {
+      let j = i + 1;
+      while (j < to && cls[j] === cls[i]) j++;
+      const text = v.slice(i, j);
+      target.append(cls[i] ? el('span', cls[i], text) : text);
+      i = j;
+    }
   }
 
   function updateView() {
     const v = input.value;
     const pos = input.selectionStart ?? v.length;
-    before.textContent = v.slice(0, pos);
+    const cls = search ? new Array(v.length).fill('') : paintClasses(v);
+    paint(before, v, cls, 0, pos);
     cursor.textContent = v.slice(pos, pos + 1) || ' ';
-    after.textContent = v.slice(pos + 1);
+    paint(after, v, cls, pos + 1, v.length);
     ghost.textContent = search ? '' : suggestion(v);
     lastValue = v;
   }
@@ -420,10 +600,20 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   function showCompletions(head: string, items: string[]) {
     menu = { head, items, sel: -1 };
     const width = Math.max(...items.map((c) => display(c).length)) + 2;
+    // Commands get their summary beside them, like Oh My Zsh's menu.
+    const described = head === '';
+    completions.classList.toggle('has-desc', described);
     completions.style.setProperty('--col', `${width}ch`);
     completions.replaceChildren(
       ...items.map((c, i) => {
-        const b = el('button', 'term-candidate' + (c.endsWith('/') ? ' term-ls-dir' : ''), display(c));
+        const b = el('button', 'term-candidate' + (c.endsWith('/') ? ' term-ls-dir' : ''));
+        const name = el('span', 'term-cand-name', display(c));
+        b.append(name);
+        const summary = described ? find(c)?.summary[lang] : undefined;
+        if (summary) {
+          name.style.minWidth = `${width}ch`;
+          b.append(el('span', 'term-cand-desc', `-- ${summary}`));
+        }
         b.type = 'button';
         b.dataset.candidate = String(i);
         b.setAttribute('role', 'option');
@@ -455,8 +645,10 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     }
     const words = tokenize(value.slice(0, spaced));
     const partial = value.slice(spaced + 1);
-    const cmd = find(words[0] ?? '');
-    const items = (cmd?.complete?.([...words.slice(1), partial], ctx) ?? []).filter((c) => c.startsWith(partial));
+    const first = ALIASES[words[0] ?? ''] ? tokenize(ALIASES[words[0]])[0] : words[0];
+    const cmd = find(first ?? '');
+    const source = partial.startsWith('-') && cmd?.options ? cmd.options : (cmd?.complete?.([...words.slice(1), partial], ctx) ?? []);
+    const items = source.filter((c) => c.startsWith(partial));
     return { head: value.slice(0, value.length - partial.length), partial, items: [...new Set(items)] };
   }
 
@@ -620,13 +812,38 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       ctrlKey(k);
       return;
     }
+    // Accept one word of the autosuggestion: Ctrl+Right or Alt+F (forward-word).
+    if ((e.ctrlKey && k === 'ArrowRight') || (e.altKey && !e.ctrlKey && (e.code === 'KeyF' || k === 'f' || k === 'ƒ'))) {
+      const g = ghost.textContent ?? '';
+      if (g && input.selectionStart === input.value.length) {
+        e.preventDefault();
+        setValue(input.value + (g.match(/^\s*\S+/)?.[0] ?? g));
+        return;
+      }
+      if (e.altKey) return;
+    }
+    // Ctrl/Cmd + and - change the terminal's font size, 0 resets it (config font-size).
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && ['=', '+', '-', '0'].includes(k)) {
+      e.preventDefault();
+      nudgeFont(k === '0' ? 0 : k === '-' ? -1 : 1);
+      scroll();
+      return;
+    }
     if (e.ctrlKey && !e.altKey && !e.metaKey && k.length === 1) {
       // Ctrl+C with a selection copies, as in terminal apps.
       if (k.toLowerCase() === 'c' && input.selectionStart !== input.selectionEnd) return;
       if (ctrlKey(k)) e.preventDefault();
       return;
     }
-    if (k === 'Enter') {
+    if (k === 'Enter' && menu && menu.sel >= 0) {
+      // menu-select: Enter takes the highlighted candidate; a second Enter runs the line.
+      e.preventDefault();
+      hideCompletions();
+      updateView();
+    } else if (menu && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight')) {
+      e.preventDefault();
+      selectCandidate(menu.sel + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : menu.sel < 0 ? 0 : -1));
+    } else if (k === 'Enter') {
       e.preventDefault();
       submit();
     } else if (k === 'Tab') {
@@ -717,11 +934,6 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       case 'ctrl': setCtrlLatch(!ctrlLatched); break;
       case 'up': historyMove(-1); break;
       case 'down': historyMove(1); break;
-      default:
-        // Command keys type the command and run it, like Termux shortcuts.
-        if (search) endSearch('none');
-        setValue('');
-        void exec(key);
     }
   }
 
@@ -751,7 +963,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     if (cmdEl && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
       e.preventDefault();
       if (pager.open) pager.quit();
-      void exec(cmdEl.dataset.cmd!);
+      void typeAndRun(cmdEl.dataset.cmd!);
       if (!coarse()) focusInput();
       return;
     }
@@ -788,6 +1000,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
   }
   term.dataset.motion = reduced ? 'reduced' : 'full';
   renderKeys();
+  renderSuggestions();
   refreshPrompt();
   updateView();
   scroll();
@@ -800,8 +1013,11 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       else commands.push(cmd);
     },
     exec,
+    type: typeAndRun,
     destroy() {
       term.removeEventListener('click', onClick);
+      term.removeEventListener('keydown', onStreamKey, true);
+      doc.removeEventListener('pointerdown', onStreamPointer, true);
       vv?.removeEventListener('resize', fitViewport);
       vv?.removeEventListener('scroll', fitViewport);
       for (const n of created) n.parentNode?.removeChild(n);

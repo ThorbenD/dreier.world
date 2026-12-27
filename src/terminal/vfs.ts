@@ -15,6 +15,8 @@ export interface VNode {
 export interface VirtualFS {
   root: VNode;
   cwd: string;
+  /** Previous directory, for `cd -`. */
+  oldpwd?: string;
   /** Resolves a path relative to cwd (defaults to fs.cwd). */
   resolve(path: string, cwd?: string): VNode | null;
   /** Canonical display path (`~`, `~/blog`, …) or null if it leaves the tree. */
@@ -22,6 +24,8 @@ export interface VirtualFS {
   list(path: string, cwd?: string): VNode[] | null;
   /** Path completions for a partial path, keeping the typed prefix. */
   complete(partial: string, cwd?: string, filter?: (n: VNode) => boolean): string[];
+  /** Creates a directory and its parents in this session (like mkdir -p); null if a file is in the way. */
+  mkdir(path: string, cwd?: string): VNode | null;
 }
 
 const HOME = '/home/guest';
@@ -143,6 +147,21 @@ export function buildFS(index: ContentIndex): VirtualFS {
       return (parent.children ?? [])
         .filter((c) => c.name.startsWith(stem) && (c.type === 'dir' || filter(c)))
         .map((c) => base + c.name + (c.type === 'dir' ? '/' : ''));
+    },
+    mkdir(path, cwd = fs.cwd) {
+      const segs = segments(path, cwd);
+      if (!segs) return null;
+      let node: VNode = root;
+      for (const s of segs) {
+        let next = node.children?.find((c) => c.name === s);
+        if (!next) {
+          next = dir(s, []);
+          (node.children ??= []).push(next);
+        }
+        if (next.type !== 'dir') return null;
+        node = next;
+      }
+      return node;
     },
   };
   return fs;

@@ -52,7 +52,7 @@ export function setup(lang: Lang = 'en') {
   };
   const pager = () => root.querySelector<HTMLElement>('.term-pager:not([hidden])');
   const pagerTop = () => Number(pager()?.dataset.top ?? -1);
-  const completions = () => Array.from(root.querySelectorAll('.term-completions [data-candidate]')).map((e) => e.textContent?.trim().replace(/\/$/, ''));
+  const completions = () => Array.from(root.querySelectorAll('.term-completions [data-candidate]')).map((e) => (e.querySelector('.term-cand-name') ?? e).textContent?.trim().replace(/\/$/, ''));
   const links = (els: Element[]) =>
     els.flatMap((el) => Array.from(el.querySelectorAll('a'))).map((a) => a.getAttribute('href'));
   return { root, term, navigations, output, input, run, runEls, key, type, links, status, pager, pagerTop, completions };

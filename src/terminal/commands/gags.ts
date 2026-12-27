@@ -6,6 +6,40 @@ import { cat, cd, clear, help, ls, pwd } from './core';
 const L = (ctx: TerminalContext, en: string, de: string) => (ctx.lang === 'de' ? de : en);
 const isRmRfRoot = (args: string[]) => args.some((a) => /^-[a-z]*r[a-z]*f|^-[a-z]*f[a-z]*r/i.test(a)) && args.some((a) => a === '/' || a === '/*' || a === '~');
 
+/* The Oh My Zsh git plugin, as a joke on the site's (imaginary) repository. */
+export const git: Command = {
+  name: 'git',
+  hidden: true,
+  usage: 'git status|pull|push|log',
+  summary: { en: 'A tiny git, for the git plugin aliases', de: 'Ein winziges git, für die Aliase des git-Plugins' },
+  complete: () => ['status', 'pull', 'push', 'log'],
+  run(args, ctx) {
+    switch (args[0]) {
+      case 'status':
+        ctx.print('On branch main');
+        ctx.print("Your branch is up to date with 'origin/main'.");
+        ctx.print('');
+        ctx.print(L(ctx, 'nothing to commit, working tree clean (it is a website)', 'nothing to commit, working tree clean (es ist eine Website)'));
+        return;
+      case 'pull':
+        ctx.print('Already up to date.');
+        return;
+      case 'push':
+        ctx.print(L(ctx, 'remote: Permission denied to guest. Nice try.', 'remote: Permission denied to guest. Netter Versuch.'), { style: 'error' });
+        return 1;
+      case 'log':
+        ctx.print('commit 1a2b3c4 (HEAD -> main, origin/main)', { style: 'accent' });
+        ctx.print('Author: Thorben');
+        ctx.print('');
+        ctx.print(L(ctx, '    Make the website a terminal', '    Die Website wird ein Terminal'));
+        return;
+      default:
+        ctx.print(L(ctx, 'usage: git status | pull | push | log', 'Aufruf: git status | pull | push | log'), { style: 'dim' });
+        return args.length ? 1 : 0;
+    }
+  },
+};
+
 export const sudo: Command = {
   name: 'sudo',
   hidden: true,

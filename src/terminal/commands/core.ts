@@ -2,6 +2,7 @@ import type { Command, Part, TerminalContext } from '../types';
 import type { VNode } from '../vfs';
 import { lsPart, sortNodes } from '../session';
 import { readHome } from '../i18n';
+import { ALIASES } from '../aliases';
 import { MODES, PALETTES, effectiveMode, isMode, isPalette, readTheme, setTheme, type Mode, type Palette } from '../../lib/theme';
 
 const pathComplete =
@@ -30,6 +31,7 @@ export const help: Command = {
   name: 'help',
   aliases: ['?', 'hilfe'],
   usage: 'help [--all]',
+  options: ['--all'],
   summary: { en: 'Show this help (help --all shows everything)', de: 'Zeigt diese Hilfe (help --all zeigt alles)' },
   run(args, ctx) {
     const all = args.includes('--all') || args.includes('-a');
@@ -67,8 +69,8 @@ function lsDate(iso: string): string {
 
 export const ls: Command = {
   name: 'ls',
-  aliases: ['ll', 'la'],
-  usage: 'ls [-alR] [path]',
+  usage: 'ls [-al] [path]',
+  options: ['-a', '-l', '-la'],
   summary: { en: 'List files', de: 'Listet Dateien auf' },
   man: {
     en: 'Lists the files in a directory, in columns. -l shows a long listing, -a also shows dot files. Click or tap a name to open it.',
@@ -157,8 +159,9 @@ export const cd: Command = {
   summary: { en: 'Change directory', de: 'Wechselt das Verzeichnis' },
   complete: pathComplete(() => false),
   run(args, ctx) {
-    const target = args[0] ?? '~';
-    const node = ctx.fs.resolve(target === '-' ? '~' : target);
+    const back = args[0] === '-';
+    const target = back ? (ctx.fs.oldpwd ?? '~') : (args[0] ?? '~');
+    const node = ctx.fs.resolve(target);
     if (!node) {
       ctx.print(`cd: ${L(ctx, 'no such file or directory', 'Datei oder Verzeichnis nicht gefunden')}: ${short(target)}`, { style: 'error' });
       return 1;
@@ -167,7 +170,58 @@ export const cd: Command = {
       ctx.print(`cd: ${L(ctx, 'not a directory', 'kein Verzeichnis')}: ${short(target)}`, { style: 'error' });
       return 1;
     }
-    ctx.fs.cwd = ctx.fs.normalize(target === '-' ? '~' : target);
+    ctx.fs.oldpwd = ctx.fs.cwd;
+    ctx.fs.cwd = ctx.fs.normalize(target);
+    if (back) ctx.print(ctx.fs.cwd);
+  },
+};
+
+export const mkdir: Command = {
+  name: 'mkdir',
+  usage: 'mkdir [-p] <dir>...',
+  options: ['-p'],
+  summary: { en: 'Make a directory (in this session)', de: 'Legt ein Verzeichnis an (für diese Sitzung)' },
+  complete: pathComplete(() => false),
+  run(args, ctx) {
+    const dirs = args.filter((a) => !a.startsWith('-'));
+    if (!dirs.length) {
+      ctx.print(L(ctx, 'usage: mkdir [-p] directory ...', 'Aufruf: mkdir [-p] verzeichnis ...'), { style: 'error' });
+      return 1;
+    }
+    for (const d of dirs) {
+      if (!ctx.fs.mkdir(d)) {
+        ctx.print(`mkdir: ${short(d)}: ${L(ctx, 'Not a directory', 'Kein Verzeichnis')}`, { style: 'error' });
+        return 1;
+      }
+    }
+  },
+};
+
+export const take: Command = {
+  name: 'take',
+  usage: 'take <dir>',
+  summary: { en: 'Make a directory and change into it', de: 'Legt ein Verzeichnis an und wechselt hinein' },
+  complete: pathComplete(() => false),
+  run(args, ctx) {
+    const d = args[0];
+    if (!d) {
+      ctx.print(L(ctx, 'usage: take <dir>', 'Aufruf: take <verzeichnis>'), { style: 'error' });
+      return 1;
+    }
+    if (!ctx.fs.mkdir(d)) {
+      ctx.print(`take: ${short(d)}: ${L(ctx, 'Not a directory', 'Kein Verzeichnis')}`, { style: 'error' });
+      return 1;
+    }
+    ctx.fs.oldpwd = ctx.fs.cwd;
+    ctx.fs.cwd = ctx.fs.normalize(d);
+  },
+};
+
+export const alias: Command = {
+  name: 'alias',
+  summary: { en: 'List the aliases (ll, la, .., gst, …)', de: 'Zeigt die Aliase (ll, la, .., gst, …)' },
+  run(_args, ctx) {
+    for (const [k, v] of Object.entries(ALIASES)) ctx.print(`${k}='${v}'`);
   },
 };
 

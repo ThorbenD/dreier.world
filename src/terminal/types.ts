@@ -14,7 +14,7 @@ export interface TerminalContext {
   printLink(label: string, href: string): void;
   /** Additive extension: a clickable output entry that runs `line` (file names, list items). */
   printCommand(label: string, line: string, opts?: { style?: string }): void;
-  /** Kept for the Phase 1 contract; the shell shows no suggestion chips any more (no-op). */
+  /** Kept for the Phase 1 contract (no-op); the command buttons under the prompt follow the last command instead (suggest.ts). */
   printSuggestions(cmds: string[]): void;
   /** A line made of text, links and command parts. */
   printParts(parts: Part[], opts?: { style?: string }): void;
@@ -37,6 +37,8 @@ export interface Command {
   aliases?: string[];
   summary: Record<Lang, string>;
   hidden?: boolean;
+  /** Flags offered by Tab completion, e.g. `-l`. */
+  options?: string[];
   /** Synopsis for man, e.g. `ls [-al] [path]`. */
   usage?: string;
   /** Longer description for man. */
@@ -54,10 +56,14 @@ export interface TerminalOptions {
   navigate?: (href: string) => void;
   /** Defaults to matchMedia('(prefers-reduced-motion: reduce)'). */
   reducedMotion?: boolean;
+  /** Stream output in as if written (default: on, unless reduced motion or ?stream=0). */
+  stream?: boolean;
 }
 
 export interface Terminal {
   register(cmd: Command): void;
   exec(line: string): Promise<void>;
+  /** Types `line` into the prompt and runs it, as a click on a command button does. */
+  type(line: string): Promise<void>;
   destroy(): void;
 }

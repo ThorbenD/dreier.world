@@ -8,7 +8,9 @@
  * - TerminalContext.history(): executed command lines (used by `history`).
  * - TerminalContext.printParts / printColumns / page / tty (zsh rework,
  *   spec addendum 2026-12-28): mixed text+link lines, ls columns, the less
- *   pager, and whether output goes into a pipe. printSuggestions is a no-op.
+ *   pager, and whether output goes into a pipe. printSuggestions is a no-op (the buttons under the prompt come from suggest.ts).
+ * - Terminal.type(line): types a command into the prompt and runs it (command buttons, cheat sheet).
+ * - createTerminal option `stream` (default on unless reduced motion or ?stream=0).
  * - Command.run may return an exit code (shown in the prompt's status
  *   segment); Command.usage and Command.man feed `man <cmd>`.
  * - createTerminal options `navigate(href)` (default: location.assign) and

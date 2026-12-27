@@ -1,6 +1,6 @@
 ---
 /**
- * Home page per language: one full-window terminal. The server renders a
+ * Home page per language: the terminal window and, on large screens, its cheat sheet (src/terminal/cheatsheet.ts). The server renders a
  * terminal session (MOTD, `whoami`, `ls`; src/terminal/session.ts) so
  * crawlers and visitors without JavaScript see real content and links; the
  * terminal (src/terminal/mount.ts) adopts that session and adds the prompt.
@@ -11,6 +11,8 @@ import { contentIndex, siteFor } from '../lib/content';
 import { homeUrl, readUrl } from '../lib/urls';
 import { lineClass, sessionLines, type Part } from '../terminal/session';
 import { ICON } from '../terminal/prompt';
+import { cheatSheet } from '../terminal/cheatsheet';
+import { EARLY_SETTINGS_SCRIPT } from '../terminal/settings';
 import '../styles/terminal.css';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -21,15 +23,18 @@ const lines = sessionLines(index, lang, site.sampleNotice);
 const text = (p: Part) => (typeof p === 'string' ? p : p.text);
 const colWidth = (cols: Part[]) => `--col:${Math.max(...cols.map((c) => text(c).length)) + 2}ch`;
 const noJs = lang === 'de' ? 'JavaScript ist aus: Die Links oben funktionieren trotzdem, oder öffne den ' : 'JavaScript is off: the links above still work, or open the ';
+const cheat = cheatSheet(index, lang);
 const readingMode = lang === 'de' ? 'Lesemodus' : 'reading mode';
 ---
 
 <BaseLayout lang={lang} title={`${site.name} · ${site.role}`} description={site.bio} alternates={{ en: homeUrl('en'), de: homeUrl('de') }} ogType="profile">
   {/* The terminal's first paint uses the regular mono weight only (bold follows, see below); fetch it with the CSS, not after the script mounts. */}
   <link slot="head" rel="preload" href="/fonts/atkynsonmono-nf-400.woff2" as="font" type="font/woff2" crossorigin />
+  {/* Terminal settings (font size, cursor, …) before the first paint, like the theme. */}
+  <script slot="head" is:inline set:html={EARLY_SETTINGS_SCRIPT} />
   <main id="terminal-root" data-lang={lang}>
     <div class="term">
-      <div class="term-bar"><span class="term-title" aria-hidden="true">guest@dreier.world: ~ — zsh</span></div>
+      <div class="term-bar"><span class="term-glyph" aria-hidden="true">❯_</span><span class="term-title" aria-hidden="true">guest@dreier.world: ~ — zsh</span></div>
       <div class="term-screen">
         <div class="term-output" data-term-session role="log" aria-label={lang === 'de' ? 'Terminal-Ausgabe' : 'Terminal output'}>
           {
@@ -38,6 +43,12 @@ const readingMode = lang === 'de' ? 'Lesemodus' : 'reading mode';
               const parts = line.columns ?? line.parts;
               return (
                 <Tag class={`${lineClass(line)} term-anim`} style={`--i:${i}${line.columns ? `;${colWidth(line.columns)}` : ''}`}>
+                  {line.intents?.map((it) => (
+                    <a class="term-intent" href={it.href} data-cmd={it.cmd}>
+                      <span class="term-intent-label">{it.label}</span>
+                      <span class="term-intent-cmd"><span class="term-intent-runs">{it.runs}</span> {it.cmd}</span>
+                    </a>
+                  ))}
                   {parts.map((p) =>
                     typeof p === 'string' ? (
                       p
@@ -68,6 +79,43 @@ const readingMode = lang === 'de' ? 'Lesemodus' : 'reading mode';
       </div>
     </div>
   </main>
+  <aside class="cheat" aria-label={cheat.label}>
+    <h2 class="cheat-title">{cheat.title}</h2>
+    <p class="cheat-intro">{cheat.intro}</p>
+    <h3 class="cheat-h">{cheat.commandsTitle}</h3>
+    <ul class="cheat-cmds">
+      {
+        cheat.commands.map((c) => (
+          <li>
+            <a class="cheat-cmd" href={c.href} data-cmd={c.cmd}>{c.cmd}</a>
+            <span class="cheat-text">{c.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="cheat-h">{cheat.keysTitle}</h3>
+    <ul class="cheat-keys">
+      {
+        cheat.keys.map((k) => (
+          <li>
+            <span class="cheat-kbd">{k.keys.map((x) => <kbd>{x}</kbd>)}</span>
+            <span class="cheat-text">{k.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="cheat-js">
+    <h3 class="cheat-h cheat-h-row">{cheat.settingsTitle}<button type="button" class="cheat-theme" data-cmd="config list">config list</button></h3>
+    {
+      cheat.settings.map((row) => (
+        <p class="cheat-themes">
+          <span class="cheat-text cheat-label">{row.label}</span>
+          {row.options.map((o) => <button type="button" class="cheat-theme" data-cmd={o.cmd} aria-label={o.aria ?? o.cmd}>{o.text}</button>)}
+        </p>
+      ))
+    }
+    </div>
+  </aside>
   <script type="application/json" id="content-index" set:html={json} />
   <script>
     // Mounts the terminal over #terminal-root, reading the inline #content-index (plan, Task 2).

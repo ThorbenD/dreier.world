@@ -16,6 +16,17 @@ export interface Line {
   parts: Part[];
   /** Grid of names (ls in columns) instead of running text. */
   columns?: Part[];
+  /** Clickable intent rows (label + the command they run) instead of running text. */
+  intents?: Intent[];
+}
+
+/** One "what brings you here" row: runs `cmd` in the terminal, `href` without JavaScript. */
+export interface Intent {
+  label: string;
+  cmd: string;
+  href: string;
+  /** "runs" / "tippt". */
+  runs: string;
 }
 
 export const PROMPT_ARROW = '❯';
@@ -33,6 +44,9 @@ const T = {
     websiteNote: '(the normal website)',
     legal: 'Legal',
     tip: ['Tip: type ', ', ', ', or ', ' for the normal website.'],
+    ask: 'What brings you here?',
+    runs: 'runs',
+    intents: { cv: 'I’m hiring: show me the CV', projects: 'What have you built?', blog: 'Latest writing', contact: 'How do I reach you?' },
   },
   de: {
     lastLogin: 'Letzte Anmeldung: gerade eben auf ttys001',
@@ -45,6 +59,9 @@ const T = {
     websiteNote: '(die normale Website)',
     legal: 'Rechtliches',
     tip: ['Tipp: ', ', ', ', oder ', ' für die normale Website.'],
+    ask: 'Was führt dich her?',
+    runs: 'tippt',
+    intents: { cv: 'Ich stelle ein: zeig mir den Lebenslauf', projects: 'Was hast du gebaut?', blog: 'Neueste Artikel', contact: 'Wie erreiche ich dich?' },
   },
 } as const;
 
@@ -98,6 +115,18 @@ export function lsPart(n: VNode, base: string): Part {
   return { text: n.name, href: n.url, cmd: n.type === 'dir' ? `ls ${path}` : `cat ${path}`, cls: n.type === 'dir' ? 'term-ls-dir' : 'term-ls-file' };
 }
 
+/** The greeting's intent rows (concept B): label plus the command they type. */
+export function intentLines(index: ContentIndex, lang: Lang): Line[] {
+  const t = T[lang];
+  const read = readBase(lang);
+  const href = { cv: index.cv.url, projects: `${read}projects/`, blog: `${read}blog/`, contact: `${read}about/#contact` };
+  const cmds = ['cv', 'projects', 'blog', 'contact'] as const;
+  return [
+    { style: 'ask', parts: [t.ask] },
+    { parts: [], intents: cmds.map((cmd) => ({ label: t.intents[cmd], cmd, href: href[cmd], runs: t.runs })) },
+  ];
+}
+
 /** The pre-rendered session: MOTD, then `whoami` and `ls` as if just typed. */
 export function sessionLines(index: ContentIndex, lang: Lang, notice?: string): Line[] {
   const fs = buildFS(index);
@@ -105,12 +134,13 @@ export function sessionLines(index: ContentIndex, lang: Lang, notice?: string): 
     ...motdLines(index, lang, notice),
     { style: 'echo', parts: [echoText('~', 'whoami')] },
     ...whoamiLines(index),
+    ...intentLines(index, lang),
     { style: 'echo', parts: [echoText('~', 'ls')] },
     { parts: [], columns: sortNodes(fs.root.children ?? []).map((n) => lsPart(n, '~')) },
   ];
 }
 
 /** Class list of a line element, shared by Home.astro and the engine. */
-export function lineClass(line: Pick<Line, 'style' | 'columns'>): string {
-  return ['term-out', line.style ? `term-${line.style}` : '', line.columns ? 'term-ls' : ''].filter(Boolean).join(' ');
+export function lineClass(line: Pick<Line, 'style' | 'columns' | 'intents'>): string {
+  return ['term-out', line.style ? `term-${line.style}` : '', line.columns ? 'term-ls' : '', line.intents ? 'term-intents' : ''].filter(Boolean).join(' ');
 }
