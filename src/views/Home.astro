@@ -24,6 +24,8 @@ const projects = index.projects.slice(0, 3);
 ---
 
 <BaseLayout lang={lang} title={`${site.name} · ${site.role}`} description={site.bio} alternates={{ en: homeUrl('en'), de: homeUrl('de') }} ogType="profile">
+  {/* The terminal's first paint uses the regular mono weight only (bold follows, see below); fetch it with the CSS, not after the script mounts. */}
+  <link slot="head" rel="preload" href="/fonts/atkynsonmono-nf-400.woff2" as="font" type="font/woff2" crossorigin />
   <div class="home-shell">
   <main id="terminal-root" class="home" data-lang={lang}>
     <header class="home__intro">
@@ -126,5 +128,16 @@ const projects = index.projects.slice(0, 3);
   <script>
     // Mounts the terminal over #terminal-root, reading the inline #content-index (plan, Task 2).
     import '../terminal/mount';
+
+    // The prompt's bold segments render regular until the bold mono face is
+    // in (same advance widths, no layout shift), so the boot screen needs one
+    // font file instead of two. Fetch it once the boot animation is done.
+    const bold = () => void document.fonts.load('700 1em "Atkynson Mono NF"').finally(() => document.documentElement.classList.add('mono-bold'));
+    const afterBoot = () => {
+      const boot = document.getElementById('terminal-root')?.getAnimations({ subtree: true }) ?? [];
+      void Promise.allSettled(boot.map((a) => a.finished)).then(() => ('requestIdleCallback' in window ? requestIdleCallback(bold, { timeout: 1000 }) : setTimeout(bold, 100)));
+    };
+    if (document.readyState === 'complete') afterBoot();
+    else addEventListener('load', afterBoot, { once: true });
   </script>
 </BaseLayout>

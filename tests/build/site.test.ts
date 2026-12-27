@@ -245,3 +245,12 @@ describe('font licences', () => {
     expect(fs.readFileSync('README.md', 'utf8')).toContain(file);
   });
 });
+
+describe('home performance', () => {
+  it.each(['index.html', 'de/index.html'])('%s preloads the regular mono font used by the first paint', (file) => {
+    const link = html(file).querySelector('link[rel="preload"][as="font"]');
+    expect(link?.getAttribute('href')).toBe('/fonts/atkynsonmono-nf-400.woff2');
+    expect(link?.getAttribute('type')).toBe('font/woff2');
+    expect(link?.hasAttribute('crossorigin')).toBe(true);
+  });
+});

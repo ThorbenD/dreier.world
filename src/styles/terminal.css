@@ -192,7 +192,7 @@ body:has(.term-mounted) {
 }
 .term-seg-dir {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: var(--term-boot-bold, 700);
 }
 .term-seg-on,
 .term-seg-time {
@@ -221,7 +221,7 @@ body:has(.term-mounted) {
   left: 0;
   top: 0.2rem;
   color: var(--color-frame);
-  font-weight: 700;
+  font-weight: var(--term-boot-bold, 700);
   white-space: pre;
 }
 .term-input {
@@ -364,6 +364,11 @@ body:has(.term-mounted) {
 .aside-post time {
   color: var(--color-muted);
   font-size: var(--step--1);
+}
+
+/* Bold prompt segments wait for the bold mono face (src/views/Home.astro). */
+:root:not(.mono-bold) {
+  --term-boot-bold: 400;
 }
 
 .term-anim {
