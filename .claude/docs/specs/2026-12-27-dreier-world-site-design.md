@@ -1,6 +1,6 @@
 # dreier.world – Website: Terminal, Desktop, Spielwelt, Lesemodus
 
-Stand: 2026-12-27 · Status: zur Freigabe (nach Builder-Check ergänzt)
+Stand: 2026-12-27 · Status: freigegeben von Thorben (2026-12-27)
 Ersetzt die Vorschau-Runden (`2026-12-23-design-previews-design.md`, `2026-12-27-design-previews-round2-design.md`) als Grundlage für die weitere Arbeit. Die Vorschauen 01–10 und das Moodboard bleiben als Referenz.
 
 ## 1. Absicht und Warum
@@ -80,7 +80,7 @@ Beim Build entsteht daraus ein Inhaltsindex (JSON je Sprache), den Terminal, Des
 - **Technik:** Astro (statische Ausgabe) als Fundament; Inhalte als Content Collections (Markdown/MDX, typisiertes Frontmatter). Terminal, Desktop und Spiel als clientseitige Inseln/Seiten, die einen beim Build erzeugten Inhaltsindex (JSON) lesen. Spiel mit three.js (Physik-Bibliothek dem Builder überlassen). Alle Abhängigkeiten frei lizenziert, alles lokal ausgeliefert, keine CDNs, keine externen Requests.
 - **URLs und Sprachen:** `/` = Terminal (EN), `/de/` = Terminal (DE). Lesemodus unter `/read/…` (EN) und `/de/read/…` (DE), z. B. `/read/blog/<slug>`, `/read/projects`, `/read/cv`, `/read/journey`. `/desktop` und `/play` (Phase 2/3) mit Sprachwahl über gespeicherte Einstellung bzw. `?lang=`. `lang de|en` im Terminal wechselt auf die jeweilige Start-URL. `hreflang`/`canonical` zwischen den Sprachversionen; Impressum/Datenschutz unter `/read/imprint` und `/read/privacy` (deutsch, beide Sprachen verlinken dorthin). Ein Artikel darf nur in einer Sprache existieren (dann Hinweis in der anderen).
 - **Indexierbar und ohne JS nutzbar:** `/` und `/de/` liefern serverseitig gerendertes HTML mit echtem Inhalt (Name, Rolle, Kurz-Bio, Links zu Projekten, Artikeln, Lebenslauf, Kontakt, Lesemodus) samt Meta-/OG-Tags; das Terminal startet darüber („progressive enhancement“). Ohne JS bleibt diese Seite sichtbar und verlinkt in den Lesemodus.
-- **Hosting:** Webspace, Build und Upload per GitHub Actions (SFTP/rsync), `.htaccess` für 404, Weiterleitungen, HTTPS, www→Apex, Caching. Push auf `main` deployt automatisch (Freigabe dieses Ablaufs durch Thorben vor dem ersten Deploy). Hosting-Tarif und SSH/SFTP-Zugang klärt Thorben.
+- **Hosting:** Webspace, Build und Upload per GitHub Actions (SFTP/rsync), `.htaccess` für 404, Weiterleitungen, HTTPS, www→Apex, Caching. Push auf `main` deployt automatisch (Freigabe dieses Ablaufs durch Thorben vor dem ersten Deploy). Tarif laut Thorben: **the web host** (SSH/SFTP-Zugang, Domain-Zuordnung von dreier.world und Zugangsdaten prüft der Deploy-Worker mit ihm; Fallback: Upload per SFTP-Mirror ohne SSH-Shell).
 - **Barrierefreiheit:** Lesemodus WCAG AA; Terminal mit Tastatur voll bedienbar, Ausgaben für Screenreader lesbar (`aria-live` maßvoll), klickbare Alternativen; `prefers-reduced-motion` schaltet Animationen ab; ohne WebGL leitet `/play` freundlich auf Terminal/Lesemodus um.
 - **Leistung:** Startseite (Terminal) interaktiv in < 2 s auf mittlerem Handy; Desktop, Videos, Spiel und Doom werden erst bei Bedarf geladen.
 - **Recht:** Impressum und Datenschutzerklärung (Pflicht, deutsch, vom Lesemodus und per `impressum`/`privacy` im Terminal erreichbar). Inhalte dafür liefert Thorben.
