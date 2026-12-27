@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cobalt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C, Kobalt: dreier.world terminal</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/term-base.css">
+<link rel="stylesheet" href="term.css">
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <a class="brand" href="index.html">dreier<em>.world</em></a>
+    <div class="actions">
+      <button type="button" data-action="toggle-lang"><span class="l-long" data-t="language">Deutsch</span><span class="l-short" data-t="langShort">DE</span></button>
+      <button type="button" data-action="toggle-theme" aria-label="Switch colours"><span aria-hidden="true">&#xf522;</span></button>
+      <a class="read-btn" href="read.html"><span aria-hidden="true">&#xf405;</span> <span data-t="readingMode">Reading mode</span></a>
+    </div>
+  </header>
+  <div class="split">
+    <main id="term" class="term" aria-label="Terminal">
+      <div class="scroll" data-scroll>
+        <noscript><p>This terminal needs JavaScript. <a href="read.html">Open the reading mode</a>.</p></noscript>
+        <div class="out" data-out role="log" aria-live="polite"></div>
+        <div class="prompt" data-prompt></div>
+        <div class="field" data-field><span class="ghost" data-ghost aria-hidden="true"></span><input data-input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
+      </div>
+      <nav class="chips" data-chips aria-label="Suggestions"></nav>
+    </main>
+    <aside class="chain" aria-label="Your session as a chain">
+      <p class="chain-t" data-t="chainTitle">your session, block by block</p>
+      <ol class="blocks" data-blocks></ol>
+    </aside>
+  </div>
+  <p class="notice" data-notice></p>
+</div>
+<script src="../shared/content.js"></script>
+<script src="../shared/extra.js"></script>
+<script>
+(function () {
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ("0000000" + (h >>> 0).toString(16)).slice(-8); }
+  var prev = "0", height = 0;
+  function add(label, ok) {
+    var h = hash(prev + label); prev = h;
+    var li = document.createElement("li");
+    li.innerHTML = '<button type="button" class="blkbtn' + (ok ? "" : " bad") + '" data-cmd="' + label.replace(/"/g, "&quot;") + '"><span class="bh">#' + height + '</span><span class="bc"></span><span class="bx">' + h.slice(0, 4) + "…" + h.slice(-2) + "</span></button>";
+    li.querySelector(".bc").textContent = label;
+    var ol = document.querySelector("[data-blocks]"); ol.appendChild(li); height++;
+    ol.scrollTop = 1e9; ol.scrollLeft = 1e9;
+  }
+  window.CONCEPT = {
+    id: "c", style: "pills", themes: ["cobalt", "paper"],
+    read: "read.html", post: "post.html", cv: "cv.html",
+    hooks: { exec: function (line, ok) { add(line, ok); } },
+    boot: function (lang) {
+      var de = lang === "de";
+      return [
+        '<span class="cm"># ' + (de ? "neue Sitzung, Block 0 wird erzeugt" : "new session, building block 0") + "</span>",
+        '<span class="mut">nonce 0 1 2 3 4 5 6 7 … 2 083 236</span>',
+        '<span class="mut">hash</span> <span class="hl">0000</span>7c3a91e0… <span class="okk">' + (de ? "gefunden" : "found") + "</span>"
+      ];
+    },
+    greeting: function (t, x, h) {
+      setTimeout(function () { add("genesis", true); }, 0);
+      var de = h.lang === "de";
+      return '<p class="g-name">Thorben<br>Dreier</p><p class="g-role">' + h.esc(t.hero.role) + "</p><p>" + h.esc(x.shortBio) + "</p>" +
+        '<p class="cm"># ' + (de ? "jeder Befehl wird rechts ein neuer Block. tipp einfach auf einen Vorschlag." : "every command becomes a new block on the right. just tap a suggestion.") + "</p>";
+    }
+  };
+})();
+</script>
+<script src="../shared/terminal.js"></script>
+<script>
+document.querySelector(".chain").addEventListener("click", function (e) { var b = e.target.closest("[data-cmd]"); if (b) window.TERM.exec(b.getAttribute("data-cmd") === "genesis" ? "about" : b.getAttribute("data-cmd")); });
+</script>
+</body>
+</html>

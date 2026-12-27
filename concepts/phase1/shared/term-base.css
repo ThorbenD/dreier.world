@@ -1,0 +1,60 @@
+/* Structure shared by all terminal concepts. Colours, fonts and sizes come from each concept's term.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: var(--size, 15px); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.l-short { display: none; }
+@media (max-width: 640px) { .l-short { display: inline; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.page { display: flex; flex-direction: column; height: 100dvh; }
+.term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow-y: auto; padding: var(--pad, 20px); scroll-padding-bottom: 120px; }
+.out .blk { margin: 0 0 .9em; max-width: 92ch; overflow-wrap: anywhere; }
+.out .blk p { margin: 0 0 .35em; }
+.blk.echo { margin-bottom: .4em; }
+.h { font-weight: 700; }
+.h.big { font-size: 1.25em; }
+.mut { color: var(--muted); }
+.err { color: var(--err); }
+.ul { margin: .2em 0 .4em; padding-left: 2ch; }
+.tbl .row, .tl .row { display: grid; grid-template-columns: 14ch 1fr; gap: 0 2ch; padding: .1em 0; }
+.ls { display: flex; flex-wrap: wrap; gap: .2em 2.5ch; }
+.item { margin-bottom: .8em; }
+.tag { font-weight: 400; font-size: .85em; color: var(--muted); }
+
+/* clickable tokens in output */
+.tok { background: none; border: 0; padding: 0; cursor: pointer; color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 3px; text-align: left; }
+.tok:hover { text-decoration-color: currentColor; }
+
+/* prompt */
+.prompt, .blk.echo { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.pl, .pr { display: inline-flex; align-items: stretch; white-space: pre; }
+.pr { margin-left: auto; }
+.line2 { flex-basis: 100%; display: flex; align-items: center; white-space: pre; }
+.seg, .sep { display: inline-flex; align-items: center; }
+.sep { line-height: 1; font-size: 1.32em; }
+.cmd { white-space: pre-wrap; }
+
+/* input with ghost suggestion */
+.field { position: relative; flex: 1; min-width: 8ch; display: flex; }
+.field input { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: transparent; border: 0; padding: 0; margin: 0; outline: none; caret-color: var(--caret); position: relative; z-index: 1; }
+.ghost { position: absolute; inset: 0; color: var(--ghost); white-space: pre; overflow: hidden; pointer-events: none; }
+.g-typed { visibility: hidden; }
+.field:focus-within { box-shadow: 0 2px 0 -0px var(--focus-soft, transparent); }
+
+/* suggestion chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px var(--pad, 20px) calc(12px + env(safe-area-inset-bottom)); }
+.chips .tok { text-decoration: none; }
+.chip code { font: inherit; }
+
+.boot div { white-space: pre; }
+@media (max-width: 640px) {
+  .pr { display: none; }
+  .tbl .row, .tl .row { grid-template-columns: 1fr; }
+  .l-long { display: none; }
+  body { --pad: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

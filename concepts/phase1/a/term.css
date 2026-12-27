@@ -1,0 +1,79 @@
+/* Concept A, "Tresor": dark vault, p10k rainbow prompt, brass and ultramarine. */
+:root {
+  --mono: "GeistMono NF", ui-monospace, monospace;
+  --size: 15px;
+  --pad: 24px;
+}
+[data-theme="dark"] {
+  --bg: #0f1724; --bar: #0a111b; --surface: #172235; --line: #26344b;
+  --fg: #dfe6ee; --muted: #94a2b6; --link: #8fbaff; --err: #ff9b93; --ok: #6fd6a6;
+  --ghost: #637189; --caret: #e3b660; --focus: #e3b660;
+  --s-os: #c9a45c; --t-os: #1c1404;
+  --s-dir: #2f5bd3; --t-dir: #ffffff;
+  --s-git: #1f6f54; --t-git: #ffffff;
+  --s-st: #22304a; --t-st: #7fe0b1;
+  --s-time: #1a2539; --t-time: #c9d4e3;
+  --brass: #e3b660; --brass-ink: #1c1404;
+}
+[data-theme="light"] {
+  --bg: #eef2f6; --bar: #dfe5ec; --surface: #ffffff; --line: #c7d0dc;
+  --fg: #142033; --muted: #4b5a70; --link: #1f4fc2; --err: #b3261e; --ok: #1f6f54;
+  --ghost: #8592a6; --caret: #75581b; --focus: #1f4fc2;
+  --s-os: #6f531a; --t-os: #ffffff;
+  --s-dir: #2f5bd3; --t-dir: #ffffff;
+  --s-git: #1f6f54; --t-git: #ffffff;
+  --s-st: #d6dde7; --t-st: #1f6f54;
+  --s-time: #e4e9f0; --t-time: #142033;
+  --brass: #75581b; --brass-ink: #ffffff;
+}
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 16px; background: var(--bar); border-bottom: 1px solid var(--line); font-size: 13px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); }
+.actions { display: flex; gap: 6px; align-items: center; }
+.actions button { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+.read-btn { background: var(--brass); color: var(--brass-ink); text-decoration: none; font-weight: 700; padding: 6px 12px; border-radius: 4px; white-space: nowrap; }
+.read-btn:hover { filter: brightness(1.08); }
+
+/* prompt segments */
+.seg { padding: 0 .9ch; font-weight: 700; }
+.seg-os { background: var(--s-os); color: var(--t-os); }
+.seg-dir { background: var(--s-dir); color: var(--t-dir); }
+.seg-git { background: var(--s-git); color: var(--t-git); }
+.seg-st { background: var(--s-st); color: var(--t-st); }
+.seg-time { background: var(--s-time); color: var(--t-time); font-weight: 400; }
+.pl .seg:first-child { border-radius: 3px 0 0 3px; }
+.pr .seg:last-child { border-radius: 0 3px 3px 0; }
+.chev { color: var(--brass); font-weight: 700; }
+.blk.echo .chev { color: var(--muted); }
+
+
+.okk { color: var(--ok); }
+.out .h { color: var(--fg); }
+.item .h { color: var(--brass); }
+.tl .date, .tbl .date { color: var(--brass); }
+
+/* greeting: an account statement with dotted leaders */
+.statement { border: 1px solid var(--line); border-left: 3px solid var(--brass); background: var(--surface); padding: 18px 22px 14px; max-width: 70ch; margin: 6px 0 4px; }
+.st-name { font-size: 1.5em; font-weight: 700; letter-spacing: -.01em; margin-bottom: .1em !important; }
+.st-role { color: var(--brass); margin-bottom: .7em !important; }
+.ledger { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.led { display: flex; width: 100%; gap: 1ch; padding: 3px 0; text-decoration: none; color: var(--fg); }
+.led-k { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); }
+.led-dots { flex: 1; border-bottom: 2px dotted var(--line); margin-bottom: .45em; }
+.led-v { color: var(--muted); }
+.led:hover .led-dots { border-color: var(--brass); }
+
+/* chips: small powerline segments */
+.chips { border-top: 1px solid var(--line); background: var(--bar); }
+.chips .tok { color: var(--fg); background: var(--surface); padding: 6px 18px 6px 12px; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); font-size: 13.5px; }
+.chips .tok:hover { background: var(--s-dir); color: #fff; }
+.chips .tok:focus-visible { outline: none; background: var(--s-dir); color: #fff; }
+.chip code { color: var(--brass); margin-left: .6ch; }
+.chips .tok:hover code, .chips .tok:focus-visible code { color: #fff; }
+
+.notice { margin: 0; padding: 4px 16px; font-size: 12px; color: var(--muted); background: var(--bar); }
+@media (max-width: 640px) {
+  .tab .mut { display: none; }
+  .chip code { display: none; }
+}

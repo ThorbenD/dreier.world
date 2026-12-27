@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="salbei">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B, Morgen: dreier.world terminal</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/b-palettes.css">
+<script src="../shared/palette.js"></script>
+<link rel="stylesheet" href="../shared/term-base.css">
+<link rel="stylesheet" href="term.css">
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <span class="brand">dreier.world</span>
+    <div class="actions">
+      <a class="read-btn" href="read.html"><span class="ic" aria-hidden="true">&#xf405;</span><span data-t="readingMode">Reading mode</span></a>
+      <button type="button" data-action="toggle-lang"><span class="l-long" data-t="language">Deutsch</span><span class="l-short" data-t="langShort">DE</span></button>
+      <button type="button" data-action="toggle-theme" aria-label="Switch colours"><span aria-hidden="true">&#xf4ee;</span></button>
+    </div>
+  </header>
+  <main id="term" class="term" aria-label="Terminal">
+    <div class="scroll" data-scroll>
+      <div class="col">
+        <noscript><p>This terminal needs JavaScript. <a href="read.html">Open the reading mode</a>.</p></noscript>
+        <div class="out" data-out role="log" aria-live="polite"></div>
+        <div class="prompt" data-prompt></div>
+        <div class="field" data-field><span class="ghost" data-ghost aria-hidden="true"></span><input data-input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
+      </div>
+    </div>
+    <nav class="chips" data-chips aria-label="Suggestions"></nav>
+  </main>
+  <p class="notice" data-notice></p>
+</div>
+<script src="../shared/content.js"></script>
+<script src="../shared/extra.js"></script>
+<script>
+window.CONCEPT = {
+  id: "b", style: "lean", themes: ["light", "dark"],
+  read: "read.html", post: "post.html", cv: "cv.html",
+  boot: function (lang) {
+    var d = new Date().toLocaleString(lang === "de" ? "de-DE" : "en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return ['<span class="mut">' + (lang === "de" ? "Letzte Anmeldung: " : "Last login: ") + d + (lang === "de" ? " über deinen Browser" : " from your browser") + "</span>"];
+  },
+  greeting: function (t, x, h) {
+    var de = h.lang === "de";
+    return '<div class="hello"><p class="hi">' + (de ? "Hallo, ich bin Thorben." : "Hi, I’m Thorben.") + '</p><p class="role">' + h.esc(t.hero.role) + "</p><p>" + h.esc(x.shortBio) + "</p></div>" +
+      '<p class="ask">' + (de ? "Was führt dich her?" : "What brings you here?") + "</p>" +
+      '<div class="intents">' + x.ui.intents.map(function (i) {
+        return '<button type="button" class="tok intent" data-cmd="' + i.cmd + '"><span class="i-l">' + h.esc(i.label) + '</span><span class="i-c"><span class="mut">' + (de ? "tippt" : "runs") + "</span> " + i.cmd + "</span></button>";
+      }).join("") + "</div>";
+  }
+};
+</script>
+<script src="../shared/terminal.js"></script>
+</body>
+</html>
