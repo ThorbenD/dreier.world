@@ -16,3 +16,12 @@ Thorben nach der Phase-1-Vorschau: „Das geht zu weit vom terminellen Ansatz we
 - **PowerShell-/cmd-Befehle** (`Get-ChildItem`, `cls`, `dir` …) als Easter Egg mit Augenzwinkern, Verhalten bleibt zsh/bash.
 - **Lesemodus** bleibt unverändert als eigene Seite (Google, Teilen, Barrierefreiheit), nur nicht mehr im Vordergrund.
 - Unverändert gelten: Themes und `theme`-Befehl, Easter-Egg-Plan Phase 1b, Barrierefreiheit (Tastatur, Screenreader-taugliche Ausgabe, reduced motion), Ladezeit < 2 s, keine externen Requests.
+
+## Korrektur 2026-12-28 (nach Test der echten Seite)
+
+Thorben: „Ich fand das ursprünglichste Design, wo wir ein gutes Terminal hatten, inklusive dieser klickbaren Buttons für eine schnellere Interaktion für Leute, die sich mit dem Terminal nicht so gut auskennen, ganz passend. Dies war ursprünglich in einer der ersten Vorschauen …, in der wir das Theme gewählt hatten.“ und „das Terminal [ist] jetzt auf die komplette Bildschirmhöhe und -breite gestreckt, was … deutlich zu groß ist … Wir müssen hier eine clevere Lösung finden … Vielleicht funktioniert es doch nur über Whitespace.“
+
+Daraus gilt:
+- **Klickbare Befehls-Buttons sind wieder Teil des Terminals**, wie in Konzept B (`concepts/phase1/b/`), *innerhalb* des Terminalfensters unter dem Prompt bzw. unter Ausgaben, nicht als Website-Elemente daneben. Weiterhin keine Seitenleiste, keine Karten.
+- **Das zsh/bash-Verhalten aus dem Umbau bleibt** (Befehle, Pager, Completion, Tastenkürzel, Fehler, Exit-Code).
+- **Desktop-Darstellung:** Terminal als begrenztes Fenster mit gestaltetem Weißraum statt voller Fläche. Drei Varianten werden als Vorschau gebaut (schwebendes Fenster; schmale volle Spalte; Fenster mit dezenter Desktop-Kulisse), Thorben wählt.
