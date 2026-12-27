@@ -1,0 +1,60 @@
+---
+import BaseLayout, { type Props as BaseProps } from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { homeUrl, otherLang, readUrl } from '../lib/urls';
+import '../styles/read.css';
+
+export type Props = BaseProps & {
+  /** Url of the same page in the other language, or its reading-mode home. */
+  switchHref?: string;
+};
+
+const { switchHref, ...base } = Astro.props;
+const { lang } = base;
+const ui = t(lang);
+const site = await siteFor(lang);
+const other = otherLang(lang);
+const current = Astro.url.pathname;
+const nav = [
+  [ui.blog, readUrl(lang, 'blog')],
+  [ui.projects, readUrl(lang, 'projects')],
+  [ui.journey, readUrl(lang, 'journey')],
+  [ui.cv, readUrl(lang, 'cv')],
+  [ui.about, readUrl(lang, 'about')],
+  [ui.search, readUrl(lang, 'search')],
+] as const;
+---
+
+<BaseLayout {...base}>
+  <slot name="head" slot="head" />
+  <a class="skip-link" href="#main">{ui.skipToContent}</a>
+  <header class="read-header">
+    <div class="read-header__inner">
+      <a class="read-brand" href={readUrl(lang)}>{site.name}</a>
+      <nav aria-label={ui.readingMode}>
+        <ul class="read-nav">
+          {
+            nav.map(([label, href]) => (
+              <li>
+                <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="read-header__tools">
+        <a href={switchHref ?? readUrl(other)} hreflang={other} lang={other}>{ui.otherLanguage}</a>
+        <a class="read-terminal-link" href={homeUrl(lang)}>{ui.backToTerminal}</a>
+      </div>
+    </div>
+  </header>
+  {site.sampleNotice && <p class="sample-notice" role="note">{site.sampleNotice}</p>}
+  <main id="main" class="read-main">
+    <slot />
+  </main>
+  <SiteFooter lang={lang} />
+</BaseLayout>

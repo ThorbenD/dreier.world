@@ -1,0 +1,26 @@
+---
+import type { Lang } from '../lib/content-index/types';
+import type { ResolvedPost } from '../lib/content-index/build';
+import type { Post } from '../lib/content';
+import { formatDate } from '../lib/i18n';
+import { readUrl } from '../lib/urls';
+
+const { lang, posts } = Astro.props as { lang: Lang; posts: ResolvedPost<Post>[] };
+---
+
+<ul class="post-list">
+  {
+    posts.map((p) => (
+      <li class="post-list__item">
+        <h3 lang={p.fallback ? p.lang : undefined}>
+          <a href={readUrl(lang, `blog/${p.slug}`)}>{p.title}</a>
+        </h3>
+        <p class="meta">
+          <time datetime={p.date.toISOString().slice(0, 10)}>{formatDate(p.date, lang)}</time>
+          {p.fallback && <span class="badge">{p.lang.toUpperCase()}</span>}
+        </p>
+        <p lang={p.fallback ? p.lang : undefined}>{p.description}</p>
+      </li>
+    ))
+  }
+</ul>

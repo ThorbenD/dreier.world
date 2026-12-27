@@ -1,0 +1,186 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { contentIndexSchema } from '../../src/lib/content-index/schema';
+import { assertBuilt, exists, hrefs, html, htmlFiles, ORIGIN, read, urlOf } from './helpers';
+
+const NAME = 'Thorben Dreier';
+const ROLE = { en: 'Software engineer for Bitcoin, digital assets and AI in banking', de: 'Softwareentwickler für Bitcoin, digitale Vermögenswerte und KI im Bankenumfeld' };
+const BIO = { en: 'I build software that lets banks work with new kinds of money', de: 'Ich baue Software, mit der Banken neue Formen von Geld' };
+const EN_ONLY = 'sourdough-and-debugging';
+
+beforeAll(assertBuilt);
+
+describe.each([
+  ['en', 'index.html', ''],
+  ['de', 'de/index.html', '/de'],
+] as const)('home page %s (no JS)', (lang, file, prefix) => {
+  it('contains name, role and bio as server-rendered text', () => {
+    const text = html(file).textContent;
+    expect(text).toContain(NAME);
+    expect(text).toContain(ROLE[lang]);
+    expect(text).toContain(BIO[lang]);
+  });
+
+  it('links to CV, projects, blog, contact and the reading mode', () => {
+    const links = hrefs(html(file));
+    for (const target of ['/read/cv/', '/read/projects/', '/read/blog/', '/read/']) {
+      expect(links).toContain(`${prefix}${target}`);
+    }
+    expect(links.some((h) => h.startsWith('mailto:') || h.includes('#contact'))).toBe(true);
+  });
+
+  it('has meta description and Open Graph tags', () => {
+    const doc = html(file);
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBeTruthy();
+    for (const prop of ['og:title', 'og:description', 'og:url', 'og:type', 'og:locale']) {
+      expect(doc.querySelector(`meta[property="${prop}"]`)?.getAttribute('content'), prop).toBeTruthy();
+    }
+    expect(doc.querySelector('html')?.getAttribute('lang')).toBe(lang);
+  });
+
+  it('provides the terminal mount points: #terminal-root with data-lang and a valid inline #content-index', () => {
+    const doc = html(file);
+    expect(doc.querySelector('#terminal-root')?.getAttribute('data-lang')).toBe(lang);
+    const script = doc.querySelector('script#content-index');
+    expect(script?.getAttribute('type')).toBe('application/json');
+    const index = contentIndexSchema.parse(JSON.parse(script?.textContent ?? ''));
+    expect(index.lang).toBe(lang);
+  });
+});
+
+describe('hreflang and canonical', () => {
+  const pages = htmlFiles().filter((f) => f === 'index.html' || f.startsWith('read/') || f.startsWith('de/'));
+
+  it('covers the expected reading-mode pages', () => {
+    const urls = pages.map(urlOf);
+    for (const u of ['/read/', '/read/blog/', '/read/projects/', '/read/journey/', '/read/cv/', '/read/about/', '/read/now/', '/read/search/', '/read/imprint/', '/read/privacy/', '/de/read/cv/', '/de/read/blog/']) {
+      expect(urls).toContain(u);
+    }
+    expect(urls).not.toContain('/de/read/imprint/');
+  });
+
+  it.each(pages)('%s has a canonical url on the site origin', (file) => {
+    const canonical = html(file).querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
+    expect(canonical.startsWith(ORIGIN + '/')).toBe(true);
+  });
+
+  it.each(pages.filter((f) => !/read\/(imprint|privacy)\//.test(f) && !f.includes(EN_ONLY)))('%s has hreflang en and de alternates', (file) => {
+    const doc = html(file);
+    const alt = (l: string) => doc.querySelector(`link[rel="alternate"][hreflang="${l}"]`)?.getAttribute('href') ?? '';
+    expect(alt('en').startsWith(ORIGIN)).toBe(true);
+    expect(alt('de').startsWith(ORIGIN + '/de/')).toBe(true);
+    expect(doc.querySelector('link[rel="alternate"][hreflang="x-default"]')).not.toBeNull();
+  });
+
+  it('German-only pages carry only a de alternate', () => {
+    const doc = html('read/imprint/index.html');
+    expect(doc.querySelector('html')?.getAttribute('lang')).toBe('de');
+    expect(doc.querySelector('link[rel="alternate"][hreflang="de"]')).not.toBeNull();
+    expect(doc.querySelector('link[rel="alternate"][hreflang="en"]')).toBeNull();
+  });
+});
+
+describe('content index JSON', () => {
+  it.each(['en', 'de'] as const)('/index/%s.json validates against ContentIndex', (lang) => {
+    const index = contentIndexSchema.parse(JSON.parse(read(`index/${lang}.json`)));
+    expect(index.lang).toBe(lang);
+    expect(index.posts.length).toBeGreaterThan(0);
+    expect(index.projects.length).toBeGreaterThan(0);
+    expect(index.journey.length).toBeGreaterThan(0);
+    expect(index.cv.sections.length).toBeGreaterThan(0);
+  });
+
+  it('marks the EN-only post in the DE index and points to the DE notice page', () => {
+    const de = contentIndexSchema.parse(JSON.parse(read('index/de.json')));
+    const post = de.posts.find((p) => p.slug === EN_ONLY);
+    expect(post).toMatchObject({ lang: 'en', url: `/de/read/blog/${EN_ONLY}/` });
+  });
+});
+
+describe('one-language posts', () => {
+  it('renders a notice page at the DE url that links to the EN article and is not indexed', () => {
+    const doc = html(`de/read/blog/${EN_ONLY}/index.html`);
+    expect(doc.textContent).toContain('nur auf Englisch');
+    expect(hrefs(doc)).toContain(`/read/blog/${EN_ONLY}/`);
+    expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${ORIGIN}/read/blog/${EN_ONLY}/`);
+  });
+
+  it('the EN article itself is a full article', () => {
+    expect(html(`read/blog/${EN_ONLY}/index.html`).querySelector('article')).not.toBeNull();
+  });
+});
+
+describe('feeds and sitemap', () => {
+  it.each([
+    ['rss.xml', `${ORIGIN}/read/blog/`],
+    ['de/rss.xml', `${ORIGIN}/de/read/blog/`],
+  ])('%s is an RSS feed with items', (file, link) => {
+    const xml = read(file);
+    expect(xml).toContain('<rss');
+    expect(xml).toContain('<item>');
+    expect(xml).toContain(link);
+  });
+
+  it('the DE feed does not list the EN-only post', () => {
+    expect(read('de/rss.xml')).not.toContain(EN_ONLY);
+  });
+
+  it('home pages advertise the feed', () => {
+    expect(html('index.html').querySelector('link[rel="alternate"][type="application/rss+xml"]')?.getAttribute('href')).toBe('/rss.xml');
+  });
+
+  it('has a sitemap that excludes the JSON index', () => {
+    expect(exists('sitemap-index.xml')).toBe(true);
+    const sitemap = read('sitemap-0.xml');
+    expect(sitemap).toContain(`${ORIGIN}/read/cv/`);
+    expect(sitemap).not.toContain('/index/');
+  });
+
+  it('leaves noindex notice pages and the 404 page out of the sitemap', () => {
+    const sitemap = read('sitemap-0.xml');
+    expect(sitemap).not.toContain(`/de/read/blog/${EN_ONLY}/`);
+    expect(sitemap).toContain(`/read/blog/${EN_ONLY}/`);
+    expect(sitemap).not.toContain('404');
+  });
+});
+
+describe('legal pages and 404', () => {
+  it.each(['read/index.html', 'de/read/index.html', 'index.html', 'de/index.html'])('%s links to imprint and privacy', (file) => {
+    const links = hrefs(html(file));
+    expect(links).toContain('/read/imprint/');
+    expect(links).toContain('/read/privacy/');
+  });
+
+  it('has a 404 page with a way back', () => {
+    const links = hrefs(html('404.html'));
+    expect(links).toContain('/');
+    expect(links).toContain('/read/');
+  });
+
+  it('ships the initial .htaccess with the 404 document', () => {
+    expect(read('.htaccess')).toContain('ErrorDocument 404 /404.html');
+  });
+});
+
+describe('no external requests', () => {
+  const isLocal = (url: string) => url === '' || url.startsWith('/') || url.startsWith('#') || url.startsWith('data:') || url.startsWith(ORIGIN) || !/^[a-z]+:|^\/\//i.test(url);
+
+  it.each(htmlFiles())('%s loads nothing from other origins', (file) => {
+    const doc = html(file);
+    const loaded = [
+      ...doc.querySelectorAll('[src]').map((e) => e.getAttribute('src') ?? ''),
+      ...doc.querySelectorAll('[srcset]').flatMap((e) => (e.getAttribute('srcset') ?? '').split(',').map((s) => s.trim().split(/\s+/)[0] ?? '')),
+      ...doc.querySelectorAll('link[href]').map((e) => e.getAttribute('href') ?? ''),
+      ...doc.querySelectorAll('meta[property="og:image"]').map((e) => e.getAttribute('content') ?? ''),
+    ];
+    expect(loaded.filter((u) => !isLocal(u))).toEqual([]);
+    expect(read(file)).not.toMatch(/url\(\s*['"]?(https?:)?\/\//);
+  });
+});
+
+describe('placeholders', () => {
+  it('the reading mode marks placeholder content', () => {
+    expect(html('read/index.html').textContent).toMatch(/[Ss]ample content|[Pp]laceholder/);
+    expect(html('de/read/index.html').textContent).toMatch(/Beispielinhalt|Platzhalter/);
+  });
+});

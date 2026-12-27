@@ -1,0 +1,9 @@
+lang: en
+name: "Thorben Dreier"
+role: "Software engineer for Bitcoin, digital assets and AI in banking"
+bio: "I build software that lets banks work with new kinds of money and new kinds of tools without losing what makes them trustworthy. Here I write about the engineering, the regulation around it and the things I tinker with on weekends."
+sampleNotice: "Sample content: texts, projects and dates are invented for this site until go-live."
+contact:
+  - label: "E-mail (placeholder)"
+    href: "mailto:hello@example.com"
+social: []

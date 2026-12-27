@@ -1,0 +1,9 @@
+lang: de
+name: "Thorben Dreier"
+role: "Softwareentwickler für Bitcoin, digitale Vermögenswerte und KI im Bankenumfeld"
+bio: "Ich baue Software, mit der Banken neue Formen von Geld und neue Werkzeuge nutzen können, ohne das zu verlieren, was sie vertrauenswürdig macht. Hier schreibe ich über die Technik, die Regulierung drumherum und das, woran ich am Wochenende bastle."
+sampleNotice: "Beispielinhalt: Texte, Projekte und Daten sind für diese Website bis zum Go-live erfunden."
+contact:
+  - label: "E-Mail (Platzhalter)"
+    href: "mailto:hello@example.com"
+social: []

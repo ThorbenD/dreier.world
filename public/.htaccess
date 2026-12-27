@@ -1,0 +1,7 @@
+# Initial Apache config for web host. Task 3 (deploy) completes it:
+# HTTPS, www -> apex, trailing slashes, caching and security headers.
+ErrorDocument 404 /404.html
+Options -Indexes
+DirectoryIndex index.html
+AddType application/json .json
+AddType application/wasm .wasm
