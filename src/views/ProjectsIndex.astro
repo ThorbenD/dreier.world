@@ -1,0 +1,36 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import { projectsFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const projects = await projectsFor(lang);
+---
+
+<ReadLayout lang={lang} title={`${ui.projects} · ${site.name}`} description={`${ui.projects}: ${site.role}`} alternates={{ en: readUrl('en', 'projects'), de: readUrl('de', 'projects') }} switchHref={readUrl(otherLang(lang), 'projects')}>
+  <h1>{ui.projects}</h1>
+  <ul class="card-list">
+    {
+      projects.map(({ entry, slug }) => (
+        <li class="card">
+          <h2>
+            <a href={readUrl(lang, `projects/${slug}`)}>{entry.data.title}</a>
+          </h2>
+          <p class="meta">{entry.data.status}</p>
+          <p>{entry.data.summary}</p>
+          {entry.data.stack.length > 0 && (
+            <ul class="tags" aria-label={ui.stack}>
+              {entry.data.stack.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</ReadLayout>

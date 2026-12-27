@@ -1,0 +1,53 @@
+---
+import type { Lang } from '../lib/content-index/types';
+import { absoluteUrl, feedUrl } from '../lib/urls';
+import '../styles/tokens.css';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Site-relative url of this page in each language it exists in. */
+  alternates: Partial<Record<Lang, string>>;
+  /** Defaults to this page's own url in `lang`. */
+  canonical?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article' | 'profile';
+}
+
+const { lang, title, description, alternates, canonical, noindex = false, ogType = 'website' } = Astro.props;
+const self = alternates[lang] ?? Astro.url.pathname;
+const canonicalUrl = absoluteUrl(canonical ?? self);
+const xDefault = alternates.en ?? alternates.de;
+const locale = lang === 'de' ? 'de_DE' : 'en_GB';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    {
+      !noindex &&
+        (Object.entries(alternates) as [Lang, string][]).map(([l, href]) => <link rel="alternate" hreflang={l} href={absoluteUrl(href)} />)
+    }
+    {!noindex && xDefault && <link rel="alternate" hreflang="x-default" href={absoluteUrl(xDefault)} />}
+    <link rel="alternate" type="application/rss+xml" title="RSS" href={feedUrl(lang)} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:site_name" content="dreier.world" />
+    <meta name="twitter:card" content="summary" />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

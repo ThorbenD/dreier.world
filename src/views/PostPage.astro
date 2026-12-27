@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import type { ResolvedPost } from '../lib/content-index/build';
+import { allPosts, siteFor, type Post } from '../lib/content';
+import { formatDate, t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang, post } = Astro.props as { lang: Lang; post: ResolvedPost<Post> };
+const ui = t(lang);
+const site = await siteFor(lang);
+const other = otherLang(lang);
+const path = `blog/${post.slug}`;
+const translated = (await allPosts()).some((p) => p.slug === post.slug && p.lang === other && !p.draft);
+const alternates = post.fallback ? { [post.lang]: readUrl(post.lang, path) } : translated ? { en: readUrl('en', path), de: readUrl('de', path) } : { [lang]: readUrl(lang, path) };
+const original = readUrl(post.lang, path);
+const { Content } = await render(post.entry);
+---
+
+{
+  post.fallback ? (
+    <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} canonical={original} noindex switchHref={original}>
+      <section class="notice-page">
+        <h1 lang={post.lang}>{post.title}</h1>
+        <p>{ui.onlyInOther}</p>
+        <p lang={post.lang}>{post.description}</p>
+        <p>
+          <a class="button" href={original} hreflang={post.lang}>
+            {ui.readInOther}
+          </a>
+        </p>
+      </section>
+    </ReadLayout>
+  ) : (
+    <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} ogType="article" switchHref={translated ? readUrl(other, path) : undefined}>
+      <article class="prose" data-pagefind-body>
+        <header>
+          <h1>{post.title}</h1>
+          <p class="meta">
+            {ui.published} <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date, lang)}</time>
+            {post.updated && (
+              <>
+                · {ui.updated} <time datetime={post.updated.toISOString().slice(0, 10)}>{formatDate(post.updated, lang)}</time>
+              </>
+            )}
+          </p>
+          {post.tags.length > 0 && (
+            <ul class="tags" aria-label="Tags">
+              {post.tags.map((tag) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          )}
+        </header>
+        <Content />
+      </article>
+    </ReadLayout>
+  )
+}

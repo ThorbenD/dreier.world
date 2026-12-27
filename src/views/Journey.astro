@@ -1,0 +1,29 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import { journeyFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const entries = await journeyFor(lang);
+---
+
+<ReadLayout lang={lang} title={`${ui.journey} · ${site.name}`} description={`${ui.journey}: ${site.role}`} alternates={{ en: readUrl('en', 'journey'), de: readUrl('de', 'journey') }} switchHref={readUrl(otherLang(lang), 'journey')}>
+  <h1>{ui.journey}</h1>
+  <ol class="timeline">
+    {
+      entries.map((e) => (
+        <li class="timeline__item">
+          <p class="meta">
+            <time datetime={e.date}>{e.date}</time> · {ui.journeyKinds[e.kind]}
+          </p>
+          <h2>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h2>
+          <p>{e.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</ReadLayout>

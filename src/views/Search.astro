@@ -1,0 +1,70 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import { siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const noResults = lang === 'de' ? 'Keine Treffer.' : 'No results.';
+---
+
+<ReadLayout lang={lang} title={`${ui.search} · ${site.name}`} description={ui.searchLabel} alternates={{ en: readUrl('en', 'search'), de: readUrl('de', 'search') }} switchHref={readUrl(otherLang(lang), 'search')}>
+  <h1>{ui.search}</h1>
+  <form class="search" role="search" data-search data-no-results={noResults} action="" onsubmit="return false">
+    <label for="search-input">{ui.searchLabel}</label>
+    <input id="search-input" type="search" name="q" autocomplete="off" disabled />
+  </form>
+  <p class="search__status" aria-live="polite" data-search-status></p>
+  <ol class="search__results" data-search-results></ol>
+  <noscript><p>{ui.searchNoJs} <a href={readUrl(lang, 'blog')}>{ui.allPosts}</a></p></noscript>
+</ReadLayout>
+
+<script>
+  type Hit = { url: string; meta: { title?: string }; excerpt: string };
+  type Pagefind = {
+    init(): Promise<void>;
+    debouncedSearch(q: string): Promise<{ results: { data(): Promise<Hit> }[] } | null>;
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-search]');
+  const input = form?.querySelector<HTMLInputElement>('input[type="search"]');
+  const list = document.querySelector<HTMLOListElement>('[data-search-results]');
+  const status = document.querySelector<HTMLElement>('[data-search-status]');
+
+  if (form && input && list && status) {
+    const bundle = '/pagefind/pagefind.js';
+    const pagefind = (await import(/* @vite-ignore */ bundle)) as Pagefind;
+    await pagefind.init();
+    input.disabled = false;
+    const q = new URLSearchParams(location.search).get('q');
+
+    const run = async () => {
+      const query = input.value.trim();
+      const search = await pagefind.debouncedSearch(query);
+      if (!search) return; // superseded by a newer keystroke
+      const hits = await Promise.all(search.results.slice(0, 10).map((r) => r.data()));
+      list.replaceChildren(
+        ...hits.map((hit) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = hit.url;
+          a.textContent = hit.meta.title ?? hit.url;
+          const p = document.createElement('p');
+          p.innerHTML = hit.excerpt; // Pagefind escapes content and only adds <mark>
+          li.append(a, p);
+          return li;
+        }),
+      );
+      status.textContent = query && hits.length === 0 ? (form.dataset.noResults ?? '') : '';
+    };
+
+    input.addEventListener('input', run);
+    if (q) {
+      input.value = q;
+      void run();
+    }
+  }
+</script>

@@ -1,0 +1,39 @@
+# Dateless profile. No stations, years or education details (data minimisation); the full CV is available on request.
+lang: en
+sections:
+  - title: Focus
+    items:
+      - title: "Crypto & digital assets in banking"
+        text: "Platforms through which bank customers buy, sell and hold crypto assets; settlement and compliance for tokenised assets."
+      - title: "Fullstack engineering in regulated environments"
+        text: "Customer platforms and apps where accessibility (BFSG, WCAG AA) and regulation (MiFID, MiCAR) are hard requirements."
+      - title: "Bitcoin & Lightning"
+        text: "Atomic delivery-versus-payment with HTLCs and Taproot Assets; open source."
+  - title: Tech stack
+    items:
+      - title: "Backend"
+        text: "Java & Spring Boot, Go, C# & .NET, microservices (Kafka), PostgreSQL, REST & GraphQL"
+      - title: "Frontend & mobile"
+        text: "TypeScript, Vue.js, Nuxt.js, Dart & Flutter, Kotlin & Swift"
+      - title: "Platform & operations"
+        text: "Kubernetes, Docker, Helm, GitLab CI/CD, Keycloak, Grafana & Prometheus, ELK stack"
+      - title: "Testing & quality"
+        text: "Playwright, Perfecto, Vitest, Sentry"
+  - title: Methods
+    items:
+      - title: "Agile development"
+        text: "Scrum, SAFe, user story mapping, estimation"
+      - title: "Architecture"
+        text: "Domain-driven design, arc42, C4 model, UML"
+      - title: "Requirements"
+        text: "Requirements analysis, technical specification, prototyping"
+  - title: Languages
+    items:
+      - title: "German"
+        text: "Native"
+      - title: "English"
+        text: "Business fluent"
+  - title: Full CV
+    items:
+      - title: "On request"
+        text: "Write to contact@dreier.world or message me on LinkedIn (linkedin.com/in/thorben-dreier)."
