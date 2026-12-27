@@ -1,0 +1,73 @@
+name: Deploy to web host
+
+# Push to main = build, test, upload to the webspace.
+# Manual run: choose dry run to see what would change without changing it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (show changes only)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://dreier.world/
+    env:
+      DEPLOY_METHOD: ${{ vars.DEPLOY_METHOD || 'rsync' }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - name: SSH key and known host
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$KNOWN_HOSTS" || { echo "DEPLOY_KNOWN_HOSTS secret missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          fi
+      - name: Install lftp (SFTP fallback)
+        if: env.DEPLOY_METHOD == 'sftp'
+        run: sudo apt-get update -q && sudo apt-get install -yq lftp
+      - name: Upload
+        env:
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_SFTP_PASSWORD }}
+        run: bash .github/scripts/deploy.sh
+      - name: Smoke test
+        if: env.DRY_RUN == '0'
+        run: |
+          curl -fsS -o /dev/null -w '%{http_code} /\n' https://dreier.world/
+          curl -fsS -o /dev/null -w '%{http_code} /de/\n' https://dreier.world/de/
+          curl -fsS -o /dev/null -w '%{http_code} /read/cv/\n' https://dreier.world/read/cv/
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://dreier.world/no-such-page)" = 404
+          curl -sI http://www.dreier.world/ | grep -i '^location: https://dreier.world/'
