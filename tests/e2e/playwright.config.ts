@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
-// Set E2E_BASE_URL (e.g. http://localhost:4321 from `npm run preview`) to test the real site.
+// Runs against the built site (`npm run build` first) served by `astro preview`.
+// Set E2E_BASE_URL to test another server, e.g. a deployed preview.
 const external = process.env.E2E_BASE_URL;
 const port = 4400;
 
@@ -15,7 +16,7 @@ export default defineConfig({
   webServer: external
     ? undefined
     : {
-        command: `npx vite --config tests/e2e/vite.config.ts --port ${port} --strictPort`,
+        command: `npx astro preview --port ${port} --ignore-lock`,
         cwd: repo,
         url: `http://localhost:${port}/`,
         reuseExistingServer: !process.env.CI,

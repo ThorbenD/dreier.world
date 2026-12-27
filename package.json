@@ -1,6 +1,7 @@
 {
   "name": "dreier-world",
   "private": true,
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "description": "dreier.world: terminal home, reading mode and design previews",
@@ -16,7 +17,8 @@
     "check:content": "node tools/previews/check-content.mjs",
     "check:preview": "node tools/previews/check-preview.mjs",
     "test:terminal": "vitest run tests/terminal",
-    "test:e2e:terminal": "playwright test -c tests/e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:terminal": "playwright test -c tests/e2e/playwright.config.ts terminal.spec.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -2,7 +2,7 @@
 
 ## How it works
 
-- `.github/workflows/ci.yml` runs on every PR and every push except `main`: `npm ci`, `npm run check`, `npm run build`, CSP hashes (`tools/deploy/csp-hashes.mjs`), `npm test`, e2e (`npm run test:e2e` if present), Apache `.htaccess` tests (`tests/htaccess/run.sh`), deploy script tests (`tests/deploy/dry-run.sh`). It uploads the tested `dist/` as artifact `site`.
+- `.github/workflows/ci.yml` runs on every PR and every push except `main`: `npm ci`, `npm run check`, `npm run build`, CSP hashes (`tools/deploy/csp-hashes.mjs`), `npm test`, e2e against the built site (`npm run test:e2e`), Apache `.htaccess` tests (`tests/htaccess/run.sh`), deploy script tests (`tests/deploy/dry-run.sh`), then checks that `dist/.htaccess` still carries the CSP hashes. It uploads the tested `dist/` as artifact `site`.
 - `.github/workflows/deploy.yml` runs on every push to `main` (and manually): the same CI jobs, then it uploads exactly that tested `dist/` with `.github/scripts/deploy.sh`, then runs a smoke test against https://dreier.world/.
   - **A push or merge to `main` deploys to production automatically.**
   - Manual run (Actions → Deploy to web host → Run workflow): `dry_run` is ticked by default and only lists the changes.
