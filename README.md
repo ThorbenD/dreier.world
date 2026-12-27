@@ -7,7 +7,7 @@ Source of [dreier.world](https://dreier.world), Thorben Dreier's personal websit
 - [Astro](https://astro.build) (static output), TypeScript
 - [Pagefind](https://pagefind.app) for search
 - Vitest and Playwright for tests
-- Hosted on the web host (Apache, see `public/.htaccess`)
+- Static hosting on Apache (see `public/.htaccess`), deployed via GitHub Actions over SSH/rsync
 
 ## Run, test, build
 
