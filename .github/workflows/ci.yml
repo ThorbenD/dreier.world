@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main runs the same jobs via deploy.yml
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Add CSP hashes for inline scripts
+        run: node tools/deploy/csp-hashes.mjs dist
+      - run: npm test
+      - name: E2E tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e --if-present
+      - name: Apache .htaccess tests
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq apache2
+          HTTPD=/usr/sbin/apache2 MODDIR=/usr/lib/apache2/modules bash tests/htaccess/run.sh
+      - name: Deploy script tests
+        run: bash tests/deploy/dry-run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          include-hidden-files: true # keeps dist/.htaccess
+          retention-days: 7
