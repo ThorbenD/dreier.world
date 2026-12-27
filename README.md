@@ -20,7 +20,10 @@ npm run check      # astro check + tsc
 npm test           # unit and build tests (vitest)
 npm run build      # static site in dist/ (incl. search index)
 npm run preview    # serve dist/ locally
+npm run test:e2e   # Playwright against the built dist/
 ```
+
+Favicons and the default share image (`public/favicon.*`, `apple-touch-icon.png`, `og.png`) come from `node tools/brand/make-images.mjs`; re-run it when the name or role changes.
 
 More checks (e2e, `.htaccess`, deploy dry run) are listed in [`docs/deploy.md`](docs/deploy.md#local-checks).
 

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const POST = '/read/blog/keys-policies-patience/';
@@ -187,6 +188,19 @@ test.describe('icon buttons', () => {
         return (space - overflow) / size;
       });
       expect(gap).toBeGreaterThanOrEqual(0.35);
+    });
+  }
+});
+
+test.describe('reading mode accessibility, 375 px', () => {
+  phoneOnly();
+
+  for (const path of ['/read/', '/de/read/', POST, '/read/projects/']) {
+    test(`${path} has no WCAG 2.1 AA axe violations, colours open`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator('[data-colours-toggle]').tap();
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     });
   }
 });
