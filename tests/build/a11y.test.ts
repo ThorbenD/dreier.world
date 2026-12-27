@@ -19,11 +19,16 @@ afterAll(async () => {
 
 const PAGES = ['/', '/de/', '/read/', '/read/blog/keys-policies-patience/', '/de/read/blog/sourdough-and-debugging/', '/read/projects/', '/read/journey/', '/de/read/cv/', '/read/search/', '/read/imprint/', '/404.html'];
 
-describe.each(['light', 'dark'] as const)('reading mode accessibility (%s)', (scheme) => {
+const THEMES = ['fjord', 'salbei', 'tresor'].flatMap((palette) => (['light', 'dark'] as const).map((scheme) => [palette, scheme] as const));
+
+describe.each(THEMES)('reading mode accessibility (%s, %s)', (palette, scheme) => {
   it.each(PAGES)('%s has no WCAG 2.1 AA axe violations', async (page) => {
     const context = await browser.newContext({ colorScheme: scheme });
+    // Fjord is the default and also runs without a stored choice, as a first visit does.
+    if (palette !== 'fjord') await context.addInitScript((p) => localStorage.setItem('dw-palette', p), palette);
     const tab = await context.newPage();
     await tab.goto(server.base + page);
+    expect(await tab.evaluate(() => document.documentElement.dataset.palette ?? 'fjord')).toBe(palette);
     const result = await new AxeBuilder({ page: tab }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     await context.close();
     expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);

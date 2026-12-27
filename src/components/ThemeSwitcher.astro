@@ -1,0 +1,60 @@
+---
+/*
+ * Palette (Fjord, Salbei, Tresor) and mode (light, dark, system) switcher.
+ * Shares state with the terminal's `theme` command via src/lib/theme.ts.
+ * Without JavaScript it stays hidden; the site then follows the system setting.
+ */
+import type { Lang } from '../lib/content-index/types';
+import { t } from '../lib/i18n';
+import { PALETTES } from '../lib/theme';
+
+const { lang, compact = false } = Astro.props as { lang: Lang; compact?: boolean };
+const ui = t(lang);
+const names = { fjord: 'Fjord', salbei: 'Salbei', tresor: 'Tresor' } as const;
+---
+
+<div class:list={['theme-switcher', { 'theme-switcher--compact': compact }]} role="group" aria-label={ui.themeLabel} hidden data-theme-switcher>
+  <span class="theme-switcher__label">{ui.themeLabel}</span>
+  <span class="theme-switcher__set">
+    {
+      PALETTES.map((p) => (
+        <button type="button" class={`theme-swatch theme-swatch--${p}`} data-palette-btn={p} aria-pressed="false">
+          <span class="theme-swatch__dot" aria-hidden="true" />
+          <span class="theme-swatch__name">{names[p]}</span>
+        </button>
+      ))
+    }
+  </span>
+  <span class="theme-switcher__set">
+    <button type="button" class="theme-mode" data-mode-btn="light" aria-pressed="false">{ui.themeLight}</button>
+    <button type="button" class="theme-mode" data-mode-btn="dark" aria-pressed="false">{ui.themeDark}</button>
+    <button type="button" class="theme-mode" data-mode-btn="auto" aria-pressed="false">{ui.themeAuto}</button>
+  </span>
+</div>
+
+<script>
+  import { isMode, isPalette, readTheme, setTheme } from '../lib/theme';
+
+  function sync() {
+    const st = readTheme();
+    document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((root) => {
+      root.hidden = false;
+      root.querySelectorAll<HTMLButtonElement>('[data-palette-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.paletteBtn === st.palette)));
+      root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeBtn === (st.mode ?? 'auto'))));
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest?.<HTMLButtonElement>('[data-palette-btn], [data-mode-btn]');
+    if (!b) return;
+    const p = b.dataset.paletteBtn;
+    const m = b.dataset.modeBtn;
+    if (isPalette(p)) setTheme({ palette: p });
+    else if (m === 'auto') setTheme({ mode: null });
+    else if (isMode(m)) setTheme({ mode: m });
+    sync();
+  });
+  // The terminal's `theme` command changes <html> too; keep the buttons in step.
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-mode'] });
+  sync();
+</script>

@@ -2,6 +2,7 @@
 import type { Lang } from '../lib/content-index/types';
 import { absoluteUrl, feedUrl } from '../lib/urls';
 import '../styles/tokens.css';
+import { EARLY_THEME_SCRIPT } from '../lib/theme';
 
 export interface Props {
   lang: Lang;
@@ -27,6 +28,7 @@ const locale = lang === 'de' ? 'de_DE' : 'en_GB';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={EARLY_THEME_SCRIPT} />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}

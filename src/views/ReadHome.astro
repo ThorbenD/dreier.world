@@ -14,6 +14,7 @@ const projects = (await projectsFor(lang)).filter((p) => p.entry.data.featured);
 ---
 
 <ReadLayout lang={lang} title={`${ui.readingMode} · ${site.name}`} description={site.bio} alternates={{ en: readUrl('en'), de: readUrl('de') }}>
+  <div class="read-home">
   <section class="read-hero">
     <h1>{site.name}</h1>
     <p class="read-hero__role">{site.role}</p>
@@ -24,12 +25,12 @@ const projects = (await projectsFor(lang)).filter((p) => p.entry.data.featured);
       <li><a href={`${readUrl(lang, 'about')}#contact`}>{ui.contact}</a></li>
     </ul>
   </section>
-  <section aria-labelledby="latest">
+  <section class="read-home__posts" aria-labelledby="latest">
     <h2 id="latest">{ui.latestPosts}</h2>
     <PostList lang={lang} posts={posts} />
     <p><a href={readUrl(lang, 'blog')}>{ui.allPosts}</a></p>
   </section>
-  <section aria-labelledby="featured">
+  <section class="read-home__projects" aria-labelledby="featured">
     <h2 id="featured">{ui.featuredProjects}</h2>
     <ul class="card-list">
       {
@@ -43,4 +44,5 @@ const projects = (await projectsFor(lang)).filter((p) => p.entry.data.featured);
     </ul>
     <p><a href={readUrl(lang, 'projects')}>{ui.allProjects}</a></p>
   </section>
+  </div>
 </ReadLayout>

@@ -3,9 +3,9 @@ import { render } from 'astro:content';
 import ReadLayout from '../layouts/ReadLayout.astro';
 import type { Lang } from '../lib/content-index/types';
 import type { ResolvedPost } from '../lib/content-index/build';
-import { allPosts, siteFor, type Post } from '../lib/content';
+import { allPosts, postsFor, siteFor, type Post } from '../lib/content';
 import { formatDate, t } from '../lib/i18n';
-import { otherLang, readUrl } from '../lib/urls';
+import { homeUrl, otherLang, readUrl } from '../lib/urls';
 
 const { lang, post } = Astro.props as { lang: Lang; post: ResolvedPost<Post> };
 const ui = t(lang);
@@ -15,7 +15,9 @@ const path = `blog/${post.slug}`;
 const translated = (await allPosts()).some((p) => p.slug === post.slug && p.lang === other && !p.draft);
 const alternates = post.fallback ? { [post.lang]: readUrl(post.lang, path) } : translated ? { en: readUrl('en', path), de: readUrl('de', path) } : { [lang]: readUrl(lang, path) };
 const original = readUrl(post.lang, path);
-const { Content } = await render(post.entry);
+const { Content, headings } = await render(post.entry);
+const toc = headings.filter((h) => h.depth === 2);
+const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !== post.slug).slice(0, 3);
 ---
 
 {
@@ -34,27 +36,58 @@ const { Content } = await render(post.entry);
     </ReadLayout>
   ) : (
     <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} ogType="article" switchHref={translated ? readUrl(other, path) : undefined}>
-      <article class="prose" data-pagefind-body>
-        <header>
-          <h1>{post.title}</h1>
-          <p class="meta">
-            {ui.published} <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date, lang)}</time>
-            {post.updated && (
-              <>
-                · {ui.updated} <time datetime={post.updated.toISOString().slice(0, 10)}>{formatDate(post.updated, lang)}</time>
-              </>
+      <div class="post-layout">
+        {toc.length > 0 && (
+          <nav class="post-toc" aria-labelledby="toc-title">
+            <h2 id="toc-title">{ui.onThisPage}</h2>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <article class="prose" data-pagefind-body>
+          <header>
+            <h1>{post.title}</h1>
+            <p class="meta">
+              {ui.published} <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date, lang)}</time>
+              {post.updated && (
+                <>
+                  · {ui.updated} <time datetime={post.updated.toISOString().slice(0, 10)}>{formatDate(post.updated, lang)}</time>
+                </>
+              )}
+            </p>
+            {post.tags.length > 0 && (
+              <ul class="tags" aria-label="Tags">
+                {post.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
             )}
+          </header>
+          <Content />
+          <p class="term-hint-line">
+            <a href={`${homeUrl(lang)}`}>{ui.backToTerminal}</a> <code>read {post.slug}</code>
           </p>
-          {post.tags.length > 0 && (
-            <ul class="tags" aria-label="Tags">
-              {post.tags.map((tag) => (
-                <li>{tag}</li>
+        </article>
+        {more.length > 0 && (
+          <aside class="post-more" aria-labelledby="more-title">
+            <h2 id="more-title">{ui.morePosts}</h2>
+            <ul>
+              {more.map((m) => (
+                <li>
+                  <a href={readUrl(lang, `blog/${m.slug}`)} lang={m.fallback ? m.lang : undefined}>{m.title}</a>
+                  <time datetime={m.date.toISOString().slice(0, 10)}>{formatDate(m.date, lang)}</time>
+                </li>
               ))}
             </ul>
-          )}
-        </header>
-        <Content />
-      </article>
+            <p><a href={readUrl(lang, 'blog')}>{ui.allPosts}</a></p>
+          </aside>
+        )}
+      </div>
     </ReadLayout>
   )
 }

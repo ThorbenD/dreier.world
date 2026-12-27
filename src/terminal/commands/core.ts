@@ -1,5 +1,6 @@
 import type { Command, TerminalContext } from '../types';
 import type { VNode } from '../vfs';
+import { MODES, PALETTES, effectiveMode, isMode, isPalette, readTheme, setTheme, type Mode, type Palette } from '../../lib/theme';
 
 const pathComplete =
   (filter?: (n: VNode) => boolean) =>
@@ -128,26 +129,35 @@ export const lang: Command = {
   },
 };
 
-const THEMES = ['dark', 'light'];
+const THEME_WORDS = [...PALETTES, ...MODES, 'auto'];
+const PALETTE_NAMES: Record<Palette, string> = { fjord: 'Fjord', salbei: 'Salbei', tresor: 'Tresor' };
 export const theme: Command = {
   name: 'theme',
-  summary: { en: 'Change the colour theme', de: 'Ändert das Farbschema' },
-  complete: () => THEMES,
+  aliases: ['farbe'],
+  summary: { en: 'Colours: theme fjord | salbei | tresor | light | dark', de: 'Farben: theme fjord | salbei | tresor | light | dark' },
+  complete: (args) => THEME_WORDS.filter((w) => !args.slice(0, -1).includes(w)),
   run(args, ctx) {
-    const want = args[0];
-    if (!want || !THEMES.includes(want)) {
-      ctx.print(L(ctx, `Themes: ${THEMES.join(', ')}. Usage: theme <name>`, `Farbschemata: ${THEMES.join(', ')}. Aufruf: theme <name>`));
-      ctx.printSuggestions(THEMES.map((th) => `theme ${th}`));
+    const words = args.map((a) => a.toLowerCase());
+    const bad = words.find((w) => !THEME_WORDS.includes(w));
+    if (bad || !words.length) {
+      if (bad) ctx.print(L(ctx, `theme: unknown theme '${bad.slice(0, 40)}'`, `theme: unbekanntes Farbschema '${bad.slice(0, 40)}'`), { style: 'error' });
+      const cur = readTheme();
+      const mode = cur.mode ?? L(ctx, `auto (${effectiveMode(cur)})`, `automatisch (${effectiveMode(cur)})`);
+      ctx.print(L(ctx, `Current: ${PALETTE_NAMES[cur.palette]}, ${mode}`, `Aktuell: ${PALETTE_NAMES[cur.palette]}, ${mode}`));
+      ctx.print(L(ctx, 'Palettes: fjord, salbei, tresor. Modes: light, dark, auto (follows your system).', 'Paletten: fjord, salbei, tresor. Modus: light, dark, auto (folgt deinem System).'), { style: 'dim' });
+      for (const p of PALETTES) ctx.printCommand(`theme ${p}`, `theme ${p}`);
+      ctx.printSuggestions(['theme fjord', 'theme salbei', 'theme tresor', effectiveMode(cur) === 'dark' ? 'theme light' : 'theme dark']);
       return;
     }
-    const shell = document.querySelector<HTMLElement>('.term');
-    if (shell) shell.dataset.theme = want;
-    try {
-      localStorage.setItem('dw-theme', want);
-    } catch {
-      /* storage may be unavailable (private mode); theme still applies for this visit */
+    const change: { palette?: Palette; mode?: Mode | null } = {};
+    for (const w of words) {
+      if (isPalette(w)) change.palette = w;
+      else if (isMode(w)) change.mode = w;
+      else change.mode = null;
     }
-    ctx.print(L(ctx, `Theme set to ${want}.`, `Farbschema: ${want}.`));
+    const next = setTheme(change);
+    const mode = next.mode ?? L(ctx, `auto (${effectiveMode(next)})`, `automatisch (${effectiveMode(next)})`);
+    ctx.print(L(ctx, `Theme: ${PALETTE_NAMES[next.palette]}, ${mode}. The reading mode uses it too.`, `Farbschema: ${PALETTE_NAMES[next.palette]}, ${mode}. Der Lesemodus übernimmt es.`));
+    ctx.printSuggestions([effectiveMode(next) === 'dark' ? 'theme light' : 'theme dark', ...PALETTES.filter((p) => p !== next.palette).map((p) => `theme ${p}`)]);
   },
 };
-

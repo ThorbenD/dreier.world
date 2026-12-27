@@ -1,149 +1,388 @@
 /*
- * Terminal styles: neutral placeholder. Task 4 replaces the look via tokens.css
- * and this file. Variables fall back to local defaults so this file works alone.
+ * Look slot: terminal, look B ("Morgen"). Colours and fonts come from tokens.css.
+ * Lean p10k prompt with a frame, friendly proportional greeting, pill chips.
+ * Wide screens: the terminal uses the width and gains a side panel (.term-aside).
  */
-.term {
-  --t-bg: var(--term-bg, #1b1d23);
-  --t-fg: var(--term-fg, #e6e6e6);
-  --t-dim: var(--term-dim, #a9adb8);
-  --t-accent: var(--term-accent, #8cc4ff);
-  --t-error: var(--term-error, #ff9a9a);
-  --t-ok: var(--term-ok, #9be59b);
-  --t-link: var(--term-link, #9fd0ff);
-  --t-seg1: var(--term-seg1, #3a4150);
-  --t-seg2: var(--term-seg2, #2c5d8f);
-  --t-seg3: var(--term-seg3, #4a4f5c);
-  --t-chip-bg: var(--term-chip-bg, #2a2e37);
-  --t-font: var(--term-font, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+body:has(.term-mounted) {
+  background: var(--color-bg);
+}
 
+.home-shell {
+  max-width: var(--page-max);
+  margin-inline: auto;
+}
+.has-terminal .home-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.term {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   box-sizing: border-box;
-  padding: 0 0 1rem;
-  background: var(--t-bg);
-  color: var(--t-fg);
-  font: 15px/1.5 var(--t-font);
+  padding: 0 var(--gutter) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--term-size) / 1.6 var(--font-mono);
 }
-.term[data-theme='light'] {
-  --t-bg: #fafafa;
-  --t-fg: #1d1f24;
-  --t-dim: #545a66;
-  --t-accent: #0b5cad;
-  --t-error: #b3261e;
-  --t-ok: #1e6b2a;
-  --t-link: #0b5cad;
-  --t-seg1: #dde1e8;
-  --t-seg2: #c9dcf2;
-  --t-seg3: #e5e7eb;
-  --t-chip-bg: #e9ecf1;
+.home.term-mounted {
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 .term-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--t-seg3);
-  color: var(--t-dim);
+  gap: var(--space-3);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--space-3) 0;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+}
+.term-title {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .term-readmode {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--t-accent);
-  border-radius: 999px;
-  color: var(--t-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 1.1em;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: var(--step-0);
   text-decoration: none;
   white-space: nowrap;
 }
-.term-readmode:hover { background: var(--t-chip-bg); }
+.term-readmode::before {
+  content: '\f405';
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.term-readmode:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
 
-.term-output { padding: 1rem 1rem 0; overflow-wrap: anywhere; }
-.term-out { white-space: pre-wrap; min-height: 1.5em; }
-.term-echo { margin-top: 0.75rem; color: var(--t-dim); }
-.term-heading { font-weight: 700; }
-.term-accent { color: var(--t-accent); }
-.term-dim, .term-boot { color: var(--t-dim); }
-.term-error { color: var(--t-error); }
-.term-notice { color: var(--t-accent); }
-.term-hint { color: var(--t-dim); font-style: italic; margin-top: 0.5rem; }
-.term-link { color: var(--t-link); }
+.term-output {
+  padding-top: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.term-output > * {
+  max-width: 110ch;
+}
+.term-out {
+  white-space: pre-wrap;
+  min-height: 1.6em;
+}
+.term-echo {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+}
+.term-heading {
+  font-weight: 700;
+}
+.term-accent {
+  color: var(--color-primary);
+}
+.term-dim,
+.term-boot {
+  color: var(--color-muted);
+}
+.term-error {
+  color: var(--color-error);
+}
+.term-notice {
+  color: var(--color-primary);
+}
+.term-hint {
+  color: var(--color-muted);
+  font-style: italic;
+  margin-top: var(--space-2);
+}
+.term-link {
+  color: var(--color-link);
+  text-underline-offset: 3px;
+}
 .term-cmd {
   all: unset;
   cursor: pointer;
   white-space: pre-wrap;
-  color: inherit;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+  text-underline-offset: 3px;
 }
-.term-cmd:hover, .term-cmd:focus-visible { text-decoration: underline; }
-.term-dir .term-cmd { color: var(--t-accent); font-weight: 700; }
+.term-cmd:hover {
+  text-decoration-color: currentColor;
+}
+.term-dir .term-cmd {
+  color: var(--color-primary);
+  font-weight: 700;
+}
 
+/* Greeting: the first boot lines speak like a person, in the reading face. */
+.term-output > .term-heading:nth-child(2) {
+  margin-top: var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--step-4);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  white-space: normal;
+}
+.term-output > .term-accent:nth-child(3) {
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--step-1);
+  white-space: normal;
+}
+.term-output > .term-out:nth-child(4) {
+  margin-block: var(--space-2) var(--space-3);
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* Lean prompt: ╭─ dir on git ········· status time ─╮ / ╰─❯ input */
 .term-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem 0;
+  margin-top: var(--space-3);
 }
-.term-prompt, .term-rprompt { display: inline-flex; }
-.term-seg { padding: 0 0.6em; background: var(--t-seg1); }
-.term-seg:first-child { border-radius: 0.6em 0 0 0.6em; }
-.term-seg:last-child { border-radius: 0 0.6em 0.6em 0; clip-path: polygon(0 0, calc(100% - 0.5em) 0, 100% 50%, calc(100% - 0.5em) 100%, 0 100%); padding-right: 1em; }
-.term-rprompt .term-seg:last-child { clip-path: none; padding-right: 0.6em; }
-.term-seg-dir { background: var(--t-seg2); font-weight: 700; }
-.term-seg-git { background: var(--t-seg3); }
-.term-seg-ok { color: var(--t-ok); }
-.term-seg-err { color: var(--t-error); }
-.term-rprompt { margin-left: auto; color: var(--t-dim); }
+.term-prompt {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.6ch;
+  white-space: pre;
+}
+.term-prompt::after {
+  content: '';
+  flex: 1;
+  min-width: 2ch;
+  margin-inline: 1ch;
+  border-bottom: 2px dotted var(--color-border);
+}
+.term-rprompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8ch;
+  white-space: pre;
+}
+.term-seg-frame {
+  color: var(--color-frame);
+}
+.term-seg-dir {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.term-seg-on,
+.term-seg-time {
+  color: var(--color-muted);
+}
+.term-seg-git {
+  color: var(--color-accent);
+}
+.term-seg-ok {
+  color: var(--color-ok);
+}
+.term-seg-err {
+  color: var(--color-error);
+}
 
-.term-field { position: relative; flex: 1 1 12rem; min-width: 8rem; }
+.term-field {
+  position: relative;
+  flex: 1 0 100%;
+  order: 3;
+  min-width: 8rem;
+  padding-left: 4ch;
+}
+.term-field::before {
+  content: '╰─❯';
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  color: var(--color-frame);
+  font-weight: 700;
+  white-space: pre;
+}
 .term-input {
   width: 100%;
   box-sizing: border-box;
   padding: 0.2rem 0;
   border: 0;
   background: transparent;
-  color: var(--t-fg);
+  color: var(--color-text);
   font: inherit;
-  caret-color: var(--t-accent);
+  caret-color: var(--color-caret);
 }
-.term-input:focus { outline: none; }
-.term-line:focus-within { box-shadow: inset 0 -2px 0 var(--t-accent); }
+.term-input:focus {
+  outline: none;
+}
+.term-line:focus-within .term-field::before {
+  color: var(--color-accent);
+}
+.term-line:focus-within {
+  box-shadow: inset 0 -2px 0 var(--color-focus);
+}
 .term-ghost-wrap {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 4ch;
   padding: 0.2rem 0;
   pointer-events: none;
   white-space: pre;
   overflow: hidden;
 }
-.term-mirror { visibility: hidden; }
-.term-ghost { color: var(--t-dim); }
+.term-mirror {
+  visibility: hidden;
+}
+.term-ghost {
+  color: var(--color-ghost);
+}
 
-.term-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem 0; }
+.term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
 .term-chip {
   min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--t-seg3);
-  border-radius: 999px;
-  background: var(--t-chip-bg);
-  color: var(--t-fg);
+  padding: 0 1.1em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
-.term-chip:hover { border-color: var(--t-accent); }
-.term-chip:focus-visible, .term-readmode:focus-visible, .term-link:focus-visible, .term-cmd:focus-visible {
-  outline: 2px solid var(--t-accent);
+.term-chip:hover {
+  border-color: var(--color-accent);
+}
+.term-chip:focus-visible,
+.term-readmode:focus-visible,
+.term-link:focus-visible,
+.term-cmd:focus-visible,
+.intent:focus-visible,
+.aside-post:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-.term-anim { animation: term-in 220ms steps(24, end) both; animation-delay: calc(var(--i, 0) * 90ms); }
+/* Side panel next to the terminal on wide screens; only with a running terminal. */
+.term-aside {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .has-terminal .home-shell {
+    grid-template-columns: minmax(0, 1fr) clamp(19rem, 26vw, 27rem);
+    column-gap: var(--space-5);
+    padding-right: var(--gutter);
+  }
+  .has-terminal .term-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-self: start;
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding-block: calc(var(--space-3) + 44px + var(--space-4)) var(--space-4);
+    font-family: var(--font-body);
+  }
+}
+.term-aside h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.intents,
+.aside-posts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.intent,
+.aside-post {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-chip-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--step-0);
+  text-align: left;
+  cursor: pointer;
+}
+.intent:hover,
+.aside-post:hover {
+  background: var(--color-hover);
+}
+.intent__cmd {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+.intent__runs {
+  color: var(--color-muted);
+}
+.intent__cmd code {
+  font: inherit;
+}
+.aside-post {
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.aside-post time {
+  color: var(--color-muted);
+  font-size: var(--step--1);
+}
+
+.term-anim {
+  animation: term-in 220ms steps(24, end) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
 /* Reveal like typed output; no opacity change, so colour contrast stays intact at every frame. */
-@keyframes term-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes term-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .term-anim { animation: none; }
 }
 
-@media (max-width: 480px) {
-  .term { font-size: 14px; }
-  .term-rprompt { display: none; }
+@media (max-width: 640px) {
+  .term-rprompt,
+  .term-prompt::after {
+    display: none;
+  }
+  .term-seg-on {
+    display: none;
+  }
 }
