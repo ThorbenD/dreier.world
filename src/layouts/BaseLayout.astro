@@ -3,6 +3,7 @@ import type { Lang } from '../lib/content-index/types';
 import { absoluteUrl, feedUrl } from '../lib/urls';
 import '../styles/tokens.css';
 import { EARLY_THEME_SCRIPT } from '../lib/theme';
+import { siteFor } from '../lib/content';
 
 export interface Props {
   lang: Lang;
@@ -21,6 +22,10 @@ const self = alternates[lang] ?? Astro.url.pathname;
 const canonicalUrl = absoluteUrl(canonical ?? self);
 const xDefault = alternates.en ?? alternates.de;
 const locale = lang === 'de' ? 'de_DE' : 'en_GB';
+// Default share image (tools/brand/make-images.mjs); shows name and role.
+const site = await siteFor(lang);
+const ogImage = absoluteUrl('/og.png');
+const ogImageAlt = `${site.name}: ${site.role} · dreier.world`;
 ---
 
 <!doctype html>
@@ -30,6 +35,9 @@ const locale = lang === 'de' ? 'de_DE' : 'en_GB';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={EARLY_THEME_SCRIPT} />
     <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
@@ -46,7 +54,13 @@ const locale = lang === 'de' ? 'de_DE' : 'en_GB';
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content={locale} />
     <meta property="og:site_name" content="dreier.world" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <slot name="head" />
   </head>
   <body>

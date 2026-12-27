@@ -1,6 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contentIndexSchema } from '../../src/lib/content-index/schema';
-import { assertBuilt, exists, hrefs, html, htmlFiles, ORIGIN, read, urlOf } from './helpers';
+import { assertBuilt, DIST, exists, hrefs, html, htmlFiles, ORIGIN, read, urlOf } from './helpers';
 
 const NAME = 'Thorben Dreier';
 const ROLE = { en: 'Software engineer for Bitcoin, digital assets and AI in banking', de: 'Softwareentwickler für Bitcoin, digitale Vermögenswerte und KI im Bankenumfeld' };
@@ -188,5 +190,43 @@ describe('placeholders', () => {
 describe('content security policy', () => {
   it.each(htmlFiles())('%s has no inline event handler attributes (blocked by the CSP)', (file) => {
     expect(read(file)).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
+  });
+});
+
+describe('share images and icons', () => {
+  const pngSize = (rel: string) => {
+    const buf = fs.readFileSync(path.join(DIST, rel));
+    expect(buf.subarray(1, 4).toString()).toBe('PNG');
+    return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  };
+
+  it.each(htmlFiles())('%s has a large share card with a local default image', (file) => {
+    const doc = html(file);
+    const og = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? '';
+    expect(og.startsWith(ORIGIN + '/')).toBe(true);
+    expect(exists(new URL(og).pathname.slice(1))).toBe(true);
+    expect(doc.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('1200');
+    expect(doc.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe('630');
+    expect(doc.querySelector('meta[property="og:image:alt"]')?.getAttribute('content')).toBeTruthy();
+    expect(doc.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary_large_image');
+    expect(doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(og);
+  });
+
+  it('the default share image is a 1200x630 PNG', () => {
+    expect(pngSize('og.png')).toEqual([1200, 630]);
+  });
+
+  it.each(htmlFiles())('%s links the SVG favicon and the 32 px fallback', (file) => {
+    const doc = html(file);
+    expect(doc.querySelector('link[rel="icon"][type="image/svg+xml"]')?.getAttribute('href')).toBe('/favicon.svg');
+    expect(doc.querySelector('link[rel="icon"][sizes="32x32"]')?.getAttribute('href')).toBe('/favicon.ico');
+  });
+
+  it('ships favicon.svg, a 32 px favicon.ico and the apple touch icon', () => {
+    expect(read('favicon.svg')).toContain('<svg');
+    const ico = fs.readFileSync(path.join(DIST, 'favicon.ico'));
+    expect(ico.readUInt16LE(2)).toBe(1); // icon type
+    expect([ico[6], ico[7]]).toEqual([32, 32]);
+    expect(pngSize('apple-touch-icon.png')).toEqual([180, 180]);
   });
 });
