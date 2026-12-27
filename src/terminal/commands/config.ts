@@ -37,7 +37,7 @@ export const config: Command = {
         ['suggestions', s.suggestions],
         ['theme', `${th.palette} ${th.mode ?? `auto (${effectiveMode(th)})`}`],
       ];
-      for (const [k, v] of rows) ctx.printParts([{ text: k.padEnd(13), cmd: `config ${k}`, cls: 'term-help-name' }, v]);
+      for (const [k, v] of rows) ctx.printParts([{ text: k, cmd: `config ${k}`, cls: 'term-help-name' }, `${' '.repeat(13 - k.length)}${v}`]);
       ctx.printParts([L(ctx, 'Change one: ', 'Ändern: '), { text: 'config cursor bar', cmd: 'config cursor bar' }, L(ctx, ', reset all: ', ', alles zurück: '), { text: 'config reset', cmd: 'config reset' }], { style: 'dim' });
       return;
     }
