@@ -170,7 +170,7 @@ test.describe('keyboard only, desktop', () => {
 
     await page.keyboard.type('c');
     await page.keyboard.press('Tab');
-    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(6);
+    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(11);
     await expect(page.locator('.term-completions')).toContainText('-- My CV');
     await page.keyboard.press('Control+u');
 
@@ -296,5 +296,116 @@ test.describe('motion', () => {
     await expect(page.locator('.term')).toHaveAttribute('data-motion', 'full');
     expect(await page.locator('.term-anim').count()).toBeGreaterThan(0);
     await ctx.close();
+  });
+});
+
+test.describe('Tab completion like zsh', () => {
+  const list = (page: Page) => page.locator('.term-completions');
+  const cands = (page: Page) => page.locator('.term-completions [data-candidate]');
+  const selected = (page: Page) => page.locator('.term-completions [aria-selected="true"]');
+
+  /** The list must really be on screen, inside the terminal window, not cut off or scrolled away. */
+  async function expectListOnScreen(page: Page) {
+    await expect(list(page)).toBeVisible();
+    const { list: l, screen: s, vw } = await page.evaluate(() => {
+      const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const c = r('.term-completions');
+      const sc = r('.term-screen');
+      return { list: { top: c.top, bottom: c.bottom, right: c.right }, screen: { top: sc.top, bottom: sc.bottom }, vw: document.documentElement.clientWidth };
+    });
+    expect(l.top).toBeGreaterThanOrEqual(s.top - 1);
+    expect(l.bottom).toBeLessThanOrEqual(s.bottom + 1);
+    expect(l.right).toBeLessThanOrEqual(vw + 1);
+  }
+
+  test('gi + Tab completes the hidden git', async ({ page }) => {
+    await page.goto('/');
+    await input(page).fill('gi');
+    await input(page).press('Tab');
+    await expect(input(page)).toHaveValue('git ');
+  });
+
+  test('c + Tab lists candidates; Tab, Shift+Tab and arrows select; Enter accepts', async ({ page }, info) => {
+    await page.goto('/');
+    await expect(out(page)).toContainText('Thorben Dreier');
+    const echoes = await out(page).locator('.term-echo').count();
+    await input(page).pressSequentially('c');
+    await input(page).press('Tab');
+    await expect(cands(page)).toHaveCount(11);
+    await expect(list(page)).toContainText('cv-- My CV');
+    await expect(selected(page)).toHaveCount(0);
+    await expectListOnScreen(page);
+    await expect(page.locator('.term-completion-status')).toHaveText('11 completions');
+    await input(page).press('Tab');
+    await expect(selected(page)).toHaveText(/^cat/);
+    await expect(input(page)).toHaveValue('cat ');
+    await expect(page.locator('.term-ghost')).toHaveText('');
+    await expect(page.locator('.term-completion-status')).toHaveText('cat, 1 of 11');
+    await page.screenshot({ path: `tests/e2e/.out/shots/${info.project.name}-c-menu.png` });
+    await input(page).press('Tab');
+    await expect(input(page)).toHaveValue('cd ');
+    await input(page).press('Shift+Tab');
+    await expect(input(page)).toHaveValue('cat ');
+    await input(page).press('ArrowDown');
+    await expect(input(page)).toHaveValue('cd ');
+    await input(page).press('Enter');
+    await expect(list(page)).toBeHidden();
+    await expect(input(page)).toHaveValue('cd ');
+    await expect(out(page).locator('.term-echo')).toHaveCount(echoes);
+  });
+
+  test('Esc and typing leave the menu', async ({ page }) => {
+    await page.goto('/');
+    await input(page).pressSequentially('c');
+    await input(page).press('Tab');
+    await input(page).press('Tab');
+    await input(page).press('Escape');
+    await expect(list(page)).toBeHidden();
+    await expect(input(page)).toHaveValue('cat ');
+    await input(page).fill('');
+    await input(page).pressSequentially('g');
+    await input(page).press('Tab');
+    await expect(list(page)).toBeVisible();
+    await input(page).pressSequentially('i');
+    await expect(list(page)).toBeHidden();
+  });
+
+  test('g + Tab lists git and the git aliases', async ({ page }, info) => {
+    await page.goto('/');
+    await input(page).pressSequentially('g');
+    await input(page).press('Tab');
+    await expect(input(page)).toHaveValue('g');
+    const names = await page.locator('.term-completions .term-cand-name').allTextContents();
+    expect(names.map((n) => n.trim())).toEqual(expect.arrayContaining(['g', 'git', 'gst', 'glog']));
+    await expectListOnScreen(page);
+    await page.screenshot({ path: `tests/e2e/.out/shots/${info.project.name}-g-list.png` });
+  });
+
+  test('cd + Tab lists the directories; a click takes one', async ({ page }, info) => {
+    await page.goto('/');
+    await input(page).pressSequentially('cd ');
+    await input(page).press('Tab');
+    const dirs = (await page.locator('.term-completions .term-cand-name').allTextContents()).map((n) => n.trim());
+    expect(dirs.length).toBeGreaterThan(1);
+    for (const d of dirs) expect(d).toMatch(/\/$/);
+    await expect(cands(page).first()).toBeVisible();
+    await expectListOnScreen(page);
+    await page.screenshot({ path: `tests/e2e/.out/shots/${info.project.name}-cd-list.png` });
+    const first = (await cands(page).first().textContent())!.trim();
+    await cands(page).first().click();
+    await expect(input(page)).toHaveValue(`cd ${first}`);
+    await expect(list(page)).toBeHidden();
+  });
+
+  test('the Tab key of the phone key row lists and selects', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone project only');
+    await page.goto('/');
+    await input(page).fill('c');
+    await key(page, 'tab').tap();
+    await expect(cands(page)).toHaveCount(11);
+    await expectListOnScreen(page);
+    await key(page, 'tab').tap();
+    await expect(selected(page)).toHaveText(/^cat/);
+    await expect(input(page)).toHaveValue('cat ');
   });
 });

@@ -1,7 +1,7 @@
 import type { Command, TerminalContext } from '../types';
 import { HINTS } from '../hints';
 import { readHome } from '../i18n';
-import { cat, cd, clear, help, ls, pwd } from './core';
+import { cat, cd, clear, commandComplete, help, ls, pathComplete, pwd } from './core';
 
 const L = (ctx: TerminalContext, en: string, de: string) => (ctx.lang === 'de' ? de : en);
 const isRmRfRoot = (args: string[]) => args.some((a) => /^-[a-z]*r[a-z]*f|^-[a-z]*f[a-z]*r/i.test(a)) && args.some((a) => a === '/' || a === '/*' || a === '~');
@@ -44,6 +44,13 @@ export const sudo: Command = {
   name: 'sudo',
   hidden: true,
   summary: { en: 'Become root. Allegedly.', de: 'Root werden. Angeblich.' },
+  // Like zsh: a command first, then that command's own arguments.
+  complete(args, ctx) {
+    if (args.length <= 1) return commandComplete(args, ctx);
+    const name = args[0].toLowerCase();
+    const cmd = ctx.commands().find((c) => c.name === name || c.aliases?.includes(name));
+    return cmd?.complete?.(args.slice(1), ctx) ?? [];
+  },
   run(args, ctx) {
     if (args[0] === 'rm' && isRmRfRoot(args.slice(1))) {
       ctx.print(L(ctx, 'Nice try. Even root cannot delete a website that lives in your browser cache.', 'Netter Versuch. Selbst root kann keine Website löschen, die in deinem Browser-Cache wohnt.'));
@@ -58,6 +65,7 @@ export const rm: Command = {
   name: 'rm',
   hidden: true,
   summary: { en: 'Delete files (read-only here)', de: 'Dateien löschen (hier schreibgeschützt)' },
+  complete: pathComplete(),
   run(args, ctx) {
     if (isRmRfRoot(args)) {
       ctx.print(L(ctx, 'Deleting / … 3% … 41% … 99% …', 'Lösche / … 3 % … 41 % … 99 % …'), { style: 'dim' });
@@ -84,6 +92,7 @@ export const vim: Command = {
   aliases: ['vi', 'nvim', 'nano', 'emacs'],
   hidden: true,
   summary: { en: 'Open an editor. Good luck getting out.', de: 'Öffnet einen Editor. Viel Glück beim Rauskommen.' },
+  complete: pathComplete(),
   run(args, ctx) {
     ctx.print(L(ctx, 'Starting editor… you have been in vim for 3 years now.', 'Starte Editor … du bist jetzt seit 3 Jahren in vim.'), { style: 'dim' });
     ctx.print(L(ctx, 'Relax: type :q! — or anything else. You are already out. Files here are read-only anyway.', 'Keine Sorge: :q! — oder irgendwas. Du bist schon draußen. Die Dateien hier sind eh schreibgeschützt.'));
@@ -130,6 +139,8 @@ const ps = (name: string, aliases: string[], target: Command, zsh: string, opts:
   aliases,
   hidden: true,
   summary: { en: `PowerShell/cmd habit, runs ${zsh}`, de: `PowerShell-/cmd-Gewohnheit, startet ${zsh}` },
+  complete: target.complete,
+  options: target.options,
   async run(args, ctx) {
     const joke = L(ctx, `PowerShell detected. Cute. This is zsh, so I ran: ${zsh}`, `PowerShell erkannt. Süß. Das hier ist zsh, also lief: ${zsh}`);
     if (!opts.after) ctx.print(joke, { style: 'dim' });

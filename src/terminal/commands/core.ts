@@ -5,10 +5,14 @@ import { readHome } from '../i18n';
 import { ALIASES } from '../aliases';
 import { MODES, PALETTES, effectiveMode, isMode, isPalette, readTheme, setTheme, type Mode, type Palette } from '../../lib/theme';
 
-const pathComplete =
+export const pathComplete =
   (filter?: (n: VNode) => boolean) =>
   (args: string[], ctx: TerminalContext): string[] =>
     ctx.fs.complete(args[args.length - 1] ?? '', ctx.fs.cwd, filter);
+
+/** Command names for the word being typed: every command once a letter is typed, else only the visible ones. */
+export const commandComplete = (args: string[], ctx: TerminalContext): string[] =>
+  ctx.commands().filter((c) => args[args.length - 1] || !c.hidden).map((c) => c.name);
 
 export const L = (ctx: TerminalContext, en: string, de: string) => (ctx.lang === 'de' ? de : en);
 const NO_SUCH = (ctx: TerminalContext) => L(ctx, 'No such file or directory', 'Datei oder Verzeichnis nicht gefunden');
@@ -298,7 +302,7 @@ export const man: Command = {
   name: 'man',
   usage: 'man <command>',
   summary: { en: 'Manual page of a command', de: 'Handbuchseite eines Befehls' },
-  complete: (_args, ctx) => ctx.commands().filter((c) => !c.hidden).map((c) => c.name),
+  complete: (args, ctx) => (args.length > 1 ? [] : commandComplete(args, ctx)),
   run(args, ctx) {
     if (!args[0]) {
       ctx.print(L(ctx, 'What manual page do you want?', 'Welche Handbuchseite möchtest du?'));
