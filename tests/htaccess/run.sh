@@ -20,6 +20,18 @@ SLUG="$(ls "$DIST/read/blog" | grep -v index.html | head -1)"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=dreier.world' \
   -keyout "$WORK/key.pem" -out "$WORK/cert.pem" >/dev/null 2>&1
 
+# Load each module from MODDIR; skip modules compiled into httpd (e.g. unixd on
+# Debian/Ubuntu apache2), which have no .so file and must not be loaded.
+MODULES=""
+for m in mpm_prefork_module:mod_mpm_prefork.so authz_core_module:mod_authz_core.so unixd_module:mod_unixd.so mime_module:mod_mime.so dir_module:mod_dir.so alias_module:mod_alias.so rewrite_module:mod_rewrite.so headers_module:mod_headers.so expires_module:mod_expires.so setenvif_module:mod_setenvif.so deflate_module:mod_deflate.so filter_module:mod_filter.so ssl_module:mod_ssl.so; do
+  name="${m%%:*}"; file="${m#*:}"
+  if [ -f "$MODDIR/$file" ]; then
+    MODULES+="LoadModule $name $MODDIR/$file"$'\n'
+  elif ! "$HTTPD" -l 2>/dev/null | grep -q "${file%.so}.c"; then
+    echo "module $file not found in $MODDIR and not built in"; exit 2
+  fi
+done
+
 cat >"$WORK/httpd.conf" <<EOF
 ServerRoot "$WORK"
 PidFile "$WORK/httpd.pid"
@@ -29,19 +41,7 @@ DefaultRuntimeDir "$WORK"
 ServerName dreier.world
 Listen 127.0.0.1:$HTTP_PORT
 Listen 127.0.0.1:$HTTPS_PORT
-LoadModule mpm_prefork_module $MODDIR/mod_mpm_prefork.so
-LoadModule authz_core_module $MODDIR/mod_authz_core.so
-LoadModule unixd_module $MODDIR/mod_unixd.so
-LoadModule mime_module $MODDIR/mod_mime.so
-LoadModule dir_module $MODDIR/mod_dir.so
-LoadModule alias_module $MODDIR/mod_alias.so
-LoadModule rewrite_module $MODDIR/mod_rewrite.so
-LoadModule headers_module $MODDIR/mod_headers.so
-LoadModule expires_module $MODDIR/mod_expires.so
-LoadModule setenvif_module $MODDIR/mod_setenvif.so
-LoadModule deflate_module $MODDIR/mod_deflate.so
-LoadModule filter_module $MODDIR/mod_filter.so
-LoadModule ssl_module $MODDIR/mod_ssl.so
+$MODULES
 TypesConfig /dev/null
 DocumentRoot "$DIST"
 <Directory "$DIST">
