@@ -1,0 +1,21 @@
+Content licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Thorben Dreier
+
+This licence covers the content of dreier.world: everything under
+src/content/** and the texts and images written or made by Thorben Dreier
+elsewhere in this repository (for example posts, pages, CV, project
+descriptions and photos).
+
+You are free to share and adapt this material for any purpose, even
+commercially, as long as you give appropriate credit ("Thorben Dreier,
+dreier.world"), provide a link to the licence and indicate if changes were
+made. You may not apply legal terms or technological measures that legally
+restrict others from doing anything the licence permits.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by/4.0/
+
+The code of this repository is licensed separately under the MIT License
+(see LICENSE). Third-party files, such as fonts, keep their own licences
+(see the licence files next to them, e.g. public/fonts/LICENSES.md).
