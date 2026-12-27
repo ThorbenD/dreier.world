@@ -522,6 +522,11 @@ h3 {
 .post-more time {
   color: var(--color-muted);
 }
+/* Touch targets of at least 24 px (WCAG 2.5.8). */
+.post-more a {
+  display: inline-block;
+  padding-block: 3px;
+}
 .post-toc {
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
