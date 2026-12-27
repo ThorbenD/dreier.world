@@ -23,7 +23,7 @@ Thorben baut eine persönliche Website unter **dreier.world**. Vorbild für Aufb
 - Eine Übersichtsseite, die alle 10 nebeneinander zeigt und zu jeder führt.
 
 **Nicht-Ziele**
-- Kein Astro-Projekt, kein Build-System, kein Deployment auf den Webspace in dieser Phase.
+- Kein Astro-Projekt, kein Build-System, kein Deployment in dieser Phase.
 - Keine echten Artikel, kein echtes Impressum, keine finalen Texte.
 - Keine vollständige Website: nur die unten genannten Ansichten.
 
@@ -124,7 +124,7 @@ Entschieden bzw. vorgeschlagen, damit die Vorschauen dazu passen:
 - **Technik:** Neuaufbau mit Astro (statische Ausgabe), ausgewählte MIT-lizenzierte Muster von steipete.me übernehmen (OG-Bilder, Lesezeit, Suche, Dunkelmodus-Skript, Markdown-Varianten), kein Fork. (Empfehlung aus der Analyse, Thorben hat nicht widersprochen.)
 - **Sprachen:** EN unter `dreier.world/`, DE unter `dreier.world/de/`, Umschalter; ein Artikel darf nur in einer Sprache existieren. (Thorben: beide Sprachen; URL-Schema ist Orchestrator-Vorschlag.)
 - **Bereiche:** Startseite (Hero mit Wer/Was/CTAs, ausgewählte Projekte, neueste Artikel), Blog, Projekte, Über mich, Werdegang/„Gerade beschäftigt mich“, Lebenslauf/Kontakt, Impressum und Datenschutz (Pflicht).
-- **Hosting:** Webspace, Build und Upload per GitHub Actions (SFTP/rsync), `.htaccess` für 404, Weiterleitungen, HTTPS, Caching. Hosting-Tarif noch zu klären.
+- **Hosting:** Webspace, Build und Upload per GitHub Actions (SFTP/rsync), `.htaccess` für 404, Weiterleitungen, HTTPS, Caching.
 - Analysebericht: `.claude/brainstorm/2026-12-22-steipete-analysis.md` (nicht versioniert).
 
 ## 9. Dem Builder überlassen

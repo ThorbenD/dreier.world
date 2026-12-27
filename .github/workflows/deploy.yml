@@ -1,4 +1,4 @@
-name: Deploy to web host
+name: Deploy
 
 # Push to main = build, test, upload to the webspace.
 # Manual run: choose dry run to see what would change without changing it.

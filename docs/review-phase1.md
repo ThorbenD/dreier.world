@@ -133,7 +133,7 @@ New observation at the re-check, accepted without a fix: at 375 px the "CV" item
 
 `site-phase1` @ `d25133e` merged into this branch (fast-forward), then everything above was re-run: `npm run check` 0 errors; `npm test` 412/412; `npm run test:e2e` 43 passed (19 skipped by design); Apache test 16/16; deploy dry run 4/4; axe 0 violations on all 38 pages light + dark at 375 px and in the terminal after commands (EN/DE); 0 external requests; 0 CSP violations; theme persistence terminal <-> reading mode both ways and across reload; phone touch journey (CV, projects, contact, reading mode, colour switch, back to the terminal, search) without errors; Lighthouse table above.
 
-Open for go-live (not part of this review): real content, photo and imprint/privacy data (content worker), Thorben's acceptance on the preview, GitHub secrets/variables for web host, and a green CI run on GitHub for `d25133e` (still running when this was written).
+Open for go-live (not part of this review): real content, photo and imprint/privacy data (content worker), Thorben's acceptance on the preview, GitHub secrets/variables for the deploy, and a green CI run on GitHub for `d25133e` (still running when this was written).
 
 ## Preview
 
