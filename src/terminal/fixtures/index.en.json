@@ -1,0 +1,89 @@
+{
+  "lang": "en",
+  "site": {
+    "name": "Thorben Dreier",
+    "role": "Software engineer for Bitcoin, digital assets and AI in banking",
+    "bio": "Placeholder: I build software that lets banks work with new kinds of money and new kinds of tools without losing what makes them trustworthy.",
+    "contact": [{ "label": "Email", "href": "mailto:hello@example.com" }],
+    "social": [
+      { "label": "GitHub", "href": "https://github.com/example" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/example" }
+    ]
+  },
+  "posts": [
+    {
+      "slug": "keys-policies-patience",
+      "title": "Keys, policies and patience: notes on Bitcoin custody in a bank",
+      "description": "Holding Bitcoin for clients is less about clever cryptography and more about boring, testable rules.",
+      "date": "2026-11-18",
+      "tags": ["Bitcoin", "Banking"],
+      "url": "/read/blog/keys-policies-patience/",
+      "body": "Placeholder article. Custody is a policy problem first.\n\nA private key is just a number. Whoever can use it can move the funds."
+    },
+    {
+      "slug": "ai-that-cites-its-sources",
+      "title": "AI that cites its sources",
+      "description": "Why an assistant for compliance teams is only useful when every answer links back to its paragraph.",
+      "date": "2026-10-02",
+      "tags": ["AI", "Banking"],
+      "url": "/read/blog/ai-that-cites-its-sources/",
+      "body": "Placeholder article. Every answer must link back to the paragraph it came from."
+    },
+    {
+      "slug": "sourdough-and-debugging",
+      "title": "Sourdough and debugging",
+      "description": "A starter that refuses to rise teaches the same lesson as a flaky test.",
+      "date": "2026-06-30",
+      "tags": ["Hobby"],
+      "url": "/read/blog/sourdough-and-debugging/",
+      "body": "Placeholder article. Change one variable at a time and write everything down."
+    }
+  ],
+  "projects": [
+    {
+      "slug": "custody-policy-engine",
+      "title": "Custody policy engine",
+      "summary": "A rules engine that decides who may move which digital assets, when, and with how many approvals.",
+      "status": "In production (sample)",
+      "stack": ["Bitcoin", "Digital Assets", "TypeScript"],
+      "links": [{ "label": "Source code", "href": "https://github.com/example/custody" }],
+      "url": "/read/projects/custody-policy-engine/"
+    },
+    {
+      "slug": "review-assistant",
+      "title": "Document review assistant",
+      "summary": "An AI assistant that pre-reads long regulatory documents and always shows where each answer came from.",
+      "status": "Pilot (sample)",
+      "stack": ["AI", "LLM", "Python"],
+      "links": [],
+      "url": "/read/projects/review-assistant/"
+    },
+    {
+      "slug": "ledger-replay",
+      "title": "Ledger replay",
+      "summary": "A small open-source tool that replays a day of booking events against a test ledger.",
+      "status": "Side project (sample)",
+      "stack": ["Software Engineering", "Testing", "Rust"],
+      "links": [],
+      "url": "/read/projects/ledger-replay/"
+    }
+  ],
+  "journey": [
+    { "date": "2026", "title": "Placeholder: custody platform", "kind": "work", "text": "Sample entry: working on digital asset custody.", "url": "/read/projects/custody-policy-engine/" },
+    { "date": "2020", "title": "Placeholder: first bank project", "kind": "milestone", "text": "Sample entry: first project in banking." },
+    { "date": "2015", "title": "Placeholder: computer science degree", "kind": "education", "text": "Sample entry: studies." }
+  ],
+  "cv": {
+    "url": "/read/cv/",
+    "sections": [
+      { "title": "Experience", "items": [{ "title": "Software engineer (placeholder)", "org": "Sample Bank", "period": "2020 – today", "text": "Sample: Bitcoin custody and AI tooling." }] },
+      { "title": "Skills", "items": [{ "title": "TypeScript, Rust, Python (placeholder)" }] }
+    ]
+  },
+  "pages": {
+    "about": { "url": "/read/about/", "body": "Placeholder: I am a software engineer working where banking meets Bitcoin, digital assets and AI." },
+    "now": { "url": "/read/now/", "body": "Placeholder: writing test cases for approval rules together with an operations team." },
+    "imprint": { "url": "/read/imprint/" },
+    "privacy": { "url": "/read/privacy/" }
+  }
+}

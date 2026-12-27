@@ -7,3 +7,6 @@
 # Preview check tooling
 node_modules/
 tools/previews/out/
+
+# Terminal e2e output
+tests/e2e/.out/

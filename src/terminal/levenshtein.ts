@@ -1,0 +1,27 @@
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Closest candidate with distance <= max, or undefined. Long inputs are skipped cheaply. */
+export function nearest(word: string, candidates: string[], max = 2): string | undefined {
+  let best: string | undefined;
+  let bestDist = max + 1;
+  for (const c of candidates) {
+    if (Math.abs(c.length - word.length) > max) continue;
+    const d = levenshtein(word, c);
+    if (d < bestDist) {
+      best = c;
+      bestDist = d;
+    }
+  }
+  return best;
+}

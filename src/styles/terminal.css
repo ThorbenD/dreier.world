@@ -1,0 +1,148 @@
+/*
+ * Terminal styles: neutral placeholder. Task 4 replaces the look via tokens.css
+ * and this file. Variables fall back to local defaults so this file works alone.
+ */
+.term {
+  --t-bg: var(--term-bg, #1b1d23);
+  --t-fg: var(--term-fg, #e6e6e6);
+  --t-dim: var(--term-dim, #a9adb8);
+  --t-accent: var(--term-accent, #8cc4ff);
+  --t-error: var(--term-error, #ff9a9a);
+  --t-ok: var(--term-ok, #9be59b);
+  --t-link: var(--term-link, #9fd0ff);
+  --t-seg1: var(--term-seg1, #3a4150);
+  --t-seg2: var(--term-seg2, #2c5d8f);
+  --t-seg3: var(--term-seg3, #4a4f5c);
+  --t-chip-bg: var(--term-chip-bg, #2a2e37);
+  --t-font: var(--term-font, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 0 0 1rem;
+  background: var(--t-bg);
+  color: var(--t-fg);
+  font: 15px/1.5 var(--t-font);
+}
+.term[data-theme='light'] {
+  --t-bg: #fafafa;
+  --t-fg: #1d1f24;
+  --t-dim: #545a66;
+  --t-accent: #0b5cad;
+  --t-error: #b3261e;
+  --t-ok: #1e6b2a;
+  --t-link: #0b5cad;
+  --t-seg1: #dde1e8;
+  --t-seg2: #c9dcf2;
+  --t-seg3: #e5e7eb;
+  --t-chip-bg: #e9ecf1;
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--t-seg3);
+  color: var(--t-dim);
+}
+.term-readmode {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--t-accent);
+  border-radius: 999px;
+  color: var(--t-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.term-readmode:hover { background: var(--t-chip-bg); }
+
+.term-output { padding: 1rem 1rem 0; overflow-wrap: anywhere; }
+.term-out { white-space: pre-wrap; min-height: 1.5em; }
+.term-echo { margin-top: 0.75rem; color: var(--t-dim); }
+.term-heading { font-weight: 700; }
+.term-accent { color: var(--t-accent); }
+.term-dim, .term-boot { color: var(--t-dim); }
+.term-error { color: var(--t-error); }
+.term-notice { color: var(--t-accent); }
+.term-hint { color: var(--t-dim); font-style: italic; margin-top: 0.5rem; }
+.term-link { color: var(--t-link); }
+.term-cmd {
+  all: unset;
+  cursor: pointer;
+  white-space: pre-wrap;
+  color: inherit;
+}
+.term-cmd:hover, .term-cmd:focus-visible { text-decoration: underline; }
+.term-dir .term-cmd { color: var(--t-accent); font-weight: 700; }
+
+.term-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0;
+}
+.term-prompt, .term-rprompt { display: inline-flex; }
+.term-seg { padding: 0 0.6em; background: var(--t-seg1); }
+.term-seg:first-child { border-radius: 0.6em 0 0 0.6em; }
+.term-seg:last-child { border-radius: 0 0.6em 0.6em 0; clip-path: polygon(0 0, calc(100% - 0.5em) 0, 100% 50%, calc(100% - 0.5em) 100%, 0 100%); padding-right: 1em; }
+.term-rprompt .term-seg:last-child { clip-path: none; padding-right: 0.6em; }
+.term-seg-dir { background: var(--t-seg2); font-weight: 700; }
+.term-seg-git { background: var(--t-seg3); }
+.term-seg-ok { color: var(--t-ok); }
+.term-seg-err { color: var(--t-error); }
+.term-rprompt { margin-left: auto; color: var(--t-dim); }
+
+.term-field { position: relative; flex: 1 1 12rem; min-width: 8rem; }
+.term-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-fg);
+  font: inherit;
+  caret-color: var(--t-accent);
+}
+.term-input:focus { outline: none; }
+.term-line:focus-within { box-shadow: inset 0 -2px 0 var(--t-accent); }
+.term-ghost-wrap {
+  position: absolute;
+  inset: 0;
+  padding: 0.2rem 0;
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
+}
+.term-mirror { visibility: hidden; }
+.term-ghost { color: var(--t-dim); }
+
+.term-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem 0; }
+.term-chip {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--t-seg3);
+  border-radius: 999px;
+  background: var(--t-chip-bg);
+  color: var(--t-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.term-chip:hover { border-color: var(--t-accent); }
+.term-chip:focus-visible, .term-readmode:focus-visible, .term-link:focus-visible, .term-cmd:focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 2px;
+}
+
+.term-anim { animation: term-in 180ms ease-out both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes term-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .term-anim { animation: none; }
+}
+
+@media (max-width: 480px) {
+  .term { font-size: 14px; }
+  .term-rprompt { display: none; }
+}
