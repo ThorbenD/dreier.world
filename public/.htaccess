@@ -1,4 +1,4 @@
-# Apache config for dreier.world on the web host.
+# Apache config for dreier.world.
 # Tested by tests/htaccess/run.sh. The script-src hashes in the CSP are filled
 # in after the build by tools/deploy/csp-hashes.mjs (without them inline
 # scripts are blocked, never allowed).
