@@ -37,18 +37,6 @@ const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !=
   ) : (
     <ReadLayout lang={lang} title={`${post.title} · ${site.name}`} description={post.description} alternates={alternates} ogType="article" switchHref={translated ? readUrl(other, path) : undefined}>
       <div class="post-layout">
-        {toc.length > 0 && (
-          <nav class="post-toc" aria-labelledby="toc-title">
-            <h2 id="toc-title">{ui.onThisPage}</h2>
-            <ol>
-              {toc.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
         <article class="prose" data-pagefind-body>
           <header>
             <h1>{post.title}</h1>
@@ -68,7 +56,21 @@ const more = post.fallback ? [] : (await postsFor(lang)).filter((p) => p.slug !=
               </ul>
             )}
           </header>
-          <Content />
+          {toc.length > 0 && (
+            <nav class="post-toc" aria-labelledby="toc-title" data-pagefind-ignore>
+              <h2 id="toc-title">{ui.onThisPage}</h2>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          <div class="post-body">
+            <Content />
+          </div>
           <p class="term-hint-line">
             <a href={`${homeUrl(lang)}`}>{ui.backToTerminal}</a> <code>read {post.slug}</code>
           </p>

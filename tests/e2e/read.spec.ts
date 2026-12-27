@@ -120,8 +120,11 @@ test.describe('reading mode, desktop', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(POST);
     const toc = (await page.locator('.post-toc').boundingBox())!;
-    const article = (await page.locator('article').boundingBox())!;
-    expect(toc.x + toc.width).toBeLessThanOrEqual(article.x);
+    const title = (await page.locator('article h1').boundingBox())!;
+    const body = (await page.locator('article .post-body').boundingBox())!;
+    expect(toc.x + toc.width).toBeLessThanOrEqual(title.x);
+    expect(toc.y).toBeLessThanOrEqual(title.y + title.height); // side column starts at the top
+    expect(body.x).toBe(title.x);
   });
 
   test('focus ring uses the focus colour', async ({ page }) => {
