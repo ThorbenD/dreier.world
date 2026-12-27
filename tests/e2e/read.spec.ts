@@ -127,20 +127,35 @@ test.describe('reading mode, desktop', () => {
     expect(body.x).toBe(title.x);
   });
 
-  test('focus ring uses the focus colour', async ({ page }) => {
-    await page.goto('/read/');
-    await page.keyboard.press('Tab'); // skip link
-    await page.keyboard.press('Tab'); // brand link
-    const [outline, focus] = await page.evaluate(() => {
-      const probe = document.createElement('i');
-      probe.style.color = 'var(--color-focus)';
-      document.body.append(probe);
-      const want = getComputedStyle(probe).color;
-      probe.remove();
-      return [getComputedStyle(document.activeElement!).outlineColor, want];
-    });
-    expect(outline).toBe(focus);
-  });
+  for (const palette of ['fjord', 'salbei', 'tresor']) {
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`focus ring uses the focus colour (${palette}, ${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.addInitScript((p) => localStorage.setItem('dw-palette', p), palette);
+        await page.goto('/read/');
+        const want = await page.evaluate(() => {
+          const probe = document.createElement('i');
+          probe.style.color = 'var(--color-focus)';
+          document.body.append(probe);
+          const c = getComputedStyle(probe).color;
+          probe.remove();
+          return c;
+        });
+        const seen = new Set<string>();
+        for (let i = 0; i < 14; i++) {
+          await page.keyboard.press('Tab');
+          const [tag, outline, style] = await page.evaluate(() => {
+            const cs = getComputedStyle(document.activeElement!);
+            return [document.activeElement!.tagName + '.' + document.activeElement!.className, cs.outlineColor, cs.outlineStyle];
+          });
+          if (style === 'none') continue; // e.g. stretched card links ring their ::after
+          expect(outline, tag).toBe(want);
+          seen.add(tag);
+        }
+        expect(seen.size).toBeGreaterThan(5);
+      });
+    }
+  }
 
   test('home project cards are clickable as a whole', async ({ page }) => {
     await page.goto('/read/');
