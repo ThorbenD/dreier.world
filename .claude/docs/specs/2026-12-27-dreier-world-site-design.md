@@ -1,6 +1,6 @@
 # dreier.world – Website: Terminal, Desktop, Spielwelt, Lesemodus
 
-Stand: 2026-12-27 · Status: Entwurf zur Freigabe
+Stand: 2026-12-27 · Status: zur Freigabe (nach Builder-Check ergänzt)
 Ersetzt die Vorschau-Runden (`2026-12-23-design-previews-design.md`, `2026-12-27-design-previews-round2-design.md`) als Grundlage für die weitere Arbeit. Die Vorschauen 01–10 und das Moodboard bleiben als Referenz.
 
 ## 1. Absicht und Warum
@@ -35,6 +35,7 @@ Alle vier lesen **denselben Inhalt** (Markdown im Repo, EN und DE). Ein Artikel 
 - Begrüßung beim ersten Laden: kurzer „Boot“, Begrüßung mit Name, Rolle, 1–2 Sätzen, und gut sichtbar: **„Lesemodus“-Knopf** sowie 3–4 Startvorschläge.
 - **Easter Eggs** (Auswahl, erweiterbar): versteckte Befehle mit Hinweissystem (`help --all`, Hinweise in Ausgaben, optional Achievements); **Bilder und Videos im Terminal** als ANSI/ASCII-Darstellung (z. B. `view`/`open <datei>`); **ein Film im Terminal** als *eigene* ASCII-Animation (z. B. Geschichte des Bitcoin-Genesis-Blocks oder eines AI-Agenten); Klassiker wie `sudo`, `rm -rf /`, `exit`, `vim` mit witzigen Antworten; mindestens ein eigenes Mini-Spiel im Terminal.
 - Artikel im Terminal: `read <artikel>` zeigt den Artikel formatiert im Terminal **und** bietet den Link zur Lesemodus-Seite an.
+- **Umfang zum Go-live (Phase 1a):** Terminal-Kern (alle Kernbefehle, Vorschläge, Completion, Verlauf, Lesemodus-Knopf), Hinweissystem und die klassischen Gags (`sudo`, `rm -rf /`, `exit`, `vim` …). **Nach dem Go-live in kleinen Releases (Phase 1b):** ANSI-Bild-/Videoanzeige, eigener ASCII-Film, Terminal-Mini-Spiel, Achievements. Die Terminal-Engine wird von Anfang an so gebaut, dass diese als Befehle/Plugins dazukommen.
 
 ### 2.2 Desktop (Phase 2)
 - `desktop` startet eine Übergangsanimation in eine Fenster-Oberfläche. Zwei Stile, umschaltbar (z. B. `desktop mac` / `desktop win` und ein Schalter in der Oberfläche):
@@ -56,6 +57,16 @@ Alle vier lesen **denselben Inhalt** (Markdown im Repo, EN und DE). Ein Artikel 
 - Gestaltung visuell verwandt mit dem Terminal (gleiche Farbwelt, Nerd-/Mono-Akzente), aber **proportionale Fließtextschrift** und ruhige Lesespalte.
 - Jede Terminal-, Desktop- und Spiel-Ausgabe zu einem Inhalt hat einen Link auf dessen Lesemodus-Seite; der Lesemodus hat einen Link zurück zum Terminal.
 
+### 2.5 Inhaltsmodell (für alle Ansichten)
+Typisierte Collections, EN/DE:
+- **posts** – Blogartikel (Titel, Beschreibung, Datum, Aktualisiert, Tags, Entwurf, Featured, Sprache, Übersetzungsbezug).
+- **projects** – Projekte (Titel, Kurzbeschreibung, Status, Zeitraum, Stack/Themen, Links, Bild, Featured, ausführlicher Text).
+- **journey** – die „Chronik seiner Entwicklung“: Zeitleisten-Einträge (Datum/Zeitraum, Titel, Art: Beruf/Ausbildung/Projekt/Meilenstein/Hobby, Kurztext, optional Link auf Artikel/Projekt). Lesemodus-Seite `/read/journey`, Terminal-Befehl z. B. `history`/`journey`.
+- **cv** – strukturierte Daten (Stationen, Kenntnisse, Sprachen, Zertifikate) als Quelle für `/read/cv`, den Terminal-Befehl `cv` und spätere Desktop-Apps. Optional eine von Thorben gelieferte CV-PDF zum Download (Phase 1, falls vorhanden; automatische PDF-Erzeugung später).
+- **pages** – Über mich, „Gerade beschäftigt mich“ (Now), Impressum, Datenschutz.
+- **site** – Name, Rolle, Kurz-Bio, Kontaktwege, Social-Links.
+Beim Build entsteht daraus ein Inhaltsindex (JSON je Sprache), den Terminal, Desktop und Spiel lesen.
+
 ## 3. Ziele, Nicht-Ziele, Anti-Ziele
 
 **Ziele:** unverwechselbarer, spielerischer Auftritt, der Thorbens Technik-Kompetenz zeigt; Recruiter finden in ≤ 1 Klick alle Infos; ein Inhalt, vier Ansichten; zweisprachig; statisch gehostet beim Webhoster; Phase 1 früh live.
@@ -67,7 +78,8 @@ Alle vier lesen **denselben Inhalt** (Markdown im Repo, EN und DE). Ein Artikel 
 ## 4. Rahmenbedingungen
 
 - **Technik:** Astro (statische Ausgabe) als Fundament; Inhalte als Content Collections (Markdown/MDX, typisiertes Frontmatter). Terminal, Desktop und Spiel als clientseitige Inseln/Seiten, die einen beim Build erzeugten Inhaltsindex (JSON) lesen. Spiel mit three.js (Physik-Bibliothek dem Builder überlassen). Alle Abhängigkeiten frei lizenziert, alles lokal ausgeliefert, keine CDNs, keine externen Requests.
-- **Sprachen:** EN unter `/`, DE unter `/de/` (gilt für Lesemodus-URLs; Terminal/Desktop/Spiel schalten per `lang`/Schalter um und merken sich die Wahl). Ein Artikel darf nur in einer Sprache existieren (dann Hinweis in der anderen).
+- **URLs und Sprachen:** `/` = Terminal (EN), `/de/` = Terminal (DE). Lesemodus unter `/read/…` (EN) und `/de/read/…` (DE), z. B. `/read/blog/<slug>`, `/read/projects`, `/read/cv`, `/read/journey`. `/desktop` und `/play` (Phase 2/3) mit Sprachwahl über gespeicherte Einstellung bzw. `?lang=`. `lang de|en` im Terminal wechselt auf die jeweilige Start-URL. `hreflang`/`canonical` zwischen den Sprachversionen; Impressum/Datenschutz unter `/read/imprint` und `/read/privacy` (deutsch, beide Sprachen verlinken dorthin). Ein Artikel darf nur in einer Sprache existieren (dann Hinweis in der anderen).
+- **Indexierbar und ohne JS nutzbar:** `/` und `/de/` liefern serverseitig gerendertes HTML mit echtem Inhalt (Name, Rolle, Kurz-Bio, Links zu Projekten, Artikeln, Lebenslauf, Kontakt, Lesemodus) samt Meta-/OG-Tags; das Terminal startet darüber („progressive enhancement“). Ohne JS bleibt diese Seite sichtbar und verlinkt in den Lesemodus.
 - **Hosting:** Webspace, Build und Upload per GitHub Actions (SFTP/rsync), `.htaccess` für 404, Weiterleitungen, HTTPS, www→Apex, Caching. Push auf `main` deployt automatisch (Freigabe dieses Ablaufs durch Thorben vor dem ersten Deploy). Hosting-Tarif und SSH/SFTP-Zugang klärt Thorben.
 - **Barrierefreiheit:** Lesemodus WCAG AA; Terminal mit Tastatur voll bedienbar, Ausgaben für Screenreader lesbar (`aria-live` maßvoll), klickbare Alternativen; `prefers-reduced-motion` schaltet Animationen ab; ohne WebGL leitet `/play` freundlich auf Terminal/Lesemodus um.
 - **Leistung:** Startseite (Terminal) interaktiv in < 2 s auf mittlerem Handy; Desktop, Videos, Spiel und Doom werden erst bei Bedarf geladen.
@@ -89,6 +101,8 @@ Thorben hat **B** gewählt. Phasen:
 - **Phase 3 – Spielwelt `/play`.**
 
 ## 6. Vorgehen je Phase (Orca)
+
+**Phase 1 konkret:** Der Plan deckt jetzt nur Phase 1 ab. Zwei Stränge laufen parallel: (a) das look-unabhängige Fundament (Astro, Collections, Inhaltsindex, URLs/i18n, Lesemodus-Struktur, Terminal-Engine mit Befehlen, Deployment-Pipeline) und (b) ein Konzept-Worker mit 2–3 klickbaren Prototypen für Terminal-Look und Lesemodus-Look. Nach Thorbens Wahl wird der gewählte Look in das Fundament eingesetzt. Phasen 2 und 3 werden erst zu ihrem Beginn geplant.
 
 Jede Phase: (1) Konzept-Worker legt 2–3 visuelle/inhaltliche Konzepte als klickbaren Prototyp oder Mockup vor, Thorben wählt (Phase 1: Terminal-Look + Lesemodus-Look; Phase 2: Desktop-Look beider Stile; Phase 3: Spielidee); (2) Plan; (3) Umsetzung durch Worker mit eigenen Worktrees und klarer Dateizuständigkeit; (4) Review-Worker (Funktion, Barrierefreiheit, Leistung, Lizenz/Marken) ; (5) Abnahme durch Thorben auf einer Vorschau, dann Deploy.
 
