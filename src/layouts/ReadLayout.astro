@@ -48,7 +48,13 @@ const nav = [
         </ul>
       </nav>
       <div class="read-header__tools">
-        <ThemeSwitcher lang={lang} compact />
+        {/* Narrow screens: the switcher folds behind one button (script below). */}
+        <button type="button" class="read-colours-toggle" aria-expanded="false" aria-controls="read-colours" hidden data-colours-toggle>
+          {ui.themeLabel}
+        </button>
+        <div id="read-colours" class="read-colours">
+          <ThemeSwitcher lang={lang} compact />
+        </div>
         <a href={switchHref ?? readUrl(other)} hreflang={other} lang={other}>{ui.otherLanguage}</a>
         <a class="read-terminal-link" href={homeUrl(lang)}>{ui.backToTerminal}</a>
       </div>
@@ -60,3 +66,16 @@ const nav = [
   </main>
   <SiteFooter lang={lang} />
 </BaseLayout>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-colours-toggle]');
+  const panel = document.getElementById('read-colours');
+  if (toggle && panel) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.toggleAttribute('data-open', open);
+    });
+  }
+</script>

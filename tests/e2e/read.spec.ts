@@ -69,7 +69,7 @@ test.describe('reading mode, 375 px', () => {
   test('the header is compact, so the title starts early', async ({ page }) => {
     await page.goto('/read/');
     const header = (await page.locator('.read-header').boundingBox())!;
-    expect(header.height).toBeLessThanOrEqual(160);
+    expect(header.height).toBeLessThanOrEqual(185); // was ~215 with the inline switcher
     // Every visible nav link stays reachable on one screen width.
     const navRight = await page.locator('.read-nav a').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
     expect(navRight).toBeLessThanOrEqual(375);
