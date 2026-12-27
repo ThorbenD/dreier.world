@@ -128,8 +128,13 @@ html:has(#terminal-root) body {
   grid-template-columns: repeat(auto-fill, minmax(var(--col, 14ch), max-content));
   column-gap: 0;
 }
-.term-ls > * {
+.term-ls > *,
+.term-candidate {
   justify-self: start;
+  /* WCAG 2.5.8: at least 24 px tall targets, also on small phones. */
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
 }
 .term-ls-dir {
   color: var(--color-primary);
