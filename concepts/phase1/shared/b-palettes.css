@@ -1,0 +1,70 @@
+/*
+ * Colour schemes for concept B (layout, fonts and interactions unchanged).
+ * Roles: bg page, surface panels, line borders, fg text, muted secondary text,
+ * primary (path segment, dates, role line), accent (git segment, prompt, main button),
+ * link, ok/err status, ghost (autosuggestion), frame (prompt frame), code-bg.
+ * Every text colour meets WCAG AA (4.5:1) on bg and surface.
+ */
+
+/* 1 Salbei: sage paper, teal and plum (original B) */
+[data-palette="salbei"][data-theme="light"] {
+  --bg: #eef2ee; --surface: #f8faf7; --line: #cfd8d1; --code-bg: #e3eae5;
+  --fg: #1a2420; --muted: #55625b; --primary: #0a6b64; --accent: #8c2a66; --link: #0a5c78;
+  --ok: #2b7339; --err: #a8322a; --ghost: #8d9991; --frame: #9aa79f; --caret: #8c2a66; --focus: #8c2a66;
+  --intent-bg: #ffffff; --intent-hover: #e2ece6;
+}
+[data-palette="salbei"][data-theme="dark"] {
+  --bg: #161d1a; --surface: #1d2622; --line: #33413a; --code-bg: #1d2622;
+  --fg: #e4ece7; --muted: #a1b1a8; --primary: #67d3c6; --accent: #f2a2d0; --link: #8fd3f0;
+  --ok: #84d68f; --err: #ffa198; --ghost: #67766d; --frame: #52625a; --caret: #f2a2d0; --focus: #f2a2d0;
+  --intent-bg: #1d2622; --intent-hover: #26322d;
+}
+
+/* 2 Tresor: concept A's navy, brass and ultramarine on the B layout */
+[data-palette="tresor"][data-theme="light"] {
+  --bg: #f1f3f7; --surface: #fbfcfd; --line: #ccd4df; --code-bg: #e6eaf1;
+  --fg: #142033; --muted: #4b5a70; --primary: #2448b8; --accent: #75581b; --link: #1f4fc2;
+  --ok: #1f6f54; --err: #b3261e; --ghost: #8a96a8; --frame: #9aa6b8; --caret: #75581b; --focus: #2448b8;
+  --intent-bg: #ffffff; --intent-hover: #e4e9f1;
+}
+[data-palette="tresor"][data-theme="dark"] {
+  --bg: #0f1724; --surface: #172235; --line: #2a3850; --code-bg: #172235;
+  --fg: #dfe6ee; --muted: #9eabbd; --primary: #8fb4ff; --accent: #e3b660; --link: #9cc2ff;
+  --ok: #6fd6a6; --err: #ff9b93; --ghost: #637189; --frame: #435272; --caret: #e3b660; --focus: #e3b660;
+  --intent-bg: #172235; --intent-hover: #1f2d45;
+}
+
+/* 3 Fjord: cool blue-grey, deep sea blue and rust */
+[data-palette="fjord"][data-theme="light"] {
+  --bg: #edf1f4; --surface: #f9fbfc; --line: #c9d3dc; --code-bg: #e1e8ee;
+  --fg: #16212b; --muted: #4f5e6c; --primary: #0f5280; --accent: #a8401f; --link: #0f5280;
+  --ok: #2b6e3f; --err: #b3261e; --ghost: #8796a3; --frame: #9aa8b4; --caret: #a8401f; --focus: #a8401f;
+  --intent-bg: #ffffff; --intent-hover: #e0e8ef;
+}
+[data-palette="fjord"][data-theme="dark"] {
+  --bg: #131b22; --surface: #1a242d; --line: #2e3c48; --code-bg: #1a242d;
+  --fg: #e3eaf0; --muted: #9eadba; --primary: #7cc0f0; --accent: #ff9c7a; --link: #8ccaf5;
+  --ok: #86d49a; --err: #ffa198; --ghost: #64737f; --frame: #4a5a68; --caret: #ff9c7a; --focus: #ff9c7a;
+  --intent-bg: #1a242d; --intent-hover: #23303b;
+}
+
+/* 4 Flieder: lilac grey, violet and pine green */
+[data-palette="flieder"][data-theme="light"] {
+  --bg: #f1eff6; --surface: #fbfaff; --line: #d6d1e4; --code-bg: #e7e3f0;
+  --fg: #211c30; --muted: #5a536d; --primary: #1f6b4f; --accent: #5b3aa8; --link: #4a2fa0;
+  --ok: #1f6b4f; --err: #a8322a; --ghost: #948ca6; --frame: #a59eb6; --caret: #5b3aa8; --focus: #5b3aa8;
+  --intent-bg: #ffffff; --intent-hover: #e8e3f3;
+}
+[data-palette="flieder"][data-theme="dark"] {
+  --bg: #19161f; --surface: #221e2b; --line: #3a3447; --code-bg: #221e2b;
+  --fg: #ebe7f4; --muted: #aba3be; --primary: #7fdcb5; --accent: #c6b2ff; --link: #c6b2ff;
+  --ok: #7fdcb5; --err: #ffa198; --ghost: #6f6782; --frame: #574f68; --caret: #c6b2ff; --focus: #c6b2ff;
+  --intent-bg: #221e2b; --intent-hover: #2c2738;
+}
+
+/* concept-only switcher strip */
+.palbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 6px 12px; background: var(--fg); color: var(--bg); font: 14px/1.3 "Atkinson Next", system-ui, sans-serif; }
+.palbar button { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 3px 10px 3px 4px; cursor: pointer; }
+.palbar button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
+.palbar button:focus-visible { outline: 2px solid var(--bg); outline-offset: 1px; }
+.sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--bg) 60%, transparent); }

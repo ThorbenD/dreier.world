@@ -1,0 +1,65 @@
+/* Concept B, "Morgen": light, airy, p10k lean prompt with frame, friendly human greeting. */
+:root {
+  --mono: "Atkynson Mono NF", ui-monospace, monospace;
+  --sans: "Atkinson Next", system-ui, sans-serif;
+  --size: 16px;
+  --pad: 28px;
+}
+
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--pad) 0; }
+.brand { font-family: var(--sans); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions button { background: transparent; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-family: var(--sans); font-size: 15px; color: var(--muted); }
+.actions button:hover { color: var(--fg); background: var(--intent-hover); }
+.read-btn { display: inline-flex; gap: 8px; align-items: center; font-family: var(--sans); font-size: 15px; font-weight: 700; color: var(--fg); text-decoration: none; border: 2px solid var(--fg); border-radius: 999px; padding: 6px 16px; }
+.read-btn .ic { font-family: var(--mono); font-weight: 400; }
+.read-btn:hover { background: var(--fg); color: var(--bg); }
+
+.col { max-width: 84ch; margin: 0 auto; padding-top: 3vh; }
+.scroll { padding-top: 12px; }
+
+/* lean prompt */
+.frame { color: var(--frame); }
+.p-dir { color: var(--primary); font-weight: 700; }
+.p-on { color: var(--muted); }
+.p-git { color: var(--accent); }
+.p-st.ok { color: var(--ok); }
+.p-st.bad { color: var(--err); }
+.p-time { color: var(--muted); }
+.fill { flex: 1; min-width: 2ch; align-self: center; margin: 0 1ch; border-bottom: 2px dotted var(--line); }
+.chev { color: var(--accent); font-weight: 700; margin-left: .2ch; }
+
+.blk.echo .line2 { margin-bottom: .1em; }
+
+.out .blk { max-width: 80ch; }
+.item .h, .out .h { color: var(--fg); }
+.tbl .date, .tl .date { color: var(--primary); }
+.tok { color: var(--link); }
+
+/* greeting in the proportional face: the terminal says hello like a person */
+.hello { font-family: var(--sans); margin: 4px 0 18px; }
+.hello .hi { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin-bottom: .25em !important; }
+.hello .role { font-size: 19px; color: var(--primary); }
+.hello p { font-size: 18px; line-height: 1.55; max-width: 58ch; }
+.ask { font-family: var(--sans); font-size: 15px; color: var(--muted); margin: 0 0 6px !important; }
+.intents { display: grid; gap: 6px; max-width: 64ch; margin-bottom: 6px; }
+.intent { display: flex; justify-content: space-between; align-items: baseline; gap: 2ch; text-decoration: none; color: var(--fg); background: var(--intent-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.intent:hover { background: var(--intent-hover); }
+.i-l { font-family: var(--sans); font-size: 17px; }
+.i-c { color: var(--accent); white-space: nowrap; font-size: 14px; }
+
+.chips { max-width: calc(84ch + 2 * var(--pad)); margin: 0 auto; width: 100%; }
+.chips .tok { text-decoration: none; color: var(--fg); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.chips .tok:hover { border-color: var(--accent); }
+.chip .chip-l { font-family: var(--sans); font-size: 15px; }
+.chip code { color: var(--accent); margin-left: .4ch; }
+
+.notice { margin: 0; padding: 0 var(--pad) 10px; font-family: var(--sans); font-size: 13px; color: var(--muted); text-align: center; }
+@media (max-width: 640px) {
+  .intent { flex-direction: column; gap: 2px; }
+  .chip .chip-l { display: none; }
+  .chip code { margin: 0; }
+  .fill { display: none; }
+}
+.pl, .pr { display: inline-block; }
+.actions button span, .read-btn .ic { font-family: var(--mono); }

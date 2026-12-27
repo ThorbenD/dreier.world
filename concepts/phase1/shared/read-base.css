@@ -1,0 +1,22 @@
+/* Structure shared by all reading-mode concepts. Each concept's read.css sets colours, type and layout. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: var(--size, 18px); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ic { font-family: var(--mono); font-weight: 400; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--fg); color: var(--bg); padding: 8px 12px; z-index: 9; }
+.skip:focus { top: 8px; }
+.site { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.tools { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.tool { font: inherit; color: inherit; cursor: pointer; }
+.tags { list-style: none; padding: 0; margin: .4em 0 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.postlist, .cvlist, .timeline, .rail ol { list-style: none; padding: 0; margin: 0; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.cta { text-decoration: none; }
+pre { overflow-x: auto; }
+.ph { aspect-ratio: 16 / 7; }
+figure { margin: 1.6em 0; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
