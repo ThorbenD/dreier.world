@@ -9,10 +9,18 @@
   },
   "scripts": {
     "check:content": "node tools/previews/check-content.mjs",
-    "check:preview": "node tools/previews/check-preview.mjs"
+    "check:preview": "node tools/previews/check-preview.mjs",
+    "test:terminal": "vitest run tests/terminal",
+    "test:e2e:terminal": "playwright test -c tests/e2e/playwright.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "playwright": "^1.66.1"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
