@@ -84,7 +84,7 @@ test.describe('one terminal window', () => {
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('.term .term-output h1')).toHaveText('Thorben Dreier');
-    await expect(page.locator('.term-output')).toContainText('Software engineer for Bitcoin, digital assets and AI in banking');
+    await expect(page.locator('.term-output')).toContainText('Senior Fullstack Engineer · crypto & digital assets in banking');
     await expect(page.locator('.term-output')).toContainText('~ ❯ whoami');
     await expect(page.locator('.term-output')).toContainText('~ ❯ ls');
     for (const href of ['/read/cv/', '/read/projects/', '/read/blog/', '/read/', '/read/imprint/', '/read/privacy/']) {
@@ -122,7 +122,7 @@ test.describe('touch only, 375 px', () => {
 
     await chip(page, 'contact').tap();
     await expect(out(page).locator('.term-echo').last()).toContainText('contact');
-    await expect(out(page).locator('.term-block').last()).toContainText('hello@example.com');
+    await expect(out(page).locator('.term-block').last()).toContainText('contact@dreier.world');
 
     // Typing works too: tap into the terminal, type cv.
     await page.locator('.term-line').tap();
@@ -141,7 +141,7 @@ test.describe('touch only, 375 px', () => {
   test('the pager is usable with the extra keys', async ({ page }) => {
     await page.goto('/');
     await page.locator('.term-line').tap();
-    await page.keyboard.type('read keys-policies-patience');
+    await page.keyboard.type('read tokenization-compliance-layer');
     await page.keyboard.press('Enter');
     const pager = page.locator('.term-pager');
     await expect(pager).toBeVisible();
@@ -189,7 +189,7 @@ test.describe('keyboard only, desktop', () => {
     await page.keyboard.press('Enter');
     await expect(out(page).locator('.term-echo').last()).toContainText('help');
 
-    await page.keyboard.type('read keys-policies-patience');
+    await page.keyboard.type('read tokenization-compliance-layer');
     await page.keyboard.press('Enter');
     await expect(page.locator('.term-pager')).toBeVisible();
     await expect(page.locator('.term-pager')).toBeFocused();
@@ -197,7 +197,7 @@ test.describe('keyboard only, desktop', () => {
     await page.keyboard.press('q');
     await expect(page.locator('.term-pager')).toBeHidden();
     await expect(input(page)).toBeFocused();
-    await expect(out(page).locator('a[href="/read/blog/keys-policies-patience/"]').last()).toBeVisible();
+    await expect(out(page).locator('a[href="/read/blog/tokenization-compliance-layer/"]').last()).toBeVisible();
 
     await page.keyboard.type('foo');
     await expect(page.locator('.term-view .term-hl-bad')).toHaveText('foo');

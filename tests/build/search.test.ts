@@ -21,9 +21,9 @@ afterAll(async () => {
 
 describe('reading-mode search (Pagefind)', () => {
   it.each([
-    ['/read/search/', 'sourdough', '/read/blog/sourdough-and-debugging/'],
-    ['/de/read/search/', 'Whitepaper', '/de/read/blog/reading-a-whitepaper-slowly/'],
-  ])('%s finds a placeholder post', async (page, query, expected) => {
+    ['/read/search/', 'Pontes', '/read/blog/europes-dlt-settlement-stack/'],
+    ['/de/read/search/', 'Intermediär', '/de/read/blog/tokenization-compliance-layer/'],
+  ])('%s finds a post', async (page, query, expected) => {
     const tab = await browser.newPage();
     tab.on('request', (r) => {
       if (!r.url().startsWith(base) && !r.url().startsWith('data:')) external.push(r.url());

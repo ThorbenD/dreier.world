@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const phoneOnly = () => test.skip(({ isMobile }) => !isMobile, 'phone project only');
 const desktopOnly = () => test.skip(({ isMobile }) => !!isMobile, 'desktop project only');
-const PAGES = ['/read/', '/read/blog/', '/read/blog/keys-policies-patience/', '/read/projects/ledger-replay/', '/read/cv/', '/de/read/journey/'];
+const PAGES = ['/read/', '/read/blog/', '/read/blog/tokenization-compliance-layer/', '/read/projects/white-label-robo-advisor/', '/read/cv/', '/de/read/journey/'];
 
 test.describe('reading navigation, desktop', () => {
   desktopOnly();
@@ -22,7 +22,7 @@ test.describe('reading navigation, desktop', () => {
   }
 
   test('the header stays in view while scrolling a post', async ({ page }) => {
-    await page.goto('/read/blog/keys-policies-patience/');
+    await page.goto('/read/blog/tokenization-compliance-layer/');
     await page.mouse.wheel(0, 2000);
     await page.waitForTimeout(200);
     const box = (await page.locator('.site-header').boundingBox())!;
@@ -57,7 +57,7 @@ test.describe('reading navigation, phone', () => {
   });
 
   test('the menu opens as a modal, traps focus, closes on Escape and returns focus', async ({ page }) => {
-    await page.goto('/read/blog/keys-policies-patience/');
+    await page.goto('/read/blog/tokenization-compliance-layer/');
     const open = page.locator('[data-menu-open]');
     await open.tap();
     const menu = page.locator('#site-menu');
@@ -121,7 +121,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/read/blog/');
     await page.locator('[data-tag-filter] a[href="/read/blog/tags/bitcoin/"]').click();
     await expect(page).toHaveURL(/\/read\/blog\/tags\/bitcoin\/$/);
-    await expect(page.locator('.post-list__item:visible')).toHaveCount(2);
+    await expect(page.locator('.post-list__item:visible')).toHaveCount(1);
   });
 });
 
@@ -131,10 +131,10 @@ test.describe('tag filter with JavaScript', () => {
     const items = page.locator('.post-list__item:visible');
     const total = await items.count();
     await page.locator('[data-tag-filter] a[data-tag="bitcoin"]').click();
-    await expect(items).toHaveCount(2);
+    await expect(items).toHaveCount(1);
     await expect(page).toHaveURL(/\/read\/blog\/tags\/bitcoin\/$/);
     await expect(page.locator('[data-tag-filter] a[data-tag="bitcoin"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-blog-count]')).toHaveText('2 posts');
+    await expect(page.locator('[data-blog-count]')).toHaveText('1 post');
     await page.goBack();
     await expect(items).toHaveCount(total);
     await expect(page.locator('[data-tag-filter] a[data-tag=""]')).toHaveAttribute('aria-current', 'page');
@@ -144,16 +144,16 @@ test.describe('tag filter with JavaScript', () => {
     await page.goto('/read/blog/tags/bitcoin/');
     await page.locator('[data-tag-filter] a[data-tag=""]').click();
     await expect(page).toHaveURL(/\/read\/blog\/$/);
-    expect(await page.locator('.post-list__item:visible').count()).toBeGreaterThan(2);
+    expect(await page.locator('.post-list__item:visible').count()).toBeGreaterThan(1);
   });
 });
 
 test.describe('previous and next', () => {
   test('older/newer links walk through the posts', async ({ page }) => {
-    await page.goto('/read/blog/keys-policies-patience/');
+    await page.goto('/read/blog/tokenization-compliance-layer/');
     await page.locator('nav[data-pager] a[rel="prev"]').click();
-    await expect(page).toHaveURL(/ai-that-cites-its-sources/);
+    await expect(page).toHaveURL(/europes-dlt-settlement-stack/);
     await page.locator('nav[data-pager] a[rel="next"]').click();
-    await expect(page).toHaveURL(/keys-policies-patience/);
+    await expect(page).toHaveURL(/tokenization-compliance-layer/);
   });
 });
