@@ -20,8 +20,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Install Playwright browser (used by npm test and e2e)
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers (Chromium for npm test and e2e, WebKit for the iPhone cases of e2e)
+        run: npx playwright install --with-deps chromium webkit
       - run: npm run check
       - run: npm run build
       - name: Add CSP hashes for inline scripts

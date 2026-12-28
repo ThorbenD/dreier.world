@@ -5,8 +5,9 @@ import { existsSync } from 'node:fs';
  * On phones the terminal is the whole screen: the page never scrolls, in
  * neither direction, and only the output area scrolls, vertically, like a
  * terminal app. Measured after every kind of output in Chromium (Android) and
- * WebKit (iPhone), portrait and landscape. WebKit runs where it is installed
- * (`npx playwright install webkit`).
+ * WebKit (iPhone), portrait and landscape, inside the phone project. Locally
+ * WebKit runs where it is installed (`npx playwright install webkit`); in CI,
+ * which installs it (.github/workflows/ci.yml), a missing browser fails.
  */
 
 const commands = [
@@ -61,7 +62,7 @@ test.describe('phones: only the output area scrolls', () => {
   for (const [name, type] of engines) {
     for (const vp of viewports) {
       test(`${name} ${vp.width}×${vp.height}: no page scroll after any command`, async () => {
-        test.skip(!existsSync(type.executablePath()), `${name} is not installed`);
+        if (!process.env.CI) test.skip(!existsSync(type.executablePath()), `${name} is not installed`);
         test.setTimeout(120_000);
         const browser = await type.launch();
         // WebKit's Playwright build has no isMobile emulation; touch and the viewport are what matter here.
