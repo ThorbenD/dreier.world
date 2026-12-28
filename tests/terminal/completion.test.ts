@@ -17,7 +17,7 @@ function identity(word: string): string {
 
 /** Commands whose arguments are free text or that take none: nothing to complete. */
 const NO_ARGUMENTS = new Set([
-  'whoami', 'about', 'now', 'projects', 'blog', 'cv', 'journey', 'contact', 'imprint', 'privacy', 'desktop', 'play',
+  'whoami', 'about', 'now', 'projects', 'blog', 'cv', 'contact', 'imprint', 'privacy', 'desktop', 'play',
   'pwd', 'alias', 'clear', 'history', 'web', 'hint', 'exit', 'echo', 'seq', 'cd..', 'ipconfig', 'powershell', 'cls', 'get-location',
 ]);
 

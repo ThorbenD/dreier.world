@@ -21,11 +21,6 @@ const source = (posts: PostSource[]): IndexSource => ({
     { slug: 'p', lang: 'en', title: 'P', summary: 'S', status: 'live', stack: ['ts'], links: [{ label: 'Code', href: 'https://example.com' }] },
     { slug: 'q', lang: 'de', title: 'Q', summary: 'S', status: 'live', stack: [], links: [] },
   ],
-  journey: [
-    { lang: 'en', date: '2020', title: 'Older', kind: 'work', text: 'T' },
-    { lang: 'en', date: '2024', title: 'Newer', kind: 'project', text: 'T', url: '/read/projects/p/' },
-    { lang: 'de', date: '2024', title: 'Neuer', kind: 'project', text: 'T' },
-  ],
   cv: [
     { lang: 'en', sections: [{ title: 'Skills', items: [{ title: 'TypeScript' }] }] },
     { lang: 'de', pdf: '/cv.pdf', sections: [] },
@@ -75,18 +70,12 @@ describe('buildContentIndex', () => {
     expect(index.posts[0]).toMatchObject({ slug: 'only-en', lang: 'en', url: '/de/read/blog/only-en/' });
   });
 
-  it('keeps only projects, journey, cv and pages of the requested language', () => {
+  it('keeps only projects, cv and pages of the requested language', () => {
     const de = buildContentIndex('de', source([]));
     expect(de.projects.map((p) => p.slug)).toEqual(['q']);
     expect(de.projects[0]?.url).toBe('/de/read/projects/q/');
-    expect(de.journey.map((j) => j.title)).toEqual(['Neuer']);
     expect(de.cv).toEqual({ url: '/de/read/cv/', pdf: '/cv.pdf', sections: [] });
     expect(de.pages.about).toEqual({ url: '/de/read/about/', body: 'Über mich' });
-  });
-
-  it('sorts journey newest first', () => {
-    const en = buildContentIndex('en', source([]));
-    expect(en.journey.map((j) => j.title)).toEqual(['Newer', 'Older']);
   });
 
   it('links imprint and privacy to the German-only pages from both languages', () => {

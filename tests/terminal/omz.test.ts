@@ -47,7 +47,7 @@ describe('menu-select completion', () => {
     t.type('c');
     t.key('Tab');
     const cv = Array.from(t.root.querySelectorAll('.term-completions [data-candidate]')).find((b) => b.querySelector('.term-cand-name')?.textContent === 'cv');
-    expect(cv?.querySelector('.term-cand-desc')?.textContent).toContain('My CV');
+    expect(cv?.querySelector('.term-cand-desc')?.textContent).toContain('My profile');
   });
 
   it('Tab, Shift+Tab and arrows cycle with a highlight; Enter accepts without running', async () => {

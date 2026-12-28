@@ -69,11 +69,6 @@
       "url": "/de/read/projects/ledger-replay/"
     }
   ],
-  "journey": [
-    { "date": "2026", "title": "Platzhalter: Verwahrplattform", "kind": "work", "text": "Beispieleintrag: Arbeit an der Verwahrung digitaler Vermögenswerte.", "url": "/de/read/projects/custody-policy-engine/" },
-    { "date": "2020", "title": "Platzhalter: erstes Bankprojekt", "kind": "milestone", "text": "Beispieleintrag: erstes Projekt im Bankenumfeld." },
-    { "date": "2015", "title": "Platzhalter: Informatikstudium", "kind": "education", "text": "Beispieleintrag: Studium." }
-  ],
   "cv": {
     "url": "/de/read/cv/",
     "sections": [

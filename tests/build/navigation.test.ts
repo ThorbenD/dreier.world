@@ -5,7 +5,7 @@ beforeAll(assertBuilt);
 
 const readPages = () => htmlFiles().filter((f) => /^(de\/)?read\//.test(f));
 const prefixOf = (file: string) => (file.startsWith('de/') ? '/de' : '');
-const SECTIONS = ['blog', 'projects', 'journey', 'cv', 'about'] as const;
+const SECTIONS = ['blog', 'projects', 'cv', 'about'] as const;
 
 describe('global navigation', () => {
   it.each(readPages())('%s has the main nav with all sections, contact, search, language and terminal', (file) => {

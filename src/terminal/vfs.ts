@@ -60,11 +60,6 @@ export function buildFS(index: ContentIndex): VirtualFS {
     ),
     `${read}projects/`,
   );
-  const journey = dir(
-    'journey',
-    index.journey.map((j) => file(`${slugify(`${j.date} ${j.title}`)}.md`, `${j.date} · ${j.title}\n\n${j.text}`, j.url)),
-    index.journey.length ? `${read}journey/` : undefined,
-  );
   const cvChildren = index.cv.sections.map((s) =>
     file(
       `${slugify(s.title)}.md`,
@@ -85,7 +80,6 @@ export function buildFS(index: ContentIndex): VirtualFS {
   const root = dir('~', [
     blog,
     projects,
-    journey,
     cv,
     file('about.md', index.pages.about.body, index.pages.about.url),
     file('now.md', index.pages.now.body, index.pages.now.url),

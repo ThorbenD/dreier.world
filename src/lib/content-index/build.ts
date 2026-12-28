@@ -1,4 +1,4 @@
-import type { ContentIndex, JourneyKind, Lang } from './types';
+import type { ContentIndex, Lang } from './types';
 import { toPlainText } from './plaintext';
 import { IMPRINT_URL, PRIVACY_URL, readUrl } from '../urls';
 
@@ -23,14 +23,6 @@ export interface ProjectSource {
   stack: string[];
   links: Link[];
 }
-export interface JourneySource {
-  lang: Lang;
-  date: string;
-  title: string;
-  kind: JourneyKind;
-  text: string;
-  url?: string | undefined;
-}
 export interface CvSource {
   lang: Lang;
   pdf?: string | undefined;
@@ -45,7 +37,6 @@ export interface IndexSource {
   site: ContentIndex['site'];
   posts: PostSource[];
   projects: ProjectSource[];
-  journey: JourneySource[];
   cv: CvSource[];
   pages: PageSource[];
 }
@@ -103,9 +94,6 @@ export function buildContentIndex(lang: Lang, src: IndexSource): ContentIndex {
       links: p.links,
       url: readUrl(lang, `projects/${p.slug}`),
     })),
-    journey: mine(src.journey)
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .map((j) => strip({ date: j.date, title: j.title, kind: j.kind, text: j.text, url: j.url })),
     cv: strip({
       url: readUrl(lang, 'cv'),
       pdf: cv.pdf,

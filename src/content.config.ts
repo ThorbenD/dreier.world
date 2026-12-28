@@ -39,17 +39,6 @@ const projects = defineCollection({
   }),
 });
 
-const journey = defineCollection({
-  loader: file('./src/content/journey/journey.yaml'),
-  schema: z.object({
-    lang,
-    date: z.string(),
-    title: z.string(),
-    kind: z.enum(['work', 'education', 'project', 'milestone', 'hobby']),
-    text: z.string(),
-    url: z.string().optional(),
-  }),
-});
 
 const cv = defineCollection({
   loader: perLang('cv', '*.yaml'),
@@ -83,4 +72,4 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, journey, cv, pages, site };
+export const collections = { posts, projects, cv, pages, site };
