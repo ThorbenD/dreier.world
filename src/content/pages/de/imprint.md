@@ -7,7 +7,6 @@ lang: de
 ## Angaben gemäß § 5 DDG
 
 Thorben Dreier
-[ZUSTELLADRESSE FEHLT: c/o-Adresse des Impressum-Service eintragen]
 
 ## Kontakt
 
@@ -15,7 +14,7 @@ E-Mail: [contact@dreier.world](mailto:contact@dreier.world)
 
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
-Thorben Dreier, Anschrift wie oben.
+Thorben Dreier, Kontakt wie oben.
 
 ## Haftung für Links
 

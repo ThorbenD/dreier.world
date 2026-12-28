@@ -8,6 +8,12 @@
   - Manual run (Actions → Deploy → Run workflow): `dry_run` is ticked by default and only lists the changes.
 - Upload: `rsync` over SSH (default). Fallback without an SSH shell: `DEPLOY_METHOD=sftp` (lftp `mirror --reverse`). Both use `--delete` **inside `DEPLOY_PATH` only**. The script refuses an empty path, `/`, `.`, `~` and paths containing `..`, and it refuses a `dist/` without `index.html` or `.htaccess`. `.well-known/` in the target folder is never deleted.
 
+## Release gate (legal pages)
+
+`deploy.yml` runs `node tools/content/release-gate.mjs dist` before the upload (locally: `npm run check:release`). It fails while the imprint or privacy page contains a placeholder (`[… FEHLT …]`, `Platzhalter`, `placeholder`, `TODO`) or the imprint has no contact e-mail.
+
+**Open item:** the imprint is live for now without a postal address (Thorben's decision, risk accepted). The serviceable address (c/o or imprint-service address) still has to be added to `src/content/pages/de/imprint.md`. Once it is there, make the gate demand it again by setting `REQUIRE_IMPRINT_ADDRESS=1` for that step (it then requires a line with a German postal code and town).
+
 ## One-time setup (Thorben)
 
 1. **Web host:** in the hosting control panel, point dreier.world (and www.dreier.world) at a dedicated folder, e.g. `/dreier-world`. Do not use the webspace root. Enable the SSL certificate for both names.
