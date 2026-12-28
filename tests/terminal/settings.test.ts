@@ -9,6 +9,7 @@ import { createTerminal } from '../../src/terminal/engine';
 import { registerCoreCommands } from '../../src/terminal/commands';
 import { fixtures } from './fixtures';
 import { readTheme } from '../../src/lib/theme';
+import { FONT_DEFAULT } from '../../src/terminal/settings';
 
 const root = () => document.documentElement;
 const size = () => root().style.getPropertyValue('--term-size');
@@ -22,6 +23,10 @@ beforeEach(() => {
 });
 
 describe('config', () => {
+  it('defaults to 14 px (Thorben, 2026-12-28)', () => {
+    expect(FONT_DEFAULT).toBe(14);
+  });
+
   it('sets the font size, persists it and rejects values out of range', async () => {
     const t = setup('en');
     await t.run('config font-size 18');
@@ -37,10 +42,10 @@ describe('config', () => {
   it('Ctrl/Cmd + and - change the font size, 0 resets it', () => {
     const t = setup('en');
     t.key('=', { ctrlKey: true });
-    expect(size()).toBe('17px');
-    t.key('-', { metaKey: true });
-    t.key('-', { metaKey: true });
     expect(size()).toBe('15px');
+    t.key('-', { metaKey: true });
+    t.key('-', { metaKey: true });
+    expect(size()).toBe('13px');
     t.key('0', { ctrlKey: true });
     expect(size()).toBe('');
     expect(saved().fontSize).toBeUndefined();
@@ -86,6 +91,7 @@ describe('config', () => {
     const list = await t.run('config list');
     for (const k of ['font-size', 'line-height', 'cursor', 'blink', 'stream', 'suggestions', 'theme']) expect(list).toContain(k);
     expect(list).toContain('underline');
+    expect(list).toMatch(/font-size\s+14 \(default\)/);
     await t.run('config reset');
     expect(root().dataset.cursor).toBe('block');
     expect(localStorage.getItem('dw-term')).toBeNull();

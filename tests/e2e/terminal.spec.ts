@@ -63,13 +63,19 @@ test.describe('one terminal window', () => {
     await expect(out(page).locator('.term-echo').last()).toContainText('projects');
     const before = (await page.locator('.term').boundingBox())!.width;
     await page.locator('.cheat [data-cmd="config font-size -1"]').click();
-    await expect(out(page)).toContainText('font-size 15');
+    await expect(out(page)).toContainText('font-size 13');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('style', /--term-size: 15px/);
+    await expect(page.locator('html')).toHaveAttribute('style', /--term-size: 13px/);
     await input(page).fill('config font-size 12');
     await input(page).press('Enter');
     await expect(out(page)).toContainText('font-size 12');
     expect((await page.locator('.term').boundingBox())!.width).toBeLessThanOrEqual(before);
+  });
+
+  test('the terminal text is 14 px by default on every viewport', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.term')).toHaveCSS('font-size', '14px');
+    await expect(page.locator('.term-input')).toHaveCSS('font-size', '16px');
   });
 
   test('MOTD names help, cv and web; German home too', async ({ page }) => {

@@ -8,8 +8,8 @@
 export const SETTINGS_KEY = 'dw-term';
 export const FONT_MIN = 12;
 export const FONT_MAX = 22;
-/** The fluid default size; Ctrl+0 returns to it. */
-export const FONT_DEFAULT = 16;
+/** The default size in px on every viewport (--term-size in tokens.css); Ctrl+0 returns to it. */
+export const FONT_DEFAULT = 14;
 
 export const LINE_HEIGHTS = { compact: 1.35, normal: 1.55, relaxed: 1.8 } as const;
 export const CHOICES = {

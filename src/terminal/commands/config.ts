@@ -29,7 +29,7 @@ export const config: Command = {
       const s = readSettings();
       const th = readTheme();
       const rows: [string, string][] = [
-        ['font-size', s.fontSize ? `${s.fontSize}` : L(ctx, `auto (~${FONT_DEFAULT})`, `automatisch (~${FONT_DEFAULT})`)],
+        ['font-size', s.fontSize ? `${s.fontSize}` : L(ctx, `${FONT_DEFAULT} (default)`, `${FONT_DEFAULT} (Standard)`)],
         ['line-height', s.lineHeight],
         ['cursor', s.cursor],
         ['blink', s.blink],

@@ -39,3 +39,11 @@ Daraus gilt:
 - **Einstellungen:** `config list | reset | font-size 12–22 (+1/-1) | line-height compact|normal|relaxed | cursor block|bar|underline | blink on|off | stream off|fast|normal | suggestions on|off | theme …`, mit Tab-Vervollständigung; Ctrl/Cmd +, − und 0 ändern bzw. setzen die Schriftgröße zurück, solange das Terminal den Fokus hat. Gespeichert in localStorage unter `dw-term` (neben `dw-palette`/`dw-mode`), vor dem ersten Paint angewendet. Im Spickzettel: Schrift A−/A+, Theme, Modus, Cursor, Ausgabe, `config list`.
 
 Abnahme (2026-12-28), Thorben: „sieht gut aus, das Design ist allerdings nicht 100% aus der Vorschau getroffen. Aber das ist aktzeptabel.“
+
+## Standard-Schriftgröße 14 px (2026-12-28)
+
+Thorben: „Lass uns Fontsize 14 als default hinterlegen.“
+
+- Ohne gespeicherte Einstellung ist die Terminalschrift auf allen Bildschirmen 14 px (vorher fließend etwa 14–17 px): `--term-size: 14px` in `tokens.css`, `FONT_DEFAULT = 14` in `settings.ts`. `config list` zeigt `font-size 14 (default)`, `config reset`, Ctrl/Cmd 0 und A−/A+ gehen von 14 aus; der Bereich 12–22 bleibt.
+- Eingabefelder (Prompt, Pager-Suche) behalten `font-size: max(16px, 1em)`: Ihr Text ist unsichtbar (Prompt) bzw. 16 px (Pager-Suche), so zoomt iOS beim Fokus nicht, und Zoomen bleibt erlaubt.
+- Das Pre-Paint-Skript trägt keinen Standardwert, sein CSP-Hash ändert sich nicht.

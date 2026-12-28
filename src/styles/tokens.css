@@ -26,7 +26,8 @@
   --step-4: clamp(2.25rem, 1.7rem + 2.35vw, 4.25rem);
   --font-size-base: var(--step-0);
   --line-height: 1.6;
-  --term-size: clamp(0.875rem, 0.82rem + 0.24vw, 1.0625rem);
+  /* Terminal text: 14 px on every viewport (Thorben, 2026-12-28); config font-size overrides it. */
+  --term-size: 14px;
 
   /* Fluid space. */
   --space-1: clamp(0.25rem, 0.23rem + 0.08vw, 0.3125rem);
