@@ -174,8 +174,45 @@ test.describe('reading mode accessibility, 375 px', () => {
     test(`${path} has no WCAG 2.1 AA axe violations with the menu open`, async ({ page }) => {
       await page.goto(path);
       await page.locator('[data-menu-open]').tap();
+      // Check the settled menu: wait for its open animation to finish instead of sleeping.
+      await page.locator('#site-menu').evaluate((menu) => Promise.all(menu.getAnimations().map((a) => a.finished)));
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     });
   }
+
+  for (const palette of ['fjord', 'salbei', 'tresor']) {
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`the open menu meets WCAG AA colour contrast (${palette}, ${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.addInitScript((p) => localStorage.setItem('dw-palette', p), palette);
+        await page.goto('/read/');
+        await page.locator('[data-menu-open]').tap();
+        await page.locator('#site-menu').evaluate((menu) => Promise.all(menu.getAnimations().map((a) => a.finished)));
+        const result = await new AxeBuilder({ page }).include('#site-menu').withRules(['color-contrast']).analyze();
+        expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      });
+    }
+  }
+
+  test('the menu open animation never fades the text (contrast holds in every frame)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/read/');
+    await page.locator('[data-menu-open]').tap();
+    const opacities = await page.locator('#site-menu').evaluate((menu) => {
+      const anims = menu.getAnimations();
+      const seen: number[] = [];
+      for (const a of anims) a.pause();
+      for (const t of [0, 0.25, 0.5, 0.75]) {
+        for (const a of anims) {
+          const end = a.effect?.getComputedTiming().endTime;
+          a.currentTime = t * (typeof end === 'number' ? end : 0);
+        }
+        seen.push(Number(getComputedStyle(menu).opacity));
+      }
+      return { count: anims.length, seen };
+    });
+    expect(opacities.count).toBeGreaterThan(0);
+    expect(opacities.seen).toEqual([1, 1, 1, 1]);
+  });
 });

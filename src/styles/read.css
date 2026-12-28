@@ -818,10 +818,14 @@ html:not(.js) .site-colours {
   .site-menu[open] {
     animation: menu-in 180ms ease-out;
   }
+  /* Slide and wipe in from the right; no opacity change, so colour contrast stays intact at every frame. */
   @keyframes menu-in {
     from {
       transform: translateX(16px);
-      opacity: 0;
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
     }
   }
 }
