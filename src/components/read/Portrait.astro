@@ -1,0 +1,71 @@
+---
+/**
+ * Thorben's portrait on the About page, one photo per colour mode.
+ * A CSS background (not <img>/<picture>) so that only the photo for the active
+ * mode is downloaded: <html data-mode> (set before first paint from
+ * localStorage) wins, otherwise prefers-color-scheme decides; works without JS.
+ */
+import type { Lang } from '../../lib/content-index/types';
+
+const { lang } = Astro.props as { lang: Lang };
+const label = lang === 'de' ? 'Porträt von Thorben Dreier' : 'Portrait of Thorben Dreier';
+---
+
+<div class="portrait" data-portrait role="img" aria-label={label}></div>
+
+<style is:global>
+  /* Light photo by default; image-set picks AVIF/WebP/JPEG and 1x/2x. */
+  .portrait {
+    width: 15rem;
+    max-width: 100%;
+    aspect-ratio: 896 / 1195;
+    margin-block: 0 1.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-image: url('/images/thorben-dreier-light-480.jpg');
+    background-image: image-set(
+      url('/images/thorben-dreier-light-480.avif') type('image/avif') 1x,
+      url('/images/thorben-dreier-light-896.avif') type('image/avif') 2x,
+      url('/images/thorben-dreier-light-480.webp') type('image/webp') 1x,
+      url('/images/thorben-dreier-light-896.webp') type('image/webp') 2x,
+      url('/images/thorben-dreier-light-480.jpg') type('image/jpeg') 1x,
+      url('/images/thorben-dreier-light-896.jpg') type('image/jpeg') 2x
+    );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-mode='light']) [data-portrait] {
+      background-image: url('/images/thorben-dreier-dark-480.jpg');
+      background-image: image-set(
+        url('/images/thorben-dreier-dark-480.avif') type('image/avif') 1x,
+        url('/images/thorben-dreier-dark-896.avif') type('image/avif') 2x,
+        url('/images/thorben-dreier-dark-480.webp') type('image/webp') 1x,
+        url('/images/thorben-dreier-dark-896.webp') type('image/webp') 2x,
+        url('/images/thorben-dreier-dark-480.jpg') type('image/jpeg') 1x,
+        url('/images/thorben-dreier-dark-896.jpg') type('image/jpeg') 2x
+      );
+    }
+  }
+
+  :root[data-mode='dark'] [data-portrait] {
+    background-image: url('/images/thorben-dreier-dark-480.jpg');
+    background-image: image-set(
+      url('/images/thorben-dreier-dark-480.avif') type('image/avif') 1x,
+      url('/images/thorben-dreier-dark-896.avif') type('image/avif') 2x,
+      url('/images/thorben-dreier-dark-480.webp') type('image/webp') 1x,
+      url('/images/thorben-dreier-dark-896.webp') type('image/webp') 2x,
+      url('/images/thorben-dreier-dark-480.jpg') type('image/jpeg') 1x,
+      url('/images/thorben-dreier-dark-896.jpg') type('image/jpeg') 2x
+    );
+  }
+
+  /* Windows high contrast keeps background images; keep the frame visible too. */
+  @media (forced-colors: active) {
+    .portrait {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
