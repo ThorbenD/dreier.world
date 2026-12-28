@@ -46,6 +46,20 @@ describe('streamed output', () => {
     await done;
   });
 
+  it('a click shows the full output at once, but only once the gesture ends', async () => {
+    // The page must not move between touch and click: the click would land on what moved under the finger.
+    const t = make();
+    const done = t.term.exec('cv');
+    await new Promise((r) => setTimeout(r, 20));
+    t.input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    t.input.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    expect(t.pending()).toBeGreaterThan(0);
+    t.input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(t.pending()).toBe(0);
+    await done;
+  });
+
   it('Ctrl+C stops the output', async () => {
     const t = make();
     const done = t.term.exec('cv');

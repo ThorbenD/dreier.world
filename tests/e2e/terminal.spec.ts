@@ -138,6 +138,18 @@ test.describe('touch only, 375 px', () => {
     await expect(page).toHaveURL(/\/read\/$/);
   });
 
+  test('tapping the prompt while output streams focuses it and runs nothing else', async ({ page }) => {
+    await page.goto('/');
+    await out(page).locator('.term-intent[data-cmd="cv"]').tap();
+    await expect(page.locator('.term')).toHaveClass(/is-busy/);
+    const echoes = await out(page).locator('.term-echo').count();
+    await page.locator('.term-line').tap();
+    await expect(input(page)).toBeFocused();
+    await expect(page.locator('.term')).not.toHaveClass(/is-busy/);
+    await expect(out(page).locator('.term-stream-wait')).toHaveCount(0);
+    expect(await out(page).locator('.term-echo').count()).toBe(echoes);
+  });
+
   test('the pager is usable with the extra keys', async ({ page }) => {
     await page.goto('/');
     await page.locator('.term-line').tap();

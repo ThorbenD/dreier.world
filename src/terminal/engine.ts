@@ -502,10 +502,12 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
       streaming.abort();
     } else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) streaming.finish();
   }
-  const onStreamPointer = () => streaming?.finish();
+  // On click, not pointerdown: the rest of the output moves the page, and a phone hit-tests its
+  // mousedown and click again after touchend, so they would land on whatever moved under the finger.
+  const onStreamClick = () => streaming?.finish();
   term.addEventListener('keydown', onStreamKey, true);
   const doc = term.ownerDocument;
-  doc.addEventListener('pointerdown', onStreamPointer, true);
+  doc.addEventListener('click', onStreamClick, true);
 
   function renderSuggestions() {
     const list = last && status === 0 ? followUps(last.name, last.args, index) : DEFAULT_SUGGESTIONS;
@@ -1049,7 +1051,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions): Termin
     destroy() {
       term.removeEventListener('click', onClick);
       term.removeEventListener('keydown', onStreamKey, true);
-      doc.removeEventListener('pointerdown', onStreamPointer, true);
+      doc.removeEventListener('click', onStreamClick, true);
       vv?.removeEventListener('resize', fitViewport);
       vv?.removeEventListener('scroll', fitViewport);
       for (const n of created) n.parentNode?.removeChild(n);
