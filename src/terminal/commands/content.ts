@@ -104,7 +104,7 @@ export const read: Command = {
 export const cv: Command = {
   name: 'cv',
   aliases: ['resume', 'lebenslauf'],
-  summary: { en: 'My CV', de: 'Mein Lebenslauf' },
+  summary: { en: 'My profile (full CV on request)', de: 'Mein Profil (Lebenslauf auf Anfrage)' },
   run(_args, ctx) {
     for (const s of ctx.index.cv.sections) {
       ctx.print(s.title, { style: 'heading' });
@@ -115,22 +115,8 @@ export const cv: Command = {
         if (i.text) ctx.print(i.text);
       }
     }
-    ctx.printLink(L(ctx, '→ full CV in reading mode', '→ ganzer Lebenslauf im Lesemodus'), ctx.index.cv.url);
+    ctx.printLink(L(ctx, '→ profile in reading mode', '→ Profil im Lesemodus'), ctx.index.cv.url);
     if (ctx.index.cv.pdf) ctx.printLink(L(ctx, '↓ download PDF', '↓ PDF herunterladen'), ctx.index.cv.pdf);
-  },
-};
-
-export const journey: Command = {
-  name: 'journey',
-  aliases: ['timeline', 'chronik'],
-  summary: { en: 'How I got here, as a timeline', de: 'Mein Weg als Zeitleiste' },
-  run(_args, ctx) {
-    for (const j of ctx.index.journey) {
-      ctx.print(`${j.date}  ${j.title}`, { style: 'heading' });
-      ctx.print(j.text);
-      if (j.url) ctx.printLink(more(ctx), j.url);
-    }
-    ctx.printLink(L(ctx, '→ timeline in reading mode', '→ Zeitleiste im Lesemodus'), `${readHome(ctx.lang)}journey/`);
   },
 };
 

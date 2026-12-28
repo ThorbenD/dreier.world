@@ -63,3 +63,51 @@ test.describe('about portrait follows the colour mode', () => {
     });
   }
 });
+
+test.describe('about layout', () => {
+  test('on desktop the portrait sits beside the text, top-aligned', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'desktop project only');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/read/about/');
+    const photo = (await page.locator('[data-portrait]').boundingBox())!;
+    const text = (await page.locator('[data-about-text]').boundingBox())!;
+    // Side by side: no horizontal overlap, the portrait to the right of the text.
+    expect(photo.x).toBeGreaterThanOrEqual(text.x + text.width);
+    // Top-aligned with the first paragraph and not below the text column's start.
+    expect(Math.abs(photo.y - text.y)).toBeLessThanOrEqual(8);
+    // The layout uses more width than the single reading column.
+    const measure = await page.locator('[data-about-text] p').first().evaluate((p) => p.getBoundingClientRect().width);
+    expect(photo.x + photo.width - text.x).toBeGreaterThan(measure + 100);
+  });
+
+  test('on a 375 px phone the portrait stays above the text', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto('/read/about/');
+    const photo = (await page.locator('[data-portrait]').boundingBox())!;
+    const text = (await page.locator('[data-about-text]').boundingBox())!;
+    expect(photo.y + photo.height).toBeLessThanOrEqual(text.y + 1);
+    expect(photo.x + photo.width).toBeLessThanOrEqual(375);
+    await ctx.close();
+  });
+
+  test('the portrait reserves its space before the photo loads (no layout shift)', async ({ browser }) => {
+    for (const width of [1280, 375]) {
+      const boxes = async (blockPhoto: boolean) => {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await ctx.newPage();
+        if (blockPhoto) await page.route(/thorben-dreier-/, () => new Promise(() => {})); // never deliver the photo
+        await page.goto('/read/about/', { waitUntil: blockPhoto ? 'domcontentloaded' : 'networkidle' });
+        const photo = (await page.locator('[data-portrait]').boundingBox())!;
+        const text = (await page.locator('[data-about-text] p').first().boundingBox())!;
+        await ctx.close();
+        return { photo, text };
+      };
+      const before = await boxes(true);
+      const after = await boxes(false);
+      expect(before.photo.height / before.photo.width).toBeCloseTo(1195 / 896, 1);
+      expect(after.photo).toEqual(before.photo);
+      expect(after.text.y, `text moved at ${width}`).toBeCloseTo(before.text.y, 0);
+    }
+  });
+});

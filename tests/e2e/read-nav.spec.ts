@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const phoneOnly = () => test.skip(({ isMobile }) => !isMobile, 'phone project only');
 const desktopOnly = () => test.skip(({ isMobile }) => !!isMobile, 'desktop project only');
-const PAGES = ['/read/', '/read/blog/', '/read/blog/tokenization-compliance-layer/', '/read/projects/white-label-robo-advisor/', '/read/cv/', '/de/read/journey/'];
+const PAGES = ['/read/', '/read/blog/', '/read/blog/tokenization-compliance-layer/', '/read/projects/white-label-robo-advisor/', '/read/cv/', '/de/read/about/'];
 
 test.describe('reading navigation, desktop', () => {
   desktopOnly();

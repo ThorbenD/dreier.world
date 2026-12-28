@@ -17,7 +17,7 @@ afterAll(async () => {
   await server?.close();
 });
 
-const PAGES = ['/', '/de/', '/read/', '/read/blog/tokenization-compliance-layer/', '/de/read/blog/europes-dlt-settlement-stack/', '/read/projects/', '/read/journey/', '/de/read/cv/', '/read/search/', '/read/imprint/', '/404.html'];
+const PAGES = ['/', '/de/', '/read/', '/read/blog/tokenization-compliance-layer/', '/de/read/blog/europes-dlt-settlement-stack/', '/read/projects/', '/de/read/cv/', '/read/search/', '/read/imprint/', '/404.html'];
 
 const THEMES = ['fjord', 'salbei', 'tresor'].flatMap((palette) => (['light', 'dark'] as const).map((scheme) => [palette, scheme] as const));
 

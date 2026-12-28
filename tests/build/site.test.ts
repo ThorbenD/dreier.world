@@ -54,7 +54,7 @@ describe('hreflang and canonical', () => {
 
   it('covers the expected reading-mode pages', () => {
     const urls = pages.map(urlOf);
-    for (const u of ['/read/', '/read/blog/', '/read/projects/', '/read/journey/', '/read/cv/', '/read/about/', '/read/now/', '/read/search/', '/read/imprint/', '/read/privacy/', '/de/read/cv/', '/de/read/blog/']) {
+    for (const u of ['/read/', '/read/blog/', '/read/projects/', '/read/cv/', '/read/about/', '/read/now/', '/read/search/', '/read/imprint/', '/read/privacy/', '/de/read/cv/', '/de/read/blog/']) {
       expect(urls).toContain(u);
     }
     expect(urls).not.toContain('/de/read/imprint/');
@@ -88,7 +88,7 @@ describe('content index JSON', () => {
     expect(index.lang).toBe(lang);
     expect(index.posts.length).toBeGreaterThan(0);
     expect(index.projects.length).toBeGreaterThan(0);
-    expect(index.journey.length).toBeGreaterThan(0);
+    expect(index).not.toHaveProperty('journey');
     expect(index.cv.sections.length).toBeGreaterThan(0);
   });
 

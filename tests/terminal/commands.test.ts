@@ -126,10 +126,9 @@ describe('content commands', () => {
     for (const p of fixtures.en.posts) expect(out).toContain(p.title);
   });
 
-  it('journey prints timeline entries', async () => {
+  it('journey is gone: the dated timeline is no longer public', async () => {
     const t = setup('en');
-    const out = await t.run('journey');
-    expect(out).toContain('Placeholder: first bank project');
+    expect(await t.run('journey')).toContain('command not found: journey');
   });
 
   it('whoami prints name and role', async () => {

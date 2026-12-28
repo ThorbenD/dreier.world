@@ -34,9 +34,6 @@ export async function projectsFor(lang: Lang) {
     .sort((a, b) => Number(b.entry.data.featured) - Number(a.entry.data.featured) || a.entry.data.title.localeCompare(b.entry.data.title));
 }
 
-export async function journeyFor(lang: Lang) {
-  return (await getCollection('journey', (e) => e.data.lang === lang)).map((e) => e.data).sort((a, b) => b.date.localeCompare(a.date));
-}
 
 async function required<C extends 'site' | 'cv' | 'pages'>(collection: C, id: string) {
   const entry = await getEntry(collection, id);
@@ -54,7 +51,6 @@ export async function contentIndex(lang: Lang) {
     site: { name: site.name, role: site.role, bio: site.bio, contact: site.contact, social: site.social },
     posts: await allPosts(),
     projects: (await getCollection('projects')).map((e) => ({ slug: slugOf(e.id), ...e.data })),
-    journey: (await getCollection('journey')).map((e) => e.data),
     cv: (await getCollection('cv')).map((e) => e.data),
     pages: (await getCollection('pages')).map((e) => ({ slug: slugOf(e.id), lang: e.data.lang, body: e.body ?? '' })),
   };

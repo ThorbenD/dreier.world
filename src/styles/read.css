@@ -170,8 +170,8 @@ h3 {
 .read-main {
   padding-block: var(--space-4) var(--space-6);
 }
-/* Simple pages (about, now, journey, search, notices): one readable column. */
-.read-main > :where(:not(.home2, .blog-index, .post-layout, .cv-layout, .card-list, .post-list, .crumbs)) {
+/* Simple pages (now, search, notices): one readable column. */
+.read-main > :where(:not(.home2, .blog-index, .post-layout, .cv-layout, .card-list, .post-list, .crumbs, .about)) {
   max-width: var(--measure);
 }
 
@@ -319,6 +319,35 @@ h3 {
 .card p {
   margin: 0 0 var(--space-2);
 }
+/* About: portrait above the text on phones, beside it on wide screens. */
+.about > h1,
+.about__text {
+  max-width: var(--measure);
+}
+@media (min-width: 1000px) {
+  .about__layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) minmax(14rem, 18rem);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .about__layout > [data-portrait] {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-4));
+  }
+  .about__text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .about__text > :first-child {
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 1000px) {
   /* Writing index: two columns of entries. */
   .read-main > .post-list {

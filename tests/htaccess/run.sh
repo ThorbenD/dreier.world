@@ -80,6 +80,11 @@ expect "  ...to canonical https slash" "$r" "^location: https://dreier\.world/re
 expect "/de/ -> 200"                   "$(req https dreier.world /de/)" '^HTTP/[0-9.]+ 200'
 r="$(req https dreier.world /no/such/page)"
 expect "unknown path -> 404"           "$r" '^HTTP/[0-9.]+ 404'
+r="$(req https dreier.world /read/journey/)"
+expect "removed journey -> 301"        "$r" '^HTTP/[0-9.]+ 301'
+expect "  ...to about"                 "$r" '^location: https://dreier\.world/read/about/'
+r="$(req https dreier.world /de/read/journey)"
+expect "removed DE journey -> 301"     "$r" '^location: https://dreier\.world/de/read/about/'
 r="$(req http dreier.world /read/cv/)"
 expect "http -> 301"                   "$r" '^HTTP/[0-9.]+ 301'
 expect "  ...to https apex"            "$r" '^location: https://dreier\.world/read/cv/'

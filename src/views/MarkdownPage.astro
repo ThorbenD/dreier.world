@@ -18,23 +18,32 @@ const { Content } = await render(page);
 ---
 
 <ReadLayout lang={lang} title={`${page.data.title} · ${site.name}`} description={page.data.description ?? page.data.title} alternates={alternates} canonical={self} switchHref={germanOnly ? readUrl('en') : readUrl(otherLang(lang), slug)}>
-  <article class="prose" data-pagefind-body={germanOnly ? undefined : ''}>
-    <h1>{page.data.title}</h1>
-    {slug === 'about' && <Portrait lang={lang} />}
-    <Content />
-    {
-      slug === 'about' && (
-        <section id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">{ui.contact}</h2>
-          <ul>
-            {[...site.contact, ...site.social].map((c) => (
-              <li>
-                <a href={c.href}>{c.label}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-  </article>
+  {
+    slug === 'about' ? (
+      <article class="prose about" data-pagefind-body="">
+        <h1>{page.data.title}</h1>
+        <div class="about__layout">
+          <Portrait lang={lang} />
+          <div class="about__text" data-about-text>
+            <Content />
+            <section id="contact" aria-labelledby="contact-title">
+              <h2 id="contact-title">{ui.contact}</h2>
+              <ul>
+                {[...site.contact, ...site.social].map((c) => (
+                  <li>
+                    <a href={c.href}>{c.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+    ) : (
+      <article class="prose" data-pagefind-body={germanOnly ? undefined : ''}>
+        <h1>{page.data.title}</h1>
+        <Content />
+      </article>
+    )
+  }
 </ReadLayout>

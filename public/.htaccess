@@ -14,6 +14,9 @@ AddDefaultCharset utf-8
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Removed pages: the dated timeline (journey) is gone, its URLs go to About.
+  RewriteRule ^(de/)?read/journey/?$ https://dreier.world/$1read/about/ [R=301,L,NE]
+
   # Directories without trailing slash (Astro emits /path/index.html):
   # one 301 straight to https://dreier.world/path/ (also fixes scheme and host).
   RewriteCond %{REQUEST_FILENAME} -d

@@ -28,7 +28,7 @@ describe('virtual fs', () => {
   const fs = buildFS(fixtures.en);
   it('has the home layout from the contract', () => {
     const names = fs.list('~')!.map((n) => n.name);
-    expect(names).toEqual(expect.arrayContaining(['blog', 'projects', 'journey', 'cv', 'about.md', 'now.md', 'contact']));
+    expect(names).toEqual(expect.arrayContaining(['blog', 'projects', 'cv', 'about.md', 'now.md', 'contact']));
   });
   it('resolves relative and absolute paths', () => {
     expect(fs.resolve('~/blog/../projects', '~')?.name).toBe('projects');

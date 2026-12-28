@@ -12,7 +12,7 @@ export function followUps(name: string, args: string[], index: ContentIndex): st
   switch (name) {
     case 'whoami':
     case 'about':
-      return ['journey', 'cv', 'contact'];
+      return ['cv', 'projects', 'contact'];
     case 'cv':
       return ['projects', 'contact', 'web'];
     case 'projects':
@@ -23,8 +23,6 @@ export function followUps(name: string, args: string[], index: ContentIndex): st
       return args.length ? ['blog', 'cv', 'contact'] : DEFAULT_SUGGESTIONS;
     case 'contact':
       return ['cv', 'projects', 'about'];
-    case 'journey':
-      return ['cv', 'projects', 'blog'];
     case 'now':
       return ['projects', 'blog', 'contact'];
     default:

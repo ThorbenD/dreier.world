@@ -182,8 +182,8 @@ test.describe('keyboard only, desktop', () => {
 
     await page.keyboard.type('c');
     await page.keyboard.press('Tab');
-    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(11);
-    await expect(page.locator('.term-completions')).toContainText('-- My CV');
+    await expect(page.locator('.term-completions [data-candidate]')).toHaveCount(10);
+    await expect(page.locator('.term-completions')).toContainText('-- My profile');
     await page.keyboard.press('Control+u');
 
     await page.keyboard.type('cat missing');
@@ -284,7 +284,7 @@ test.describe('motion', () => {
     await page.locator('input.term-input').fill('cv');
     await page.locator('input.term-input').press('Enter');
     expect(await page.locator('.term-stream-wait').count()).toBe(0);
-    await expect(out(page)).toContainText('full CV in reading mode');
+    await expect(out(page)).toContainText('profile in reading mode');
     await ctx.close();
   });
 
@@ -297,7 +297,7 @@ test.describe('motion', () => {
     await expect(out(page)).toHaveAttribute('aria-busy', 'true');
     await page.keyboard.press('ArrowLeft');
     await expect(out(page)).toHaveAttribute('aria-busy', 'false');
-    await expect(out(page)).toContainText('full CV in reading mode');
+    await expect(out(page)).toContainText('profile in reading mode');
     await ctx.close();
   });
 
@@ -343,16 +343,16 @@ test.describe('Tab completion like zsh', () => {
     const echoes = await out(page).locator('.term-echo').count();
     await input(page).pressSequentially('c');
     await input(page).press('Tab');
-    await expect(cands(page)).toHaveCount(11);
-    await expect(list(page)).toContainText('cv-- My CV');
+    await expect(cands(page)).toHaveCount(10);
+    await expect(list(page)).toContainText('cv-- My profile');
     await expect(selected(page)).toHaveCount(0);
     await expectListOnScreen(page);
-    await expect(page.locator('.term-completion-status')).toHaveText('11 completions');
+    await expect(page.locator('.term-completion-status')).toHaveText('10 completions');
     await input(page).press('Tab');
     await expect(selected(page)).toHaveText(/^cat/);
     await expect(input(page)).toHaveValue('cat ');
     await expect(page.locator('.term-ghost')).toHaveText('');
-    await expect(page.locator('.term-completion-status')).toHaveText('cat, 1 of 11');
+    await expect(page.locator('.term-completion-status')).toHaveText('cat, 1 of 10');
     await page.screenshot({ path: `tests/e2e/.out/shots/${info.project.name}-c-menu.png` });
     await input(page).press('Tab');
     await expect(input(page)).toHaveValue('cd ');
@@ -414,7 +414,7 @@ test.describe('Tab completion like zsh', () => {
     await page.goto('/');
     await input(page).fill('c');
     await key(page, 'tab').tap();
-    await expect(cands(page)).toHaveCount(11);
+    await expect(cands(page)).toHaveCount(10);
     await expectListOnScreen(page);
     await key(page, 'tab').tap();
     await expect(selected(page)).toHaveText(/^cat/);

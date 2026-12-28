@@ -27,11 +27,6 @@ export const contentIndexSchema = z
     projects: z.array(
       z.object({ slug: z.string().min(1), title: z.string().min(1), summary: z.string(), status: z.string(), stack: z.array(z.string()), links: z.array(link), url }).strict(),
     ),
-    journey: z.array(
-      z
-        .object({ date: z.string().min(1), title: z.string().min(1), kind: z.enum(['work', 'education', 'project', 'milestone', 'hobby']), text: z.string(), url: url.optional() })
-        .strict(),
-    ),
     cv: z
       .object({
         url,

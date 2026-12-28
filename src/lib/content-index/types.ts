@@ -6,7 +6,6 @@
  */
 export type Lang = 'en' | 'de';
 
-export type JourneyKind = 'work' | 'education' | 'project' | 'milestone' | 'hobby';
 
 export interface ContentIndex {
   lang: Lang;
@@ -23,7 +22,6 @@ export interface ContentIndex {
     lang?: Lang;
   }[];
   projects: { slug: string; title: string; summary: string; status: string; stack: string[]; links: { label: string; href: string }[]; url: string }[];
-  journey: { date: string; title: string; kind: JourneyKind; text: string; url?: string }[];
   cv: { url: string; pdf?: string; sections: { title: string; items: { title: string; org?: string; period?: string; text?: string }[] }[] };
   pages: { about: { url: string; body: string }; now: { url: string; body: string }; imprint: { url: string }; privacy: { url: string } };
 }

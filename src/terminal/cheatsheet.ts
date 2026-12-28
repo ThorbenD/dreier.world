@@ -36,7 +36,7 @@ export function cheatSheet(index: ContentIndex, lang: Lang): CheatSheet {
       : 'Type a command and press Enter. Or click one, and it is typed for you.',
     commandsTitle: de ? 'Befehle' : 'Commands',
     commands: [
-      c('cv', 'my CV', 'mein Lebenslauf', index.cv.url),
+      c('cv', 'my profile', 'mein Profil', index.cv.url),
       c('projects', 'what I have built', 'was ich gebaut habe', `${read}projects/`),
       c('blog', 'articles', 'Artikel', `${read}blog/`),
       c('contact', 'how to reach me', 'so erreichst du mich', `${read}about/#contact`),

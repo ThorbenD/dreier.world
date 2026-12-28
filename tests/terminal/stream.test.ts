@@ -68,7 +68,7 @@ describe('streamed output', () => {
     await done;
     expect(t.pending()).toBe(0);
     expect(t.output.textContent).toContain('^C');
-    expect(t.output.textContent).not.toContain('full CV in reading mode');
+    expect(t.output.textContent).not.toContain('profile in reading mode');
     expect(t.root.querySelector('.term-seg-status')?.textContent).toContain('INT');
   });
 
@@ -78,7 +78,7 @@ describe('streamed output', () => {
       const done = t.term.exec('cv');
       expect(t.pending()).toBe(0);
       await done;
-      expect(t.output.textContent).toContain('full CV in reading mode');
+      expect(t.output.textContent).toContain('profile in reading mode');
     }
   });
 });
