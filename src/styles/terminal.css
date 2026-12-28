@@ -9,6 +9,8 @@ html:has(#terminal-root) body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  /* Like a terminal app, the page never moves: no rubber band on iOS, no pull-to-refresh. */
+  overscroll-behavior: none;
   background: var(--color-bg);
 }
 
@@ -45,6 +47,8 @@ html:has(#terminal-root) body {
 .term-screen {
   flex: 1 1 auto;
   min-height: 0;
+  /* Only vertical scrollback; lines wrap, so there is nothing to scroll sideways to. */
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3) var(--gutter) var(--space-4);
@@ -196,6 +200,8 @@ html:has(#terminal-root) body {
 
 .term-field {
   position: relative;
+  /* border-box: the 4ch for ╰─❯ lie inside the line, not past its right edge. */
+  box-sizing: border-box;
   flex: 1 0 100%;
   order: 3;
   min-height: 1.55em;
