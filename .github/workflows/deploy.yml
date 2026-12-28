@@ -40,11 +40,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            tools/content
       - uses: actions/download-artifact@v4
         with:
           name: site
           path: dist
+      - name: Release gate (no placeholders in imprint/privacy)
+        run: node tools/content/release-gate.mjs dist
       - name: SSH key and known host
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}

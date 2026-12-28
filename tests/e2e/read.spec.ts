@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const POST = '/read/blog/keys-policies-patience/';
+const POST = '/read/blog/tokenization-compliance-layer/';
 
 const phoneOnly = () => test.skip(({ isMobile }) => !isMobile, 'phone project only');
 const desktopOnly = () => test.skip(({ isMobile }) => !!isMobile, 'desktop project only');
@@ -42,7 +42,7 @@ test.describe('search', () => {
     await page.goto('/read/search/');
     const input = page.locator('#search-input');
     await expect(input).toBeEnabled();
-    await input.fill('policy');
+    await input.fill('compliance');
     await expect(page.locator('[data-search-results] li').first()).toBeVisible();
     await input.press('Enter');
     await page.waitForTimeout(300);

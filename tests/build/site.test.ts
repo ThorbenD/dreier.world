@@ -5,9 +5,9 @@ import { contentIndexSchema } from '../../src/lib/content-index/schema';
 import { assertBuilt, DIST, exists, hrefs, html, htmlFiles, ORIGIN, read, urlOf } from './helpers';
 
 const NAME = 'Thorben Dreier';
-const ROLE = { en: 'Software engineer for Bitcoin, digital assets and AI in banking', de: 'Softwareentwickler für Bitcoin, digitale Vermögenswerte und KI im Bankenumfeld' };
-const BIO = { en: 'I build software that lets banks work with new kinds of money', de: 'Ich baue Software, mit der Banken neue Formen von Geld' };
-const EN_ONLY = 'sourdough-and-debugging';
+const ROLE = { en: 'Senior Fullstack Engineer · crypto & digital assets in banking', de: 'Senior Fullstack Engineer · Krypto & digitale Vermögenswerte im Bankenumfeld' };
+const BIO = { en: 'Software engineer in banking, somewhere between technical innovation and regulation', de: 'Softwareentwickler im Bankenumfeld, irgendwo zwischen technischer Innovation und Regulatorik' };
+const EN_ONLY = 'europes-dlt-settlement-stack';
 
 beforeAll(assertBuilt);
 
@@ -182,9 +182,9 @@ describe('no external requests', () => {
 });
 
 describe('placeholders', () => {
-  it('the reading mode marks placeholder content', () => {
-    expect(html('read/index.html').textContent).toMatch(/[Ss]ample content|[Pp]laceholder/);
-    expect(html('de/read/index.html').textContent).toMatch(/Beispielinhalt|Platzhalter/);
+  it('the reading mode no longer shows the sample-content notice', () => {
+    expect(html('read/index.html').querySelector('.sample-notice')).toBeNull();
+    expect(html('de/read/index.html').querySelector('.sample-notice')).toBeNull();
   });
 });
 

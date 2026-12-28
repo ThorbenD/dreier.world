@@ -32,9 +32,9 @@ describe('global navigation', () => {
     const cur = (file: string) => html(file).querySelector('header nav[data-site-nav] [aria-current]');
     expect(cur('read/blog/index.html')?.getAttribute('aria-current')).toBe('page');
     expect(cur('read/blog/index.html')?.getAttribute('href')).toBe('/read/blog/');
-    expect(cur('read/blog/keys-policies-patience/index.html')?.getAttribute('aria-current')).toBe('true');
-    expect(cur('read/blog/keys-policies-patience/index.html')?.getAttribute('href')).toBe('/read/blog/');
-    expect(cur('de/read/projects/ledger-replay/index.html')?.getAttribute('href')).toBe('/de/read/projects/');
+    expect(cur('read/blog/tokenization-compliance-layer/index.html')?.getAttribute('aria-current')).toBe('true');
+    expect(cur('read/blog/tokenization-compliance-layer/index.html')?.getAttribute('href')).toBe('/read/blog/');
+    expect(cur('de/read/projects/white-label-robo-advisor/index.html')?.getAttribute('href')).toBe('/de/read/projects/');
   });
 
   it('marks the brand as current on the reading home', () => {
@@ -54,9 +54,9 @@ describe('global navigation', () => {
 
 describe('breadcrumbs', () => {
   it.each([
-    ['read/blog/keys-policies-patience/index.html', ['/read/', '/read/blog/']],
-    ['de/read/blog/keys-policies-patience/index.html', ['/de/read/', '/de/read/blog/']],
-    ['read/projects/ledger-replay/index.html', ['/read/', '/read/projects/']],
+    ['read/blog/tokenization-compliance-layer/index.html', ['/read/', '/read/blog/']],
+    ['de/read/blog/tokenization-compliance-layer/index.html', ['/de/read/', '/de/read/blog/']],
+    ['read/projects/white-label-robo-advisor/index.html', ['/read/', '/read/projects/']],
     ['read/blog/tags/bitcoin/index.html', ['/read/', '/read/blog/']],
   ])('%s has a breadcrumb trail ending in the current page', (file, trail) => {
     const crumbs = html(file).querySelector('nav[aria-label="Breadcrumb"], nav[aria-label="Brotkrumen"]');
@@ -70,27 +70,27 @@ describe('breadcrumbs', () => {
 describe('previous and next', () => {
   const pager = (file: string) => html(file).querySelector('nav[data-pager]');
 
-  it('links a middle post to its newer and older neighbours', () => {
-    // EN order (newest first): keys (2026-11-18), ai-that-cites (10-02), from-tickets (08-21), …
-    const links = hrefs(pager('read/blog/ai-that-cites-its-sources/index.html')!);
-    expect(links).toContain('/read/blog/keys-policies-patience/');
-    expect(links).toContain('/read/blog/from-tickets-to-architecture/');
+  // EN order (newest first): tokenization-compliance-layer (2026-05-20), europes-dlt-settlement-stack (04-24).
+  it('the oldest post has only a newer neighbour', () => {
+    const p = pager('read/blog/europes-dlt-settlement-stack/index.html')!;
+    expect(p.querySelector('[rel="prev"]')).toBeNull();
+    expect(p.querySelector('[rel="next"]')?.getAttribute('href')).toBe('/read/blog/tokenization-compliance-layer/');
   });
 
   it('the newest post has only an older neighbour', () => {
-    const p = pager('read/blog/keys-policies-patience/index.html')!;
+    const p = pager('read/blog/tokenization-compliance-layer/index.html')!;
     expect(p.querySelector('[rel="next"]')).toBeNull();
-    expect(p.querySelector('[rel="prev"]')?.getAttribute('href')).toBe('/read/blog/ai-that-cites-its-sources/');
+    expect(p.querySelector('[rel="prev"]')?.getAttribute('href')).toBe('/read/blog/europes-dlt-settlement-stack/');
   });
 
   it('project pages link to another project', () => {
-    expect(hrefs(pager('read/projects/ledger-replay/index.html')!).some((h) => h.startsWith('/read/projects/'))).toBe(true);
+    expect(hrefs(pager('read/projects/white-label-robo-advisor/index.html')!).some((h) => h.startsWith('/read/projects/'))).toBe(true);
   });
 });
 
 describe('tags', () => {
   it('builds a tag page per tag and language', () => {
-    for (const f of ['read/blog/tags/bitcoin/index.html', 'read/blog/tags/banking/index.html', 'de/read/blog/tags/bankwesen/index.html', 'read/blog/tags/software-engineering/index.html']) {
+    for (const f of ['read/blog/tags/bitcoin/index.html', 'read/blog/tags/compliance/index.html', 'de/read/blog/tags/tokenisierung/index.html', 'read/blog/tags/digital-assets/index.html']) {
       expect(exists(f), f).toBe(true);
     }
   });
@@ -99,9 +99,8 @@ describe('tags', () => {
     // Posts outside the tag are rendered with `hidden` (works without JS) so the in-place filter can reveal them.
     const visible = html('read/blog/tags/bitcoin/index.html').querySelectorAll('main .post-list > li:not([hidden])');
     const links = visible.flatMap((li) => hrefs(li));
-    expect(links).toContain('/read/blog/keys-policies-patience/');
-    expect(links).toContain('/read/blog/reading-a-whitepaper-slowly/');
-    expect(links).not.toContain('/read/blog/sourdough-and-debugging/');
+    expect(links).toContain('/read/blog/europes-dlt-settlement-stack/');
+    expect(links).not.toContain('/read/blog/tokenization-compliance-layer/');
   });
 
   it('the writing index offers the tag filter as links to the tag pages', () => {
@@ -112,7 +111,7 @@ describe('tags', () => {
   });
 
   it('post tags link to their tag pages', () => {
-    expect(hrefs(html('read/blog/keys-policies-patience/index.html').querySelector('article .tags')!)).toContain('/read/blog/tags/bitcoin/');
+    expect(hrefs(html('read/blog/tokenization-compliance-layer/index.html').querySelector('article .tags')!)).toContain('/read/blog/tags/compliance/');
   });
 });
 
