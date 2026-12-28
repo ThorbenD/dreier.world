@@ -1,0 +1,39 @@
+# Profil ohne Daten. Keine Stationen, Jahre oder Ausbildungsdetails (Datensparsamkeit); der vollständige Lebenslauf auf Anfrage.
+lang: de
+sections:
+  - title: Schwerpunkte
+    items:
+      - title: "Krypto & digitale Vermögenswerte im Bankenumfeld"
+        text: "Plattformen, über die Bankkunden Kryptowerte kaufen, verkaufen und verwahren; Settlement und Compliance für tokenisierte Vermögenswerte."
+      - title: "Fullstack-Entwicklung im regulierten Umfeld"
+        text: "Kundenplattformen und Apps, bei denen Barrierefreiheit (BFSG, WCAG AA) und Regulatorik (MiFID, MiCAR) feste Vorgaben sind."
+      - title: "Bitcoin & Lightning"
+        text: "Atomares Delivery-versus-Payment mit HTLCs und Taproot Assets; Open Source."
+  - title: Tech-Stack
+    items:
+      - title: "Backend"
+        text: "Java & Spring Boot, Go, C# & .NET, Microservices (Kafka), PostgreSQL, REST & GraphQL"
+      - title: "Frontend & Mobile"
+        text: "TypeScript, Vue.js, Nuxt.js, Dart & Flutter, Kotlin & Swift"
+      - title: "Plattform & Betrieb"
+        text: "Kubernetes, Docker, Helm, GitLab CI/CD, Keycloak, Grafana & Prometheus, ELK-Stack"
+      - title: "Testen & Qualität"
+        text: "Playwright, Perfecto, Vitest, Sentry"
+  - title: Methoden
+    items:
+      - title: "Agile Softwareentwicklung"
+        text: "Scrum, SAFe, User Story Mapping, Schätzmethoden"
+      - title: "Architektur"
+        text: "Domain-driven Design, arc42, C4-Modell, UML"
+      - title: "Anforderungen"
+        text: "Anforderungsanalyse, technische Spezifikation, Prototyping"
+  - title: Sprachen
+    items:
+      - title: "Deutsch"
+        text: "Muttersprache"
+      - title: "Englisch"
+        text: "Verhandlungssicher"
+  - title: Lebenslauf
+    items:
+      - title: "Auf Anfrage"
+        text: "Schreib mir an contact@dreier.world oder über LinkedIn (linkedin.com/in/thorben-dreier)."

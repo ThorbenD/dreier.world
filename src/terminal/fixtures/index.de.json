@@ -1,0 +1,85 @@
+{
+  "lang": "de",
+  "site": {
+    "name": "Thorben Dreier",
+    "role": "Softwareentwickler für Bitcoin, digitale Vermögenswerte und KI im Bankenumfeld",
+    "bio": "Platzhalter: Ich baue Software, mit der Banken neue Formen von Geld und neue Werkzeuge nutzen können, ohne das zu verlieren, was sie vertrauenswürdig macht.",
+    "contact": [{ "label": "E-Mail", "href": "mailto:hello@example.com" }],
+    "social": [
+      { "label": "GitHub", "href": "https://github.com/example" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/example" }
+    ]
+  },
+  "posts": [
+    {
+      "slug": "keys-policies-patience",
+      "title": "Schlüssel, Regeln und Geduld: Notizen zur Bitcoin-Verwahrung in einer Bank",
+      "description": "Bitcoin für Kundinnen und Kunden zu verwahren hat weniger mit Kryptografie zu tun als mit testbaren Regeln.",
+      "date": "2026-11-18",
+      "tags": ["Bitcoin", "Banking"],
+      "url": "/de/read/blog/keys-policies-patience/",
+      "body": "Platzhalter-Artikel. Verwahrung ist zuerst ein Regelproblem."
+    },
+    {
+      "slug": "ai-that-cites-its-sources",
+      "title": "KI, die ihre Quellen nennt",
+      "description": "Warum ein Assistent für Compliance-Teams nur nützt, wenn jede Antwort auf ihren Absatz verweist.",
+      "date": "2026-10-02",
+      "tags": ["KI", "Banking"],
+      "url": "/de/read/blog/ai-that-cites-its-sources/",
+      "body": "Platzhalter-Artikel. Jede Antwort verweist auf den Absatz, aus dem sie stammt."
+    },
+    {
+      "slug": "sourdough-and-debugging",
+      "lang": "en",
+      "title": "Sourdough and debugging",
+      "description": "A starter that refuses to rise teaches the same lesson as a flaky test.",
+      "date": "2026-06-30",
+      "tags": ["Hobby"],
+      "url": "/de/read/blog/sourdough-and-debugging/",
+      "body": "Placeholder article. Change one variable at a time and write everything down."
+    }
+  ],
+  "projects": [
+    {
+      "slug": "custody-policy-engine",
+      "title": "Regelwerk für die Verwahrung",
+      "summary": "Eine Regel-Engine, die entscheidet, wer welche digitalen Vermögenswerte wann und mit wie vielen Freigaben bewegen darf.",
+      "status": "Im Betrieb (Beispiel)",
+      "stack": ["Bitcoin", "Digital Assets", "TypeScript"],
+      "links": [{ "label": "Quellcode", "href": "https://github.com/example/custody" }],
+      "url": "/de/read/projects/custody-policy-engine/"
+    },
+    {
+      "slug": "review-assistant",
+      "title": "Assistent für Dokumentenprüfung",
+      "summary": "Ein KI-Assistent, der lange regulatorische Dokumente vorliest und bei jeder Antwort zeigt, woher sie stammt.",
+      "status": "Pilotphase (Beispiel)",
+      "stack": ["KI", "LLM", "Python"],
+      "links": [],
+      "url": "/de/read/projects/review-assistant/"
+    },
+    {
+      "slug": "ledger-replay",
+      "title": "Ledger-Replay",
+      "summary": "Ein kleines Open-Source-Werkzeug, das einen Tag voller Buchungen gegen ein Testbuch abspielt.",
+      "status": "Nebenprojekt (Beispiel)",
+      "stack": ["Software Engineering", "Testing", "Rust"],
+      "links": [],
+      "url": "/de/read/projects/ledger-replay/"
+    }
+  ],
+  "cv": {
+    "url": "/de/read/cv/",
+    "sections": [
+      { "title": "Berufserfahrung", "items": [{ "title": "Softwareentwickler (Platzhalter)", "org": "Beispielbank", "period": "2020 – heute", "text": "Beispiel: Bitcoin-Verwahrung und KI-Werkzeuge." }] },
+      { "title": "Kenntnisse", "items": [{ "title": "TypeScript, Rust, Python (Platzhalter)" }] }
+    ]
+  },
+  "pages": {
+    "about": { "url": "/de/read/about/", "body": "Platzhalter: Ich bin Softwareentwickler an der Stelle, an der Bankwesen auf Bitcoin, digitale Vermögenswerte und KI trifft." },
+    "now": { "url": "/de/read/now/", "body": "Platzhalter: Testfälle für Freigaberegeln gemeinsam mit einem Betriebsteam schreiben." },
+    "imprint": { "url": "/read/imprint/" },
+    "privacy": { "url": "/read/privacy/" }
+  }
+}

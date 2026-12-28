@@ -1,0 +1,43 @@
+{
+  "name": "dreier-world",
+  "private": true,
+  "license": "MIT",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "dreier.world: terminal home, reading mode and design previews",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "check:release": "node tools/content/release-gate.mjs",
+    "check:content": "node tools/previews/check-content.mjs",
+    "check:preview": "node tools/previews/check-preview.mjs",
+    "test:terminal": "vitest run tests/terminal",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:terminal": "playwright test -c tests/e2e/playwright.config.ts terminal.spec.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "jsdom": "^31.3.0",
+    "node-html-parser": "^9.0.23",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3"
+  }
+}

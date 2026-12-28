@@ -1,0 +1,17 @@
+/* Self-hosted fonts, all SIL OFL 1.1 (see ../fonts/*.txt and ../LICENSES.md). */
+@font-face { font-family: "GeistMono NF"; src: url("../fonts/geistmono-nf-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "GeistMono NF"; src: url("../fonts/geistmono-nf-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../fonts/geist-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../fonts/geist-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Atkynson Mono NF"; src: url("../fonts/atkynsonmono-nf-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkynson Mono NF"; src: url("../fonts/atkynsonmono-nf-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("../fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("../fonts/atkinson-hyperlegible-next-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url("../fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Monaspice Ne NF"; src: url("../fonts/monaspice-ne-nf-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Monaspice Ne NF"; src: url("../fonts/monaspice-ne-nf-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Monaspice Rn NF"; src: url("../fonts/monaspice-rn-nf-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A, Tresor: dreier.world terminal</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/term-base.css">
+<link rel="stylesheet" href="term.css">
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <span class="tab"><span class="tab-dot" aria-hidden="true"></span>thorben@dreier.world <span class="mut">zsh</span></span>
+    <div class="actions">
+      <button type="button" data-action="toggle-lang"><span class="l-long" data-t="language">Deutsch</span><span class="l-short" data-t="langShort">DE</span></button>
+      <button type="button" data-action="toggle-theme" aria-label="Switch colours">&#xf522;</button>
+      <a class="read-btn" href="read.html"><span aria-hidden="true">&#xf405;</span> <span data-t="readingMode">Reading mode</span></a>
+    </div>
+  </header>
+  <main id="term" class="term" aria-label="Terminal">
+    <div class="scroll" data-scroll>
+      <noscript><p>This terminal needs JavaScript. <a href="read.html">Open the reading mode</a>.</p></noscript>
+      <div class="out" data-out role="log" aria-live="polite"></div>
+      <div class="prompt" data-prompt></div>
+      <div class="field" data-field><span class="ghost" data-ghost aria-hidden="true"></span><input data-input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
+    </div>
+    <nav class="chips" data-chips aria-label="Suggestions"></nav>
+  </main>
+  <p class="notice" data-notice></p>
+</div>
+<script src="../shared/content.js"></script>
+<script src="../shared/extra.js"></script>
+<script>
+window.CONCEPT = {
+  id: "a", style: "rainbow", themes: ["dark", "light"],
+  read: "read.html", post: "post.html", cv: "cv.html",
+  boot: function (lang) {
+    var de = lang === "de";
+    return [
+      '<span class="mut">dreierOS 1.0 (tty1)</span>',
+      '<span class="okk">[  ok  ]</span> ' + (de ? "Inhaltsindex geladen: 5 Artikel, 3 Projekte" : "content index loaded: 5 posts, 3 projects"),
+      '<span class="okk">[  ok  ]</span> ' + (de ? "Signatur geprüft" : "signature verified") + ' <span class="mut">3f9a…7c21</span>',
+      '<span class="okk">[  ok  ]</span> ' + (de ? "Tresor geöffnet. Willkommen." : "vault unlocked. welcome.")
+    ];
+  },
+  greeting: function (t, x, h) {
+    var rows = [
+      [x.ui.postsTitle, t.posts.length + (h.lang === "de" ? " Artikel" : " articles"), "blog"],
+      [x.ui.projectsTitle, t.projects.length + (h.lang === "de" ? " Projekte" : " projects"), "projects"],
+      [x.ui.cvTitle, "2017 – " + (h.lang === "de" ? "heute" : "today"), "cv"],
+      [x.ui.contactTitle, "mail, linkedin, github", "contact"]
+    ];
+    return '<div class="statement"><p class="st-name">' + h.esc(t.hero.name) + '</p><p class="st-role">' + h.esc(t.hero.role) + "</p><p>" + h.esc(x.shortBio) + "</p>" +
+      '<div class="ledger">' + rows.map(function (r) {
+        return '<button type="button" class="tok led" data-cmd="' + r[2] + '"><span class="led-k">' + h.esc(r[0]) + '</span><span class="led-dots" aria-hidden="true"></span><span class="led-v">' + h.esc(r[1]) + "</span></button>";
+      }).join("") + "</div></div>";
+  }
+};
+</script>
+<script src="../shared/terminal.js"></script>
+</body>
+</html>

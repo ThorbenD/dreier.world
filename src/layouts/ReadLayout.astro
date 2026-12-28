@@ -1,0 +1,39 @@
+---
+import BaseLayout, { type Props as BaseProps } from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/read/SiteHeader.astro';
+import Breadcrumbs, { type Crumb } from '../components/read/Breadcrumbs.astro';
+import { siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import '../styles/read.css';
+
+export type Props = BaseProps & {
+  /** Url of the same page in the other language, or its reading-mode home. */
+  switchHref?: string | undefined;
+  /** Breadcrumb trail above the content: ancestors plus the current page's label. */
+  crumbs?: { items: Crumb[]; current: string } | undefined;
+};
+
+const { switchHref, crumbs, ...base } = Astro.props;
+const { lang } = base;
+const ui = t(lang);
+const site = await siteFor(lang);
+// Marks JS as available before first paint, so the phone menu button and the
+// colours button do not shift the header in (no-JS: plain nav list).
+const JS_FLAG = "document.documentElement.classList.add('js')";
+---
+
+<BaseLayout {...base}>
+  <slot name="head" slot="head" />
+  <script is:inline slot="head" set:html={JS_FLAG} />
+  <a class="skip-link" href="#main">{ui.skipToContent}</a>
+  <div class="read-shell">
+    <SiteHeader lang={lang} switchHref={switchHref} />
+    {site.sampleNotice && <p class="sample-notice" role="note">{site.sampleNotice}</p>}
+    <main id="main" class="read-main">
+      {crumbs && <Breadcrumbs lang={lang} items={crumbs.items} current={crumbs.current} />}
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+  </div>
+</BaseLayout>

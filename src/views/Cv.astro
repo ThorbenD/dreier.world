@@ -1,0 +1,58 @@
+---
+import ReadLayout from '../layouts/ReadLayout.astro';
+import type { Lang } from '../lib/content-index/types';
+import { cvFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { otherLang, readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const cv = await cvFor(lang);
+---
+
+<ReadLayout lang={lang} title={`${ui.cv} · ${site.name}`} description={`${ui.cv}: ${site.name}, ${site.role}`} alternates={{ en: readUrl('en', 'cv'), de: readUrl('de', 'cv') }} switchHref={readUrl(otherLang(lang), 'cv')}>
+  <div class="cv-layout" data-pagefind-body>
+    <header class="cv-side">
+      <h1>{ui.cv}</h1>
+      <p class="read-hero__role">{site.name}, {site.role}</p>
+      {
+        cv.pdf && (
+          <p>
+            <a class="button" href={cv.pdf} download>
+              {ui.downloadCv}
+            </a>
+          </p>
+        )
+      }
+      <nav aria-label={ui.onThisPage}>
+        <ul class="cv-nav">
+          {cv.sections.map((s, i) => (
+            <li>
+              <a href={`#cv-${i}`}>{s.title}</a>
+            </li>
+          ))}
+          <li><a href={`${readUrl(lang, 'about')}#contact`}>{ui.contact}</a></li>
+        </ul>
+      </nav>
+    </header>
+    <div class="cv-body">
+    {
+      cv.sections.map((s, i) => (
+        <section class="cv-section" id={`cv-${i}`}>
+          <h2>{s.title}</h2>
+          <ul class="cv-items">
+            {s.items.map((i) => (
+              <li>
+                <h3>{i.title}</h3>
+                {(i.org || i.period) && <p class="meta">{[i.org, i.period].filter(Boolean).join(' · ')}</p>}
+                {i.text && <p>{i.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    </div>
+  </div>
+</ReadLayout>

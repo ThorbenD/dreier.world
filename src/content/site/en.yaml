@@ -1,0 +1,13 @@
+lang: en
+name: "Thorben Dreier"
+role: "Senior Fullstack Engineer · crypto & digital assets in banking"
+# Bio translated from Thorben's German text; review pending.
+bio: "Software engineer in banking, somewhere between technical innovation and regulation. I like clean code, robust systems and good ideas from open source and decentralised technologies."
+contact:
+  - label: "E-mail"
+    href: "mailto:contact@dreier.world"
+social:
+  - label: "GitHub"
+    href: "https://github.com/ThorbenD"
+  - label: "LinkedIn"
+    href: "https://www.linkedin.com/in/thorben-dreier"

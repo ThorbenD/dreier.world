@@ -20,7 +20,10 @@ npm run check      # astro check + tsc
 npm test           # unit and build tests (vitest)
 npm run build      # static site in dist/ (incl. search index)
 npm run preview    # serve dist/ locally
+npm run test:e2e   # Playwright against the built dist/
 ```
+
+Favicons and the default share image (`public/favicon.*`, `apple-touch-icon.png`, `og.png`) come from `node tools/brand/make-images.mjs`; re-run it when the name or role changes.
 
 More checks (e2e, `.htaccess`, deploy dry run) are listed in [`docs/deploy.md`](docs/deploy.md#local-checks).
 
@@ -36,5 +39,5 @@ CI runs on every branch push and pull request. A push to `main` builds, tests an
 
 ## Credits
 
-- Fonts: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Braille Institute of America, OFL 1.1), icon glyphs from Nerd Fonts and GitHub Octicons (MIT). Details in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
+- Fonts: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono (Braille Institute of America, OFL 1.1), icon glyphs from Nerd Fonts, Powerline and GitHub Octicons (MIT: [`MIT-nerd-fonts.txt`](public/fonts/MIT-nerd-fonts.txt), [`MIT-powerline.txt`](public/fonts/MIT-powerline.txt), [`MIT-octicons.txt`](public/fonts/MIT-octicons.txt)). Details in [`public/fonts/LICENSES.md`](public/fonts/LICENSES.md).
 - The structure and feature set were inspired by [steipete.me](https://steipete.me); no code or content was copied from it.

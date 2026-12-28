@@ -1,0 +1,12 @@
+lang: de
+name: "Thorben Dreier"
+role: "Senior Fullstack Engineer · Krypto & digitale Vermögenswerte im Bankenumfeld"
+bio: "Softwareentwickler im Bankenumfeld, irgendwo zwischen technischer Innovation und Regulatorik. Ich mag sauberen Code, robuste Systeme und gute Ideen aus Open Source und dezentralen Technologien."
+contact:
+  - label: "E-Mail"
+    href: "mailto:contact@dreier.world"
+social:
+  - label: "GitHub"
+    href: "https://github.com/ThorbenD"
+  - label: "LinkedIn"
+    href: "https://www.linkedin.com/in/thorben-dreier"

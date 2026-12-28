@@ -1,0 +1,16 @@
+# Temporary agent working material
+.claude/brainstorm/
+.claude/sdd/
+.superpowers
+.DS_Store
+
+# Preview check tooling
+node_modules/
+tools/previews/out/
+
+# Terminal e2e output
+tests/e2e/.out/
+
+# Astro
+dist/
+.astro/

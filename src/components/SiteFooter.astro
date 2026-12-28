@@ -1,0 +1,64 @@
+---
+import type { Lang } from '../lib/content-index/types';
+import { siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { feedUrl, homeUrl, IMPRINT_URL, PRIVACY_URL, readUrl, SOURCE_URL } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const de = t('de');
+const site = await siteFor(lang);
+const sitemap = [
+  [ui.blog, readUrl(lang, 'blog')],
+  [ui.projects, readUrl(lang, 'projects')],
+  [ui.cv, readUrl(lang, 'cv')],
+  [ui.about, readUrl(lang, 'about')],
+  [ui.now, readUrl(lang, 'now')],
+  [ui.search, readUrl(lang, 'search')],
+] as const;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__grid">
+    <div class="site-footer__about">
+      <p class="site-footer__name">{site.name}</p>
+      <p>{site.role}</p>
+      <p><a class="site-footer__terminal" href={homeUrl(lang)}>{ui.backToTerminal}</a></p>
+    </div>
+    <nav class="site-footer__col" aria-labelledby="footer-site">
+      <h2 id="footer-site">{ui.footerSite}</h2>
+      <ul>
+        {
+          sitemap.map(([label, href]) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="site-footer__col">
+      <h2 id="footer-contact">{ui.footerContact}</h2>
+      <ul aria-labelledby="footer-contact">
+        {
+          [...site.contact, ...site.social].map((c) => (
+            <li>
+              <a href={c.href}>{c.label}</a>
+            </li>
+          ))
+        }
+        <li><a href={SOURCE_URL}>{ui.sourceOnGitHub}</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h2 id="footer-more">{ui.footerMore}</h2>
+      <ul aria-labelledby="footer-more">
+        <li><a href={IMPRINT_URL} hreflang="de" lang="de">{de.imprint}</a></li>
+        <li><a href={PRIVACY_URL} hreflang="de" lang="de">{de.privacy}</a></li>
+        <li><a href={feedUrl(lang)}>{ui.rss}</a></li>
+      </ul>
+      {lang !== 'de' && <p class="site-footer__note">{ui.legalGermanOnly}</p>}
+    </div>
+  </div>
+  <p class="site-footer__copy">© {new Date().getUTCFullYear()} {site.name} · {ui.builtWith}</p>
+</footer>

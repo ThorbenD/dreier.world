@@ -1,0 +1,73 @@
+---
+/*
+ * Reading-mode home: who/what in a few lines, what he works on now, featured
+ * projects, latest writing and a closing CTA to the CV and contact.
+ * No big hero: the brand already sits in the header.
+ */
+import { render } from 'astro:content';
+import ReadLayout from '../layouts/ReadLayout.astro';
+import PostList from '../components/PostList.astro';
+import type { Lang } from '../lib/content-index/types';
+import { pageFor, postsFor, projectsFor, siteFor } from '../lib/content';
+import { t } from '../lib/i18n';
+import { readUrl } from '../lib/urls';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const site = await siteFor(lang);
+const posts = (await postsFor(lang)).slice(0, 3);
+const projects = (await projectsFor(lang)).filter((p) => p.entry.data.featured);
+const { Content: Now } = await render(await pageFor(lang, 'now'));
+const cv = readUrl(lang, 'cv');
+const contact = `${readUrl(lang, 'about')}#contact`;
+---
+
+<ReadLayout lang={lang} title={`${ui.readingMode} · ${site.name}`} description={site.bio} alternates={{ en: readUrl('en'), de: readUrl('de') }}>
+  <div class="home2">
+    <section class="home2__intro" aria-labelledby="home-title">
+      <p class="prompt-line" aria-hidden="true"><span class="prompt-line__path">~</span> <span class="prompt-line__chev">❯</span> whoami</p>
+      <h1 id="home-title">{site.name}</h1>
+      <p class="home2__role">{site.role}</p>
+      <p class="home2__bio">{site.bio}</p>
+      <p class="home2__actions" data-home="cta">
+        <a class="button button--primary" href={cv}>{ui.openCv}</a>
+        <a class="button" href={contact}>{ui.getInTouch}</a>
+      </p>
+    </section>
+    <aside class="home2__now" aria-labelledby="home-now">
+      <p class="prompt-line" aria-hidden="true"><span class="prompt-line__path">~</span> <span class="prompt-line__chev">❯</span> cat now.md</p>
+      <h2 id="home-now"><a href={readUrl(lang, 'now')}>{ui.nowTitle}</a></h2>
+      <div class="home2__now-body"><Now /></div>
+    </aside>
+    <section class="home2__projects" aria-labelledby="home-projects" data-home="projects">
+      <p class="prompt-line" aria-hidden="true"><span class="prompt-line__path">~/projects</span> <span class="prompt-line__chev">❯</span> ls --featured</p>
+      <h2 id="home-projects">{ui.featuredProjects}</h2>
+      <ul class="card-list">
+        {
+          projects.map((p) => (
+            <li class="card">
+              <h3><a href={readUrl(lang, `projects/${p.slug}`)}>{p.entry.data.title}</a></h3>
+              <p class="meta">{p.entry.data.status}</p>
+              <p>{p.entry.data.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a href={readUrl(lang, 'projects')}>{ui.allProjects}</a></p>
+    </section>
+    <section class="home2__posts" aria-labelledby="home-posts" data-home="posts">
+      <p class="prompt-line" aria-hidden="true"><span class="prompt-line__path">~/blog</span> <span class="prompt-line__chev">❯</span> ls -t | head -3</p>
+      <h2 id="home-posts">{ui.latestPosts}</h2>
+      <PostList lang={lang} posts={posts} />
+      <p><a href={readUrl(lang, 'blog')}>{ui.allPosts}</a></p>
+    </section>
+    <section class="home2__cta" aria-labelledby="home-cta" data-home="cta">
+      <h2 id="home-cta">{ui.homeCtaTitle}</h2>
+      <p>{ui.homeCtaText}</p>
+      <p class="home2__actions">
+        <a class="button button--primary" href={cv}>{ui.openCv}</a>
+        <a class="button" href={contact}>{ui.getInTouch}</a>
+      </p>
+    </section>
+  </div>
+</ReadLayout>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dreier.world: drei Looks für Terminal und Lesemodus</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+  :root { --bg: #f6f7f9; --fg: #17202c; --muted: #4f5b6b; --line: #d5dbe3; --link: #1f4fc2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 "Geist", system-ui, sans-serif; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 48px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 14px; }
+  .lead { font-size: 20px; max-width: 62ch; margin: 0 0 10px; }
+  .small { color: var(--muted); font-size: 15px; max-width: 70ch; }
+  section.concept { margin: 56px 0; padding-top: 32px; border-top: 1px solid var(--line); }
+  .concept h2 { font-size: 30px; letter-spacing: -.015em; margin: 0 0 4px; }
+  .tagline { margin: 0 0 18px; color: var(--muted); font-size: 18px; }
+  .shots { display: grid; grid-template-columns: 1.4fr 1.4fr .62fr; gap: 14px; margin-bottom: 18px; align-items: start; }
+  .shots a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .shots img { display: block; width: 100%; height: auto; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .cols h3 { font-size: 15px; margin: 0 0 4px; }
+  .cols p { margin: 0; font-size: 16px; }
+  .open { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .open a { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-decoration: none; font-weight: 600; }
+  .open a:hover { border-color: var(--link); }
+  .open li:first-child a { background: var(--fg); color: #fff; border-color: var(--fg); }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 12px 0 0; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  thead th { border-bottom: 2px solid var(--fg); }
+  .compare { overflow-x: auto; }
+  .answer { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; margin: 40px 0; }
+  .answer h2 { margin: 0 0 6px; font-size: 22px; }
+  .pals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .pal h3 { margin: 0; font-size: 22px; }
+  .pal p { margin: 0 0 10px; }
+  .pal-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .pal-shots a { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .pal-shots img { display: block; width: 100%; height: auto; }
+  .pal-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; margin-top: 8px !important; }
+  @media (max-width: 760px) { .pals { grid-template-columns: 1fr; } }
+  footer { color: var(--muted); font-size: 14px; padding-bottom: 48px; }
+  @media (max-width: 760px) { .shots, .cols { grid-template-columns: 1fr; } .shots a:last-child { max-width: 260px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Looks für dreier.world</h1>
+  <p class="lead">Jeder Entwurf zeigt die Startseite als Terminal und dazu den passenden Lesemodus mit Startseite, Artikel und Lebenslauf. Alles ist klickbar: tippe Befehle, nimm die Vorschläge oder wechsle mit dem Knopf oben in den Lesemodus.</p>
+  <p class="small">Das Terminal ist hier nur eine Attrappe für den Look. Die echte Engine entsteht parallel. Texte, Projekte und Lebenslauf sind Beispielinhalte. Ausprobieren lohnt sich mit <code>help</code>, <code>ls</code>, <code>cv</code>, <code>read keys-policies-patience</code>, Tab, ↑/↓ und den versteckten Befehlen aus <code>help --all</code>. Sprache und Farbschema schaltest du oben rechts um.</p>
+</header>
+<main>
+  <section class="concept" id="farben">
+    <h2>Runde 2: Farbschemata für B</h2>
+    <p class="tagline">Du hast B gewählt. Layout, Schriften und Bedienung bleiben gleich, nur die Farben wechseln. Jedes Schema gibt es hell und dunkel; auf allen B-Seiten kannst du oben direkt umschalten.</p>
+    <div class="pals"><div class="pal"><h3>Salbei</h3><p>Salbeigrau mit Petrol und Pflaume, das ursprüngliche B.</p><div class="pal-shots"><a href="b/index.html?palette=salbei&amp;theme=light"><img src="thumbs/b-salbei-light.jpg" alt="B im Schema Salbei, hell" width="900" height="563"></a><a href="b/index.html?palette=salbei&amp;theme=dark"><img src="thumbs/b-salbei-dark.jpg" alt="B im Schema Salbei, dunkel" width="900" height="563"></a></div><p class="pal-links"><a href="b/index.html?palette=salbei&amp;theme=light">Terminal hell</a> <a href="b/index.html?palette=salbei&amp;theme=dark">Terminal dunkel</a> <a href="b/read.html?palette=salbei">Lesemodus</a> <a href="b/post.html?palette=salbei">Artikel</a> <a href="b/cv.html?palette=salbei">Lebenslauf</a></p></div><div class="pal"><h3>Tresor</h3><p>Navy, Messing und Ultramarin aus A, dunkel am stärksten.</p><div class="pal-shots"><a href="b/index.html?palette=tresor&amp;theme=light"><img src="thumbs/b-tresor-light.jpg" alt="B im Schema Tresor, hell" width="900" height="563"></a><a href="b/index.html?palette=tresor&amp;theme=dark"><img src="thumbs/b-tresor-dark.jpg" alt="B im Schema Tresor, dunkel" width="900" height="563"></a></div><p class="pal-links"><a href="b/index.html?palette=tresor&amp;theme=light">Terminal hell</a> <a href="b/index.html?palette=tresor&amp;theme=dark">Terminal dunkel</a> <a href="b/read.html?palette=tresor">Lesemodus</a> <a href="b/post.html?palette=tresor">Artikel</a> <a href="b/cv.html?palette=tresor">Lebenslauf</a></p></div><div class="pal"><h3>Fjord</h3><p>kühles Blaugrau mit Tiefseeblau und Rost.</p><div class="pal-shots"><a href="b/index.html?palette=fjord&amp;theme=light"><img src="thumbs/b-fjord-light.jpg" alt="B im Schema Fjord, hell" width="900" height="563"></a><a href="b/index.html?palette=fjord&amp;theme=dark"><img src="thumbs/b-fjord-dark.jpg" alt="B im Schema Fjord, dunkel" width="900" height="563"></a></div><p class="pal-links"><a href="b/index.html?palette=fjord&amp;theme=light">Terminal hell</a> <a href="b/index.html?palette=fjord&amp;theme=dark">Terminal dunkel</a> <a href="b/read.html?palette=fjord">Lesemodus</a> <a href="b/post.html?palette=fjord">Artikel</a> <a href="b/cv.html?palette=fjord">Lebenslauf</a></p></div><div class="pal"><h3>Flieder</h3><p>Fliedergrau mit Violett und Tannengrün.</p><div class="pal-shots"><a href="b/index.html?palette=flieder&amp;theme=light"><img src="thumbs/b-flieder-light.jpg" alt="B im Schema Flieder, hell" width="900" height="563"></a><a href="b/index.html?palette=flieder&amp;theme=dark"><img src="thumbs/b-flieder-dark.jpg" alt="B im Schema Flieder, dunkel" width="900" height="563"></a></div><p class="pal-links"><a href="b/index.html?palette=flieder&amp;theme=light">Terminal hell</a> <a href="b/index.html?palette=flieder&amp;theme=dark">Terminal dunkel</a> <a href="b/read.html?palette=flieder">Lesemodus</a> <a href="b/post.html?palette=flieder">Artikel</a> <a href="b/cv.html?palette=flieder">Lebenslauf</a></p></div></div>
+  </section>
+  <section class="concept" id="a">
+    <h2>A · Tresor</h2>
+    <p class="tagline">Dunkel und präzise: ein Banktresor bei Nacht, Messing und Ultramarin.</p>
+    <div class="shots">
+      <a href="a/index.html"><img src="thumbs/a-term.jpg" alt="Konzept A, Terminal: dunkler Hintergrund, farbige Prompt-Segmente, Begrüßung als Kontoauszug" width="900" height="563"></a>
+      <a href="a/read.html"><img src="thumbs/a-read.jpg" alt="Konzept A, Lesemodus: dunkle Seite mit Inhaltsleiste links" width="900" height="563"></a>
+      <a href="a/index.html"><img src="thumbs/a-mob.jpg" alt="Konzept A auf dem Handy" width="390" height="780"></a>
+    </div>
+    <div class="cols">
+      <div><h3>Terminal</h3><p>Klassischer p10k-Rainbow-Prompt mit Pfeil-Segmenten, rechts Status und Uhrzeit. Schrift Geist Mono.</p></div>
+      <div><h3>Besonderheit</h3><p>Die Begrüßung ist ein Kontoauszug: Artikel, Projekte, Lebenslauf und Kontakt als Zeilen mit Punktlinie, jede klickbar. Kurzer Boot mit „Tresor geöffnet“.</p></div>
+      <div><h3>Lesemodus</h3><p>Dunkel (hell umschaltbar), feste Inhaltsleiste links, Listen wie Buchungszeilen, Fließtext in Geist.</p></div>
+    </div>
+    <ul class="open"><li><a href="a/index.html">Terminal öffnen</a></li><li><a href="a/read.html">Lesemodus</a></li><li><a href="a/post.html">Artikel</a></li><li><a href="a/cv.html">Lebenslauf</a></li></ul>
+  </section>
+
+  <section class="concept" id="b">
+    <h2>B · Morgen</h2>
+    <p class="tagline">Hell und nahbar: das Terminal begrüßt dich wie ein Mensch.</p>
+    <div class="shots">
+      <a href="b/index.html"><img src="thumbs/b-term.jpg" alt="Konzept B, Terminal: heller Hintergrund, große Begrüßung, Einstiege als Sätze" width="900" height="563"></a>
+      <a href="b/read.html"><img src="thumbs/b-read.jpg" alt="Konzept B, Lesemodus: eine zentrierte Spalte mit großer Schrift" width="900" height="563"></a>
+      <a href="b/index.html"><img src="thumbs/b-mob.jpg" alt="Konzept B auf dem Handy" width="390" height="780"></a>
+    </div>
+    <div class="cols">
+      <div><h3>Terminal</h3><p>p10k-Lean-Prompt ohne Farbflächen, mit Rahmen und Punktlinie bis zur Uhrzeit. Schrift Atkinson Hyperlegible Mono, besonders gut lesbar.</p></div>
+      <div><h3>Besonderheit</h3><p>„Was führt dich her?“ mit Einstiegen als Sätzen, die zeigen, welchen Befehl sie ausführen. Nicht-Techniker lernen so nebenbei das Terminal.</p></div>
+      <div><h3>Lesemodus</h3><p>Hell (dunkel umschaltbar), eine ruhige Spalte wie ein Brief, Chronik als Zeitleiste mit Punkten.</p></div>
+    </div>
+    <ul class="open"><li><a href="b/index.html">Terminal öffnen</a></li><li><a href="b/read.html">Lesemodus</a></li><li><a href="b/post.html">Artikel</a></li><li><a href="b/cv.html">Lebenslauf</a></li></ul>
+  </section>
+
+  <section class="concept" id="c">
+    <h2>C · Kobalt</h2>
+    <p class="tagline">Mutig und verspielt: kräftiges Kobaltblau, Zitronengelb, Handschrift.</p>
+    <div class="shots">
+      <a href="c/index.html"><img src="thumbs/c-term.jpg" alt="Konzept C, Terminal: kobaltblauer Hintergrund, runde Prompt-Teile, Blockkette rechts" width="900" height="563"></a>
+      <a href="c/read.html"><img src="thumbs/c-read.jpg" alt="Konzept C, Lesemodus: blaue Plakat-Kopfzeile mit großem Namen in Serifenschrift" width="900" height="563"></a>
+      <a href="c/index.html"><img src="thumbs/c-mob.jpg" alt="Konzept C auf dem Handy" width="390" height="780"></a>
+    </div>
+    <div class="cols">
+      <div><h3>Terminal</h3><p>Runde Prompt-Teile in Gelb, Weiß und Mint, Schrift Monaspace Neon, Hinweise in der handschriftlichen Variante Radon.</p></div>
+      <div><h3>Besonderheit</h3><p>Deine Sitzung als Blockkette: Jeder Befehl wird rechts ein neuer Block mit Hash, antippen führt ihn erneut aus. Der Boot „findet“ Block 0.</p></div>
+      <div><h3>Lesemodus</h3><p>Plakat-Kopf in Kobalt mit dem Namen in sehr großer Serifenschrift, darunter weiße Leseseiten mit handschriftlichen Randnotizen.</p></div>
+    </div>
+    <ul class="open"><li><a href="c/index.html">Terminal öffnen</a></li><li><a href="c/read.html">Lesemodus</a></li><li><a href="c/post.html">Artikel</a></li><li><a href="c/cv.html">Lebenslauf</a></li></ul>
+  </section>
+
+  <section class="concept" id="vergleich">
+    <h2>Im Vergleich</h2>
+    <div class="compare">
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">A · Tresor</th><th scope="col">B · Morgen</th><th scope="col">C · Kobalt</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Wirkung</th><td>kompetent, ernst, Bank</td><td>freundlich, ruhig, zugänglich</td><td>selbstbewusst, verspielt</td></tr>
+        <tr><th scope="row">Grundfarbe</th><td>dunkles Navy (hell möglich)</td><td>helles Salbeigrau (dunkel möglich)</td><td>Kobaltblau (hell möglich)</td></tr>
+        <tr><th scope="row">Prompt-Stil</th><td>Rainbow-Segmente</td><td>Lean mit Rahmen</td><td>runde Pillen</td></tr>
+        <tr><th scope="row">Terminal-Schrift</th><td>Geist Mono</td><td>Atkinson Hyperlegible Mono</td><td>Monaspace Neon und Radon</td></tr>
+        <tr><th scope="row">Lese-Schrift</th><td>Geist</td><td>Atkinson Hyperlegible Next</td><td>Instrument Sans und Serif</td></tr>
+        <tr><th scope="row">Easter-Egg-Bühne</th><td>Boot und Kontoauszug</td><td>Einstiege mit Lerneffekt</td><td>Blockkette der Sitzung</td></tr>
+        <tr><th scope="row">Risiko</th><td>dunkel kann distanziert wirken</td><td>am wenigsten „wow“</td><td>viel Farbe, längeres Lesen im Terminal anstrengender</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <div class="answer">
+    <h2>Deine Wahl</h2>
+    <p>Runde 1 ist entschieden: B für Terminal und Lesemodus. Jetzt fehlt nur noch das Farbschema: Salbei, Tresor, Fjord oder Flieder, gern auch mit Wunsch wie „Fjord, aber mit dem Messing aus Tresor“.</p>
+  </div>
+</main>
+<footer>
+  <p>Alle Schriften stehen unter der SIL Open Font License und werden lokal ausgeliefert. Die Icons stammen nur aus den Powerline-Zeichen und den Octicons der Nerd Fonts (MIT). Es gibt keine externen Anfragen.</p>
+</footer>
+</body>
+</html>
